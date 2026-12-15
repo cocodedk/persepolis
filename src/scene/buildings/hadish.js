@@ -6,6 +6,9 @@ import {
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
 
+/** Parapet under the merlons on the west and east stair landings. */
+const LANDING_PARAPET_H = 0.7;
+
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
   g.name = 'hadish';
@@ -147,8 +150,9 @@ export function buildHadish(scene, mats) {
       reliefPanel(g, { x: outerX, y: plazaY, z: 75 }, { x: outerX, y: floorY, z: 65 }, 2.0, mats.relief_guards);
       reliefPanel(g, { x: outerX, y: plazaY, z: 55 }, { x: outerX, y: plazaY, z: 65 }, 2.0, mats.relief_delegations);
     }
+    addBox(g, 0.45, LANDING_PARAPET_H, 10, mats.stoneTrim, outerX, floorY + LANDING_PARAPET_H / 2, 60, 4);
     addCrenellations(g, [
-      { x1: outerX, z1: 55, x2: outerX, z2: 65, y: floorY + 0.7 },
+      { x1: outerX, z1: 55, x2: outerX, z2: 65, y: floorY + LANDING_PARAPET_H },
     ], mats.stoneTrim, { spacing: 2.2, scale: 0.64 });
   }
 

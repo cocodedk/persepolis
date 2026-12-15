@@ -56,7 +56,7 @@ function merlonGeometry() {
 
 let merlonGeoCache = null;
 
-/** Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y}. */
+/** Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y,y2?}; y2 slopes the row. */
 export function addCrenellations(parent, segments, mat, opts = {}) {
   const spacing = opts.spacing ?? 2.35;
   const scale = opts.scale ?? 0.9;
@@ -71,7 +71,8 @@ export function addCrenellations(parent, segments, mat, opts = {}) {
     const angle = Math.atan2(-dz, dx);
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count;
-      dummy.position.set(seg.x1 + dx * t, seg.y, seg.z1 + dz * t);
+      const y = seg.y + ((seg.y2 ?? seg.y) - seg.y) * t;
+      dummy.position.set(seg.x1 + dx * t, y, seg.z1 + dz * t);
       dummy.rotation.set(0, angle, 0);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
