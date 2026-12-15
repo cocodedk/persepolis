@@ -132,7 +132,7 @@ export function addVegetation(scene) {
   // ---- Low garden beds in the southern courts ----
   const bedMat = new THREE.MeshStandardMaterial({ color: 0x5f7548, roughness: 1 });
   const beds = [
-    [-24, 156, 20, 22, 12.8], [12, 64, 10, 2.2, 16.5], [-70, -131, 30, 5, 12.16],
+    [-24, 156, 20, 22, 12.8], [-70, -140, 30, 5, 12.16],
   ];
   for (const [x, z, w, d, top] of beds) {
     const bed = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), bedMat);

@@ -30,8 +30,8 @@ const MONUMENT_LIST = [
     oldPersian: 'duvarθim visadahyum · Gate of All Lands',
     builtBy: 'Xerxes I',
     date: 'c. 485–470 BCE',
-    anchor: [-70, 34, -152],
-    camera: { target: [-70, 22, -150], position: [-150, 35, -222] },
+    anchor: [-112, 34, -152],
+    camera: { target: [-112, 22, -150], position: [-192, 35, -222] },
     summary:
       'The ceremonial entrance to the terrace, a four-columned square hall where visitors passed between colossal winged bulls before emerging into the forecourt of the Apadana.',
     facts: [

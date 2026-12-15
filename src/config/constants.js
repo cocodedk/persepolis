@@ -18,7 +18,7 @@ export const CAMERA = {
 /** World-space plan: +x east, +z south, y up. Metres. */
 export const PLAN = {
   stairs: { x: -124, z: -152 },
-  gate: { x: -70, z: -152 },
+  gate: { x: -112, z: -152 },
   apadana: { x: -70, z: -64 },
   hundred: { x: 62, z: -30 },
   tripylon: { x: 3, z: 16 },

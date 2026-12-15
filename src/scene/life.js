@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { COLORS } from '../config/constants.js';
 
 const ROUTE_PTS = [
-  new THREE.Vector3(-120, 12.24, -152),
-  new THREE.Vector3(-90, 12.24, -152),
-  new THREE.Vector3(-70, 12.56, -152),
-  new THREE.Vector3(-70, 12.28, -139),
-  new THREE.Vector3(-70, 12.24, -128),
+  new THREE.Vector3(-146, 12.24, -152),
+  new THREE.Vector3(-130, 12.24, -152),
+  new THREE.Vector3(-112, 12.56, -152),
+  new THREE.Vector3(-112, 12.28, -139),
+  new THREE.Vector3(-112, 12.24, -128),
   new THREE.Vector3(-20, 12.24, -128),
   new THREE.Vector3(24, 12.24, -128),
   new THREE.Vector3(52, 12.24, -110),
@@ -15,8 +15,8 @@ const ROUTE_PTS = [
 ];
 
 const GUARDS = [
-  [-87.4, 12.16, -158.6, -Math.PI / 2], [-87.4, 12.16, -145.4, -Math.PI / 2],
-  [-64.0, 12.5, -137.4, 0], [-76.0, 12.5, -137.4, 0],
+  [-129.4, 12.16, -158.6, -Math.PI / 2], [-129.4, 12.16, -145.4, -Math.PI / 2],
+  [-106.0, 12.5, -137.4, 0], [-118.0, 12.5, -137.4, 0],
   [-171, 0.0, -156.5, -Math.PI / 2], [-171, 0.0, -147.5, -Math.PI / 2],
   [-78, 12.16, -124.4, Math.PI], [-62, 12.16, -124.4, Math.PI],
   [48, 12.16, -84.2, Math.PI], [76, 12.16, -84.2, Math.PI],

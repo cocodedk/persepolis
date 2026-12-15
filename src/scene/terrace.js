@@ -17,9 +17,9 @@ export function buildTerrace(scene, mats) {
 
   // Ceremonial paving pads
   const padY = topY + 0.2;
-  addBox(group, 68, 0.06, 15, mats.path, -116, padY, -152, 4, { castShadow: false });
-  addBox(group, 13, 0.06, 20, mats.path, -70, padY, -130, 4, { castShadow: false });
-  addBox(group, 104, 0.06, 10, mats.path, -18, padY, -128, 4, { castShadow: false });
+  addBox(group, 26, 0.06, 15, mats.path, -137, padY, -152, 4, { castShadow: false });
+  addBox(group, 13, 0.06, 20, mats.path, -112, padY, -130, 4, { castShadow: false });
+  addBox(group, 146, 0.06, 10, mats.path, -39, padY, -128, 4, { castShadow: false });
   addBox(group, 70, 0.06, 30, mats.path, 60, padY, -98, 4, { castShadow: false });
   const diag = addBox(group, 44, 0.06, 10, mats.path, 34, padY, -112, 4, { castShadow: false });
   diag.rotation.y = 0.6;
