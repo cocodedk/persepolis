@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TERRACE } from '../config/constants.js';
+import { TERRACE, PLAN, TOMB_BLUFF } from '../config/constants.js';
 import { makeGroundTexture } from '../lib/textures.js';
 import { seededRng, smoothstep, clamp } from '../lib/math.js';
 
@@ -36,6 +36,16 @@ function buildGround(scene) {
   scene.add(river);
 }
 
+function tombBluff(x, z) {
+  const b = TOMB_BLUFF;
+  const across = smoothstep(b.x0, b.x1, x);
+  let along = 0;
+  for (const t of [PLAN.tombNorth, PLAN.tombSouth]) {
+    along = Math.max(along, 1 - smoothstep(b.halfFlat, b.halfFade, Math.abs(z - t.z)));
+  }
+  return b.rise * across * along;
+}
+
 export function hillHeight(x, z) {
   const inside =
     x < TERRACE.halfWidth + 1 && Math.abs(z) < TERRACE.halfDepth + 1;
@@ -52,7 +62,7 @@ export function hillHeight(x, z) {
     0.38 * Math.sin(z * 0.12 + x * 0.021);
   const ridgeAmp = 8.5 * smoothstep(14, 110, dist) * (0.65 + 0.35 * smoothstep(0, 60, dx));
   const gullies = -Math.abs(Math.sin(z * 0.06 + x * 0.018)) * 5 * smoothstep(20, 120, dist);
-  return base + cliff + ridge * ridgeAmp + gullies;
+  return base + cliff + ridge * ridgeAmp + gullies + tombBluff(x, z);
 }
 
 function buildHill(scene) {

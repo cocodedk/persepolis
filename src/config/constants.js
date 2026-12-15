@@ -31,6 +31,14 @@ export const PLAN = {
   tombSouth: { x: 176, z: 132 },
 };
 
+/**
+ * Rock bluff raised behind each royal tomb so the facade reads as carved into
+ * the Royal Hill rather than a block standing proud of the slope: the hill
+ * climbs `rise` metres between x0 and x1, at full height within `halfFlat` of
+ * the tomb axis and fading out by `halfFade`.
+ */
+export const TOMB_BLUFF = { rise: 24, x0: 166, x1: 178, halfFlat: 18, halfFade: 30 };
+
 export const COLORS = {
   stone: 0xffffff,
   accentGold: 0xc9a24a,
