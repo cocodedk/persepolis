@@ -1,11 +1,52 @@
 # Handover — Persepolis visual fixes
 
-## Current state
+## Current state (2026-12-16)
 
-All work is uncommitted in `/home/cocodedk/0-projects/persepolis`.
+Branch `stylex-vite-plaster`, pushed; PR https://github.com/cocodedk/persepolis/pull/1.
 Dev server: `npm start` / `npm run dev` → Vite at `http://127.0.0.1:4173/`.
-Production: `npm run build` → `npm run preview`.
-Tests: `npm test` → 23 pass, 0 fail. `npm run validate:stairs` passes.
+Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
+
+## Next session — start here
+
+1. **Open question for Babak:** 13 of the 56 doorways are blind (false fronts on solid
+   blocks, `blind: true` in `addDoorway`): 3 Apadana, 2 Hall of 100 Columns, 2 Hadish,
+   6 Harem. Walk mode cannot enter them. He approved opening "all 33 doorways" (the
+   real count is 56); ask whether blind doors are acceptable or the rooms behind them
+   should be built. Commit `70ea630`'s message wrongly says all 33 can be entered;
+   `2ebd4dc` states the true numbers.
+2. **oc-review of `0650bae..6664857` was still running** when the session stopped
+   (deepseek-v4.1-flash#max). If its log `/tmp/oc-review-0650bae..6664857.*.log` is gone,
+   rerun: `scripts/blast.sh 0650bae > radius.txt`, then
+   `oc-review 0650bae..HEAD --brief <brief> --radius radius.txt` (brief: walk-mode
+   files, decided points below). Fix real findings in their own commit; re-review that
+   commit only with `--previous`.
+3. **Not proved:** WebMCP registration of `set_mode` / `walk` (headless Chrome has no
+   `document.modelContext`, so `registeredTools` is empty) and mouse look (pointer lock
+   needs a real click). The tool handlers are proved through `window.persepolis.tools`.
+4. **Ask the reviewer flagged before:** `oc-review` warned of a key-shaped string in
+   `research/sources/iranica-persepolis.html` (blob `b5bfa779b704`) in git history;
+   check whether it is a real secret before anything else touches history.
+5. `src/main.js` is 218 lines (was 223 before walk mode), still over the 200-line rule.
+
+## Walk mode (commits `70ea630`, `2ebd4dc`)
+
+- **Use:** top-bar *Walk* button or WebMCP `set_mode {mode:"walk"}`; starts on the
+  ground before the Great Stairway facing east. W/S or ↑/↓ move, A/D step aside,
+  ←/→ turn, mouse looks after a click, Shift runs, Esc or *Aerial view* returns.
+- **Code:** `src/ui/walk.js` (raycast walker: 1.7 m eye, 0.5 m step-up, 0.35 m radius,
+  rays only against meshes within 4 m, sub-stepped by 0.25 m), `src/ui/walkMode.js`
+  (switching, input, hides `mats.door` and `mats.doorwayBack` while walking),
+  `src/webmcp/walkTools.js`, `src/webmcp/controller.js`. Constants: `WALK`, `MODE`,
+  `MAX_FRAME_DT`, `MAX_MOVE_DT` in `src/config/constants.js`.
+- **Decided:** no phone/touch controls (Babak: "phone is not my concern"); people and
+  banners (`life`, `decor` groups) are not solid.
+- **Scene fixes found by walking:** Gate west bench split so it no longer blocks the
+  main doorway; entrance steps for the Treasury (1 m) and Harem (0.8 m) platforms;
+  Hundred Columns north stair gap closed; Palace H south flights unburied from the
+  landing block.
+- **Proof scripts** (scratch, may be gone): a sweep that logs every `addDoorway` /
+  `addFlight` and walks each with `createWalker` → 43/43 non-blind doorways, 17/17
+  flights; a route up the Great Stairway into the Gate of All Nations.
 
 ## Changes made in this session
 
