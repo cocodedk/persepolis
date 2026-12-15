@@ -11,7 +11,7 @@ export function buildTripylon(scene, mats) {
   g.name = 'tripylon';
   g.userData.monumentId = 'tripylon';
   scene.add(g);
-  const cx = PLAN.tripylon.x; // 8
+  const cx = PLAN.tripylon.x; // 3
   const cz = PLAN.tripylon.z; // 16
   const baseY = TERRACE.topY;
   const floorY = baseY + 2.6;
@@ -21,7 +21,9 @@ export function buildTripylon(scene, mats) {
   const wallH = 10.2;
   const colH = 11;
 
-  addPlatform(g, { x: cx, z: cz, w: 38, d: 38, topY: floorY, baseY, mat: mats.stone, tile: 5 });
+  // Podium wraps the hall and north portico only, leaving clear courts to the
+  // Hundred Column Hall (east) and the Hadish (south).
+  addPlatform(g, { x: cx, z: cz - 3.5, w: 26, d: 28, topY: floorY, baseY, mat: mats.stone, tile: 5 });
 
   const xw = cx - half;
   const xe = cx + half;
@@ -90,12 +92,12 @@ export function buildTripylon(scene, mats) {
   // North double-reversed stairway descending from the podium
   const stairZ = porticoFront - 3.0;
   const rise = floorY - plazaY;
-  addFlight(g, { length: 10, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx - 16, plazaY, stairZ], rotY: 0 });
-  addFlight(g, { length: 10, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx + 16, plazaY, stairZ], rotY: Math.PI });
+  addFlight(g, { length: 7, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx - 13, plazaY, stairZ], rotY: 0 });
+  addFlight(g, { length: 7, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx + 13, plazaY, stairZ], rotY: Math.PI });
   addBox(g, 12, rise, 6, mats.stone, cx, plazaY + rise / 2, stairZ, 4);
   const sf = stairZ - 3.05;
-  reliefPanel(g, { x: cx - 16, y: plazaY, z: sf }, { x: cx - 6, y: floorY, z: sf }, 2.0, mats.relief_guards);
-  reliefPanel(g, { x: cx + 16, y: plazaY, z: sf }, { x: cx + 6, y: floorY, z: sf }, 2.0, mats.relief_delegations);
+  reliefPanel(g, { x: cx - 13, y: plazaY, z: sf }, { x: cx - 6, y: floorY, z: sf }, 2.0, mats.relief_guards);
+  reliefPanel(g, { x: cx + 13, y: plazaY, z: sf }, { x: cx + 6, y: floorY, z: sf }, 2.0, mats.relief_delegations);
   reliefPanel(g, { x: cx - 6, y: plazaY, z: sf }, { x: cx + 6, y: plazaY, z: sf }, 2.0, mats.relief_palm);
   addBox(g, 12, 0.9, 0.5, mats.stoneTrim, cx, floorY + 0.45, sf, 4);
   addCrenellations(g, [

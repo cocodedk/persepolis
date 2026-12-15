@@ -9,6 +9,9 @@ import { createColumnField, range } from '../elements/column.js';
 /** Parapet under the merlons on the west and east stair landings. */
 const LANDING_PARAPET_H = 0.7;
 
+/** Floor 18 m above the plain on the terrace's bedrock high point (Iranica): 12 m terrace + 6 m. */
+const PODIUM_H = 6;
+
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
   g.name = 'hadish';
@@ -17,7 +20,7 @@ export function buildHadish(scene, mats) {
   const cx = PLAN.hadish.x; // 12
   const cz = PLAN.hadish.z; // 62
   const baseY = TERRACE.topY;
-  const floorY = baseY + 4.5;
+  const floorY = baseY + PODIUM_H;
   const plazaY = baseY + 0.16;
   const hallCz = 60;
   const half = 11.5;

@@ -133,8 +133,8 @@ const MONUMENT_LIST = [
     oldPersian: 'Central Palace · Council Hall',
     builtBy: 'Xerxes I and Artaxerxes I',
     date: 'c. 480–450 BCE',
-    anchor: [8, 25, 16],
-    camera: { target: [8, 16, 18], position: [-10, 29, -40] },
+    anchor: [3, 25, 16],
+    camera: { target: [3, 16, 18], position: [-15, 29, -40] },
     summary:
       'A small, lavishly decorated palace at the hinge of the complex, linking the Apadana with the Hundred Column Hall and the Harem — the ceremonial centre of the terrace.',
     facts: [

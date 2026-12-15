@@ -21,7 +21,7 @@ export const PLAN = {
   gate: { x: -70, z: -152 },
   apadana: { x: -70, z: -64 },
   hundred: { x: 62, z: -30 },
-  tripylon: { x: 8, z: 16 },
+  tripylon: { x: 3, z: 16 },
   tachara: { x: -70, z: 18 },
   palaceH: { x: -58, z: 54 },
   hadish: { x: 12, z: 62 },
