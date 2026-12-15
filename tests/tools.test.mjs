@@ -78,7 +78,7 @@ test('focus_monument validates ids and returns the camera preset', () => {
   const res = h.focus_monument({ id: 'gate' });
   assert.deepEqual(res, {
     ok: true, selected: 'gate',
-    camera: { target: [-70, 22, -150], position: [-150, 35, -222] },
+    camera: { target: [-112, 22, -150], position: [-192, 35, -222] },
   });
   assert.equal(ctrl.getState().selectedId, 'gate');
   assert.equal(h.focus_monument({ id: 'x' }).error, 'unknown_monument');
