@@ -1,0 +1,122 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
+import { clamp } from '../../lib/math.js';
+
+const BASE_HEIGHT = 1.9;
+let baseGeo = null;
+let bullCapitalProto = null;
+
+function buildBaseGeometry() {
+  const plinth = new THREE.BoxGeometry(1.85, 0.42, 1.85);
+  plinth.translate(0, 0.21, 0);
+  const bell = new THREE.CylinderGeometry(0.62, 0.9, 1.2, 12);
+  bell.translate(0, 0.42 + 0.6, 0);
+  const torus = new THREE.CylinderGeometry(0.82, 0.82, 0.24, 12);
+  torus.translate(0, 0.42 + 1.2 + 0.12, 0);
+  const collar = new THREE.CylinderGeometry(0.7, 0.76, 0.28, 12);
+  collar.translate(0, BASE_HEIGHT - 0.14, 0);
+  return mergeGeometries([plinth, bell, torus, collar], false);
+}
+
+/** Addorsed-bull Persian capital in local space: height 2.2, width 4.6. */
+function buildBullCapital() {
+  const parts = [];
+  const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
+      new THREE.Vector3(1, 1, 1)
+    );
+    geo.applyMatrix4(m);
+    parts.push(geo);
+  };
+  // saddle blocks
+  add(new THREE.BoxGeometry(1.1, 0.55, 1.1), 0, 0.3, 0);
+  add(new THREE.BoxGeometry(2.5, 0.32, 1.55), 0, 1.92, 0);
+  add(new THREE.BoxGeometry(1.9, 0.55, 1.35), 0, 1.55, 0);
+  for (const s of [-1, 1]) {
+    // bull body and folded legs
+    add(new THREE.BoxGeometry(1.85, 0.95, 1.08), s * 1.18, 0.95, 0);
+    add(new THREE.BoxGeometry(1.4, 0.34, 1.2), s * 1.2, 0.44, 0);
+    add(new THREE.BoxGeometry(0.62, 0.85, 1.16), s * 1.95, 0.55, 0);
+    // chest and neck
+    add(new THREE.BoxGeometry(0.78, 1.28, 1.05), s * 2.06, 1.05, 0, 0, 0, s * 0.12);
+    // head with muzzle
+    add(new THREE.BoxGeometry(0.86, 0.78, 0.82), s * 2.42, 1.62, 0);
+    add(new THREE.BoxGeometry(0.55, 0.42, 0.58), s * 2.72, 1.5, 0);
+    // horns
+    add(new THREE.CylinderGeometry(0.1, 0.2, 0.95, 5), s * 2.55, 2.15, 0.34, -0.7, 0, -s * 0.55);
+    add(new THREE.CylinderGeometry(0.1, 0.2, 0.95, 5), s * 2.55, 2.15, -0.34, 0.7, 0, -s * 0.55);
+    // mane / shoulder rosette block
+    add(new THREE.BoxGeometry(0.26, 0.8, 1.12), s * 2.18, 1.56, 0);
+  }
+  return mergeGeometries(parts, false);
+}
+
+/**
+ * Instance a field of Persian columns.
+ * points: [[x, y, z], ...] where y is the floor/base bottom.
+ */
+export function createColumnField(parent, {
+  points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1,
+}) {
+  if (!points || points.length === 0) return null;
+  if (!baseGeo) baseGeo = buildBaseGeometry();
+  if (!bullCapitalProto) {
+    bullCapitalProto = buildBullCapital();
+    bullCapitalProto.computeVertexNormals();
+  }
+  const capH = clamp(height * 0.115, 1.25, 2.35) * capScale;
+  const shaftH = Math.max(1.2, height - BASE_HEIGHT - capH);
+  const k = capH / 2.2;
+
+  const baseMesh = new THREE.InstancedMesh(baseGeo, baseMat || mats.stoneLight, points.length);
+  const shaftGeo = new THREE.CylinderGeometry(0.56, 0.68, shaftH, 10, 1, false);
+  shaftGeo.translate(0, shaftH / 2, 0);
+  const shaftMesh = new THREE.InstancedMesh(shaftGeo, shaftMat || mats.columnStone, points.length);
+  const capMesh = new THREE.InstancedMesh(bullCapitalProto, capitalMat || mats.capital, points.length);
+
+  const dummy = new THREE.Object3D();
+  const q = new THREE.Quaternion();
+  points.forEach((p, i) => {
+    const [x, y, z] = p;
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    baseMesh.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(x, y + BASE_HEIGHT, z);
+    dummy.updateMatrix();
+    shaftMesh.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(x, y + BASE_HEIGHT + shaftH, z);
+    dummy.scale.set(k, k, k);
+    dummy.updateMatrix();
+    capMesh.setMatrixAt(i, dummy.matrix);
+  });
+  q.identity();
+  for (const m of [baseMesh, shaftMesh, capMesh]) {
+    m.instanceMatrix.needsUpdate = true;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+  }
+  return { baseMesh, shaftMesh, capMesh, capTop: BASE_HEIGHT + shaftH + capH };
+}
+
+/** Grid of x positions × z positions, each at y. */
+export function gridPoints(xs, zs, y, filter = null) {
+  const pts = [];
+  for (const z of zs) {
+    for (const x of xs) {
+      if (!filter || filter(x, z)) pts.push([x, y, z]);
+    }
+  }
+  return pts;
+}
+
+export function range(center, count, spacing) {
+  const start = center - ((count - 1) * spacing) / 2;
+  return Array.from({ length: count }, (_, i) => start + i * spacing);
+}

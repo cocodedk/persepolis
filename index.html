@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pārsa — Persepolis before the fire</title>
+  <meta name="description" content="An interactive 3D reconstruction of Persepolis in spring 330 BCE, before Alexander's fire: the Apadana, Gate of All Nations, Hall of 100 Columns, Tachara, Hadish, Treasury, Harem and Royal Tombs." />
+  <meta name="theme-color" content="#0e0c09" />
+  <meta property="og:title" content="Pārsa — Persepolis before the fire" />
+  <meta property="og:description" content="Walk the ceremonial capital of the Achaemenid Empire in spring 330 BCE, just before its destruction." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e0c09'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23d4ae5f'/%3E%3Cpath d='M8 30c9-9 17-9 22-3M56 30c-9-9-17-9-22-3M16 40c7-3 13-2 18 3M48 40c-7-3-13-2-18 3' stroke='%23d4ae5f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <link rel="stylesheet" href="./styles/panels.css" />
+  <link rel="stylesheet" href="./styles/intro.css" />
+  <link rel="stylesheet" href="./styles/responsive.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="intro-open">
+  <canvas id="scene" aria-label="Interactive 3D reconstruction of Persepolis in spring 330 BCE"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="labels" class="labels" aria-label="Monument labels"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 120 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="60" cy="27" r="8" fill="currentColor" stroke="none" />
+          <path d="M48 27C37 20 25 19 10 21M50 32C38 27 26 27 14 29M52 37C41 34 31 35 21 37" />
+          <path d="M72 27C83 20 95 19 110 21M70 32C82 27 94 27 106 29M68 37C79 34 89 35 99 37" />
+          <path d="M55 43c-2 6-4 10-8 14M60 44c-1 5-2 9-3 13M65 43c2 6 4 10 8 14" />
+        </g>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Pārsa</span>
+        <span class="brand-sub">Persepolis · spring 330 BCE</span>
+      </div>
+    </div>
+    <nav class="top-actions" aria-label="View controls">
+      <button type="button" id="railToggle" class="btn mobile-only" aria-label="Open monument list">Monuments</button>
+      <button type="button" id="labelsBtn" class="btn" aria-pressed="true">Labels on</button>
+      <button type="button" id="roofsBtn" class="btn" aria-pressed="true">Roofs on</button>
+      <button type="button" id="resetBtn" class="btn">Reset view</button>
+    </nav>
+  </header>
+
+  <aside id="rail" class="rail" aria-label="Monuments">
+    <p class="rail-title">Monuments</p>
+    <ul id="railList" class="rail-list"></ul>
+    <p class="rail-foot">Ten stops through the ceremonial citadel, from the great stairway to the royal tombs.</p>
+  </aside>
+
+  <aside id="infoPanel" class="info-panel" aria-live="polite" aria-label="Monument information">
+    <button type="button" id="closeInfo" class="close-btn" aria-label="Close information panel">×</button>
+    <div id="infoContent"></div>
+  </aside>
+
+  <footer class="bottombar" aria-label="Tour and lighting controls">
+    <div class="tour-box">
+      <button type="button" id="prevStop" class="nav-btn" aria-label="Previous tour stop">‹</button>
+      <span id="tourLabel" class="tour-label">Guided tour — choose a stop</span>
+      <button type="button" id="nextStop" class="nav-btn" aria-label="Next tour stop">›</button>
+    </div>
+    <div class="time-box">
+      <label for="hourRange" class="time-label">Light</label>
+      <input type="range" id="hourRange" min="6" max="18" step="0.25" value="16" aria-label="Time of day" />
+      <span id="timeReadout" class="time-readout">16:00 · Afternoon</span>
+    </div>
+    <p class="hint">Drag to orbit · Scroll to zoom · Click a monument</p>
+  </footer>
+
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <svg class="intro-mark" viewBox="0 0 120 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="60" cy="27" r="8" fill="currentColor" stroke="none" />
+          <path d="M48 27C37 20 25 19 10 21M50 32C38 27 26 27 14 29M52 37C41 34 31 35 21 37" />
+          <path d="M72 27C83 20 95 19 110 21M70 32C82 27 94 27 106 29M68 37C79 34 89 35 99 37" />
+          <path d="M55 43c-2 6-4 10-8 14M60 44c-1 5-2 9-3 13M65 43c2 6 4 10 8 14" />
+        </g>
+      </svg>
+      <p class="eyebrow">Achaemenid Persia · Spring 330 BCE</p>
+      <h1 id="introTitle" class="intro-title">Pārsa</h1>
+      <p class="intro-sub">Persepolis before the fire</p>
+      <p class="intro-lede">
+        The last spring before Alexander of Macedon reached the terrace. Delegations climb the great stairway,
+        cedar roofs shelter the Apadana and the Hall of 100 Columns, and the royal tombs keep watch from the cliff.
+      </p>
+      <button type="button" id="enterBtn" class="btn-enter">Enter the city</button>
+      <p class="intro-caveat">An interpretive digital reconstruction · roofs, pigments and ceremony are scholarly evocations</p>
+    </div>
+  </div>
+
+  <div id="loading" class="loading" aria-live="polite">
+    <div class="loading-inner">
+      <span class="loading-ring" aria-hidden="true"></span>
+      <p>Raising the columns…</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">This 3D reconstruction needs JavaScript enabled.</div>
+  </noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

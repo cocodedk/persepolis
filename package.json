@@ -1,0 +1,19 @@
+{
+  "name": "persepolis-before-the-fire",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pārsa — an interactive 3D reconstruction of Persepolis in spring 330 BCE, before its destruction.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@fontsource/cinzel": "^5.1.0",
+    "@fontsource/spectral": "^5.1.0"
+  }
+}

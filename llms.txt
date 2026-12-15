@@ -1,0 +1,35 @@
+# Pārsa — Persepolis before the fire
+
+> An interactive 3D reconstruction of Persepolis (Old Persian Pārsa), the ceremonial capital of the Achaemenid Empire, as it stood in spring 330 BCE shortly before Alexander of Macedon plundered and burned it. The single-page WebGL experience is a scholarly evocation built with Three.js; all assets are served locally.
+
+## WebMCP tools
+
+This site declares WebMCP tools on `/index.html` through `document.modelContext.registerTool`. Every tool returns a closed JSON answer shape, has a closed `inputSchema`, and performs only view-state changes or read-only lookups — no purchases, messages, deletions or other irreversible actions. Tools are registered when the page loads; if `document.modelContext` is unavailable, registration is skipped gracefully and the page remains fully usable with mouse, keyboard and the visible controls.
+
+- `describe_scene` — input `{}` — describes the reconstruction, its period, the ten monument names, available capabilities and the interpretive caveat.
+- `list_monuments` — input `{}` — lists the ten modelled monuments with id, name, Old Persian epithet, builder, date and one-sentence summary.
+- `get_monument` — input `{id: string}` — returns attested facts, builder, date, summary and sources for one monument; unknown ids return `{ok:false, error:"unknown_monument", validIds:[...]}`.
+- `focus_monument` — input `{id: string}` — flies the camera to that monument, opens its information card and marks it active; returns `{ok:true, selected, camera:{target,position}}`.
+- `set_hour` — input `{hour: number}` (6 to 18 inclusive) — moves the sun and updates sky, fog and lighting; returns `{ok:true, hour, phase}` or `{ok:false, error:"invalid_hour", min:6, max:18}`.
+- `set_display` — input `{labels?: boolean, roofs?: boolean}` — shows or hides HTML monument labels and building roofs (cutaway reveals the columned halls); returns `{ok:true, labels, roofs}`.
+- `start_tour` — input `{index?: integer}` (0 to 9; defaults to the current/overview start) — selects that guided-tour stop and flies there; returns `{ok:true, active:true, index, stop:{id,name}}`.
+
+Monument ids, in tour order: `stairs`, `gate`, `apadana`, `hundred-columns`, `tripylon`, `tachara`, `hadish`, `treasury`, `harem`, `tombs`.
+
+## Pages
+
+- [Home / 3D reconstruction](/index.html): full-window WebGL scene of the terrace, its ten monuments, terrain, polychrome architecture, processions and a time-of-day control. Buttons and panels remain available for people (monument rail, guided tour, light slider, roof cutaway, label toggle, reset view).
+- [llms.txt](/llms.txt): this agent-facing description.
+
+## Documentation
+
+- [Historical research dossier](/docs/01-research.md)
+- [Site layout and world coordinates](/docs/02-site-layout.md)
+- [Experience design and WebMCP contract](/docs/03-experience-design.md)
+- [Technical plan and repository organisation](/docs/04-build-plan.md)
+
+## Notes for agents
+
+- Start with `describe_scene`, then `focus_monument` with an id from `list_monuments`; use `set_display` to reveal interior columns with `{roofs:false}` and `set_hour` for dawn or golden evening light.
+- Historical caveat: placement and dimensions follow Shahbazi's Encyclopaedia Iranica entry, Wikipedia summaries and standard reconstructions, but roofs, pigments and daily ceremony are interpretive rather than survey data.
+- No third-party CSS, JS or font requests occur at runtime; do not expect external redirects or tracking.

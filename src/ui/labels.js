@@ -1,0 +1,78 @@
+import * as THREE from 'three';
+import { MONUMENTS } from '../config/monuments.js';
+
+export function createLabels(container, onSelect) {
+  const items = MONUMENTS.map((m, order) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'map-label';
+    btn.dataset.id = m.id;
+    btn.innerHTML = `<span class="dot"></span><span class="txt">${m.name}</span>`;
+    btn.addEventListener('click', () => onSelect(m.id));
+    container.appendChild(btn);
+    return {
+      m,
+      btn,
+      order,
+      anchor: new THREE.Vector3(...m.anchor),
+      w: Math.max(96, m.name.length * 7.4 + 34),
+      h: 24,
+    };
+  });
+  let visible = true;
+  const v = new THREE.Vector3();
+  let activeId = null;
+
+  function setVisible(flag) {
+    visible = Boolean(flag);
+    container.classList.toggle('hidden', !visible);
+  }
+
+  function setActive(id) {
+    activeId = id;
+    for (const it of items) it.btn.classList.toggle('active', it.m.id === id);
+  }
+
+  function update(camera) {
+    if (!visible) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const candidates = [];
+    for (const it of items) {
+      it.btn.style.display = 'none';
+      v.copy(it.anchor).project(camera);
+      const inFront = v.z < 1 && v.z > -1;
+      const x = (v.x * 0.5 + 0.5) * w;
+      const y = (-v.y * 0.5 + 0.5) * h;
+      if (!inFront || x < -70 || x > w + 70 || y < 52 || y > h - 66) continue;
+      candidates.push({ it, x, y });
+    }
+    candidates.sort((a, b) => {
+      const aa = a.it.m.id === activeId ? 0 : 1;
+      const bb = b.it.m.id === activeId ? 0 : 1;
+      return aa - bb || a.it.order - b.it.order;
+    });
+    const placed = [];
+    for (const c of candidates) {
+      const isActive = c.it.m.id === activeId;
+      const collides = placed.some(
+        (p) =>
+          Math.abs(c.x - p.x) < (c.it.w + p.it.w) / 2 + 8 &&
+          Math.abs(c.y - p.y) < 27
+      );
+      if (collides && !isActive) continue;
+      placed.push(c);
+      c.it.btn.style.display = 'inline-flex';
+      c.it.btn.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
+  }
+
+  return {
+    setVisible,
+    setActive,
+    update,
+    get visible() {
+      return visible;
+    },
+  };
+}

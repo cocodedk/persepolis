@@ -1,0 +1,70 @@
+import * as THREE from 'three';
+import {
+  makeAshlarTexture,
+  makeMudbrickTexture,
+  makePavingTexture,
+  makeFluteTexture,
+  makeGlazeTexture,
+  makeDoorTexture,
+  makeBannerTexture,
+  makeRoofTexture,
+} from '../lib/textures.js';
+import { makeReliefTexture } from '../lib/reliefs.js';
+
+function standard(opts) {
+  return new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...opts });
+}
+
+export function createMaterials() {
+  const ashlar = makeAshlarTexture();
+  const mud = makeMudbrickTexture();
+  const paving = makePavingTexture();
+  const flute = makeFluteTexture();
+  const glaze = makeGlazeTexture();
+  const door = makeDoorTexture();
+  const banner = makeBannerTexture();
+  const roofTex = makeRoofTexture();
+
+  const mats = {
+    stone: standard({ map: ashlar, color: 0xefe9dc, roughness: 0.93 }),
+    stoneLight: standard({ color: 0xd9d1bf, roughness: 0.9 }),
+    stoneTrim: standard({ color: 0xd8cfba, roughness: 0.82 }),
+    capital: standard({ color: 0xb5ac9a, roughness: 0.85 }),
+    stoneDark: standard({ color: 0x7e786b, roughness: 0.95 }),
+    columnStone: standard({ map: flute, color: 0xdfd7c7, roughness: 0.88 }),
+    columnWoodRed: standard({ map: flute, color: 0xa84a33, roughness: 0.78 }),
+    columnWoodTeal: standard({ map: flute, color: 0x3d7f83, roughness: 0.78 }),
+    columnWoodOchre: standard({ map: flute, color: 0xc0944b, roughness: 0.78 }),
+    mudbrick: standard({ map: mud, color: 0xefe3d0, roughness: 0.97 }),
+    plaster: standard({ color: 0xd8bc90, roughness: 0.96 }),
+    paving: standard({ map: paving, color: 0xf3ecde, roughness: 0.95 }),
+    path: standard({ map: paving, color: 0xcbb794, roughness: 0.96 }),
+    roof: standard({ map: roofTex, color: 0xe7d6ba, roughness: 1 }),
+    roofRed: standard({ color: 0x9a6a4c, roughness: 1 }),
+    cedar: standard({ color: 0x6d4528, roughness: 0.86 }),
+    gold: standard({ color: 0xc9a24a, roughness: 0.32, metalness: 0.78 }),
+    goldBright: standard({ color: 0xe7c56b, roughness: 0.28, metalness: 0.72 }),
+    door: standard({ map: door, roughness: 0.42, metalness: 0.5 }),
+    glaze: standard({ map: glaze, roughness: 0.4, metalness: 0.05 }),
+    dark: standard({ color: 0x191410, roughness: 1 }),
+    floorRed: standard({ color: 0x8f3f2d, roughness: 0.9 }),
+    water: standard({ color: 0x4f7f8f, roughness: 0.22, metalness: 0.15 }),
+    rock: standard({ color: 0x9c8069, roughness: 1 }),
+    tomb: standard({ color: 0xb39a7e, roughness: 0.98 }),
+    tombTrim: standard({ color: 0xcbb99d, roughness: 0.95 }),
+    crag: standard({ color: 0x94785f, roughness: 1, flatShading: true }),
+    banner: standard({ map: banner, side: THREE.DoubleSide, roughness: 0.8 }),
+    lamassu: standard({ color: 0xd6cdb9, roughness: 0.88 }),
+    skin: standard({ color: 0xc79f74, roughness: 0.9 }),
+  };
+
+  const reliefKinds = ['guards', 'delegations', 'palm', 'throne', 'archers'];
+  for (const kind of reliefKinds) {
+    mats[`relief_${kind}`] = standard({
+      map: makeReliefTexture(kind, 11),
+      roughness: 0.94,
+      side: THREE.DoubleSide,
+    });
+  }
+  return mats;
+}

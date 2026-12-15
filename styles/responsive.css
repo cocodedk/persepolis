@@ -1,0 +1,89 @@
+@media (max-width: 1180px) {
+  .hint { display: none; }
+  .info-panel { width: 338px; }
+  .rail { width: 206px; }
+  .tour-label { min-width: 150px; }
+}
+
+@media (max-width: 900px) {
+  .mobile-only { display: inline-flex; }
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .brand-mark { width: 38px; height: 21px; }
+  .brand-title { font-size: 1.05rem; }
+  .brand-sub { font-size: 0.48rem; letter-spacing: 0.18em; }
+  .top-actions { gap: 6px; }
+  .btn { font-size: 0.56rem; padding: 8px 10px; letter-spacing: 0.1em; }
+
+  .rail {
+    left: 12px;
+    top: 78px;
+    width: 236px;
+    max-height: calc(100vh - 180px);
+    transform: translateX(-114%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.28s ease, opacity 0.28s ease, visibility 0.28s ease;
+  }
+  .rail.open { transform: translateX(0); opacity: 1; visibility: visible; }
+
+  .info-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 112px;
+    width: auto;
+    max-height: 52vh;
+    padding: 20px 20px 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(18px);
+  }
+  .info-panel.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .info-panel.hidden { display: none; }
+  .info-summary { font-size: 0.93rem; }
+  .facts li { font-size: 0.84rem; }
+
+  .bottombar {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    transform: none;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    border-radius: 18px;
+    padding: 8px 12px;
+  }
+  .tour-box { order: 2; }
+  .time-box { order: 1; }
+  .tour-label { min-width: 0; max-width: 46vw; font-size: 0.56rem; }
+  .time-readout { min-width: 0; font-size: 0.74rem; }
+  .map-label { font-size: 0.5rem; padding: 4px 7px; letter-spacing: 0.1em; }
+  .intro-card { padding: 16px 8px; }
+  .intro-lede { font-size: 0.94rem; }
+}
+
+@media (max-width: 560px) {
+  .brand-sub { display: none; }
+  .top-actions { max-width: 68vw; gap: 5px; }
+  .btn { padding: 7px 8px; font-size: 0.52rem; }
+  .brand-mark { display: none; }
+  .intro-title { letter-spacing: 0.1em; padding-left: 0.1em; }
+  .eyebrow { letter-spacing: 0.24em; font-size: 0.56rem; }
+  .intro-caveat { font-size: 0.66rem; }
+  .info-panel { bottom: 128px; max-height: 48vh; }
+  #hourRange { width: 96px; }
+  .tour-label { max-width: 38vw; }
+}
+
+@media (max-height: 660px) {
+  .rail { top: 76px; max-height: calc(100vh - 168px); }
+  .info-panel { top: 76px; max-height: calc(100vh - 164px); }
+}
