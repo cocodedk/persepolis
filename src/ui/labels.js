@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MONUMENTS } from '../config/monuments.js';
+import { clamp } from '../lib/math.js';
 
 export function createLabels(container, onSelect) {
   const items = MONUMENTS.map((m, order) => {
@@ -37,14 +38,22 @@ export function createLabels(container, onSelect) {
     if (!visible) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const rail = document.getElementById('rail');
+    const railRect = rail ? rail.getBoundingClientRect() : null;
+    const railVisible = railRect && railRect.width > 0 && railRect.right > 0 && railRect.right < w * 0.45;
+    const safeLeft = (railVisible ? railRect.right : 0) + 14;
+    const safeRight = w - 14;
     const candidates = [];
     for (const it of items) {
       it.btn.style.display = 'none';
       v.copy(it.anchor).project(camera);
       const inFront = v.z < 1 && v.z > -1;
-      const x = (v.x * 0.5 + 0.5) * w;
-      const y = (-v.y * 0.5 + 0.5) * h;
+      let x = (v.x * 0.5 + 0.5) * w;
+      let y = (-v.y * 0.5 + 0.5) * h;
       if (!inFront || x < -70 || x > w + 70 || y < 52 || y > h - 66) continue;
+      const half = it.w / 2;
+      if (safeLeft + half < safeRight - half) x = clamp(x, safeLeft + half, safeRight - half);
+      y = clamp(y, 62, h - 78);
       candidates.push({ it, x, y });
     }
     candidates.sort((a, b) => {

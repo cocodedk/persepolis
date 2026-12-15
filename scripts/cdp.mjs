@@ -14,7 +14,13 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
     '--enable-webgl', '--disable-background-networking', '--no-first-run',
     '--disable-extensions', url,
   ];
-  const child = spawn('google-chrome', args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn('google-chrome', args, { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+  function killTree() {
+    try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    try { child.kill('SIGKILL'); } catch {}
+  }
+  process.once('exit', killTree);
+  process.once('SIGINT', () => { killTree(); process.exit(130); });
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d.toString().slice(0, 4000); });
   let target = null;
@@ -27,7 +33,7 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
     } catch {}
   }
   if (!target) {
-    child.kill('SIGKILL');
+    killTree();
     throw new Error('Chrome did not expose a page target:\n' + stderr);
   }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -83,7 +89,7 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
   }
   async function close() {
     try { ws.close(); } catch {}
-    child.kill('SIGKILL');
+    killTree();
   }
   return { send, evaluate, screenshot, wait, errors, events, close, child };
 }
