@@ -39,7 +39,11 @@ Tests: `npm test` → 23 pass, 0 fail. `npm run validate:stairs` passes.
 - Moved to the shared upper landing: `[-153.5, 12.16, -160.6]` and `[-153.5, 12.16, -143.4]`.
 - Raycast check confirms gap 0 against the upper landing surface.
 
-## Open bug (current work, NOT fixed yet)
+## Resolved: floating stairway merlons
+
+Fixed in `1337f44` (spine wall and parapet now follow the slope). The 25 spine
+merlons were then removed: the source attests the battlement on the outer edge
+only, so 44 merlons remain. Notes below are the original diagnosis.
 
 User reports: "the triangular shapes alongside the stairways are floating almost anywhere you find them."
 

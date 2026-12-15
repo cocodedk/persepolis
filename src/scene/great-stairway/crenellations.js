@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { makeMerlonGeometry } from './merlon.js';
 
 export function buildCrenellations(group, cfg, mats, runs) {
-  const eligible = runs.filter((r) => r.kind !== 'flight-east');
+  // Shahbazi (Iranica) places the battlement on the stairway's outer edge only;
+  // no source we hold attests merlons on the inner spine wall, so it stays plain.
+  const eligible = runs.filter((r) => r.kind !== 'flight-east' && r.kind !== 'spine');
   if (!cfg.enableCrenellations || eligible.length === 0) {
     group.userData.merlonCount = 0;
     return null;
