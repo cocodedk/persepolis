@@ -5,6 +5,12 @@ import {
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
 
+/** Hall columns sit clear of the side walls (inner faces at 5.5 m from the axis). */
+const COL_SPACING_X = 4.4;
+/** South-facade relief panels stay on the wall: from the door frame to just short of the corner (7.3 m). */
+const RELIEF_INNER = 2.8;
+const RELIEF_OUTER = 7.0;
+
 /** Palace H — modest palace south of the Tachara court. */
 export function buildPalaceH(scene, mats) {
   const g = new THREE.Group();
@@ -35,7 +41,7 @@ export function buildPalaceH(scene, mats) {
   addBox(g, 1.8, wallH, half * 2 + 1.6, mats.stone, cx + half, floorY + wallH / 2, cz, 4);
   const pts = [];
   for (const z of range(cz, 2, 6.4)) {
-    for (const x of range(cx, 3, 5.4)) pts.push([x, floorY, z]);
+    for (const x of range(cx, 3, COL_SPACING_X)) pts.push([x, floorY, z]);
   }
   createColumnField(g, { points: pts, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.55 });
   addDoorway(g, {
@@ -47,8 +53,8 @@ export function buildPalaceH(scene, mats) {
     mats, door: 'open', depth: 0.5, cornice: false,
   });
   // Gift-bearing delegations on the south facade (Palace H was famed for them)
-  reliefPanel(g, { x: cx - 8.5, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx - 3, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
-  reliefPanel(g, { x: cx + 3, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx + 8.5, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
+  reliefPanel(g, { x: cx - RELIEF_OUTER, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx - RELIEF_INNER, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
+  reliefPanel(g, { x: cx + RELIEF_INNER, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx + RELIEF_OUTER, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
   const roofBottom = floorY + colH;
   addBox(g, 17.6, 0.65, 17.6, mats.roof, cx, roofBottom + 0.325, cz, 4).userData.roof = true;
   addCrenellations(g, [
@@ -62,6 +68,5 @@ export function buildPalaceH(scene, mats) {
   addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx - 4.5, plazaY, cz + 13.2], rotY: 0 });
   addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx + 4.5, plazaY, cz + 13.2], rotY: Math.PI });
   addBox(g, 9, rise, 8, mats.stone, cx, plazaY + rise / 2, cz + 13.2, 4);
-  reliefPanel(g, { x: cx - 4.5, y: plazaY, z: cz + 17.25 }, { x: cx - 4.5, y: floorY, z: cz + 17.25 }, 1.8, mats.relief_palm);
   return g;
 }
