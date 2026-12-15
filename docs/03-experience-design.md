@@ -81,7 +81,15 @@ and every output shape is documented and covered by node tests.
 | `focus_monument` | `{id}` | `{ok:true, selected:id, camera:{target,position}}` or `{ok:false, error:"unknown_monument", validIds}` |
 | `set_hour` | `{hour: number 6..18}` | `{ok:true, hour, phase}` or `{ok:false, error:"invalid_hour", min:6, max:18}` |
 | `set_display` | `{labels?: boolean, roofs?: boolean}` | `{ok:true, labels:boolean, roofs:boolean}` or `{ok:false, error:"invalid_input"}` |
-| `start_tour` | `{index?: integer 0..9}` or `{}` | `{ok:true, active:boolean, index, stop:{id,name}}` or `{ok:false, error:"invalid_index", min, max}` |
+| `start_tour` | `{index?: integer 0..11}` or `{}` | `{ok:true, active:boolean, index, stop:{id,name}}` or `{ok:false, error:"invalid_index", min, max}` |
+| `set_mode` | `{mode: "fly" \| "walk"}` | `{ok:true, mode}` or `{ok:false, error:"invalid_mode", validModes}` |
+| `walk` | `{forward: number ±200, turn?: number ±180}` | `{ok:true, moved, blocked, position:[x,y,z], heading}` or `{ok:false, error:"not_walking" \| "invalid_input"}` |
+
+Walk mode puts the camera at eye height (1.7 m) on the ground before the Great
+Stairway: W A S D or arrow keys move, the mouse looks (pointer lock), Shift runs,
+Esc returns to the aerial view. The walker follows the ground, climbs steps up to
+0.5 m and is stopped by walls; door leaves and the dark panels behind doorways are
+hidden while walking so every hall can be entered.
 
 No tool performs irreversible or external actions; all are read-only or
 view-state changes.

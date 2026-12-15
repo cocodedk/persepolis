@@ -1,6 +1,7 @@
 import { MONUMENTS, MONUMENT_BY_ID, listMonumentSummaries } from '../config/monuments.js';
 import { SOURCE_NOTE } from '../config/constants.js';
 import { HOUR_RANGE, hourPhase } from '../lib/sun.js';
+import { walkHandlers, WALK_TOOL_DESC, WALK_TOOL_SCHEMAS } from './walkTools.js';
 
 const VALID_IDS = MONUMENTS.map((m) => m.id);
 const TOOL_NAMES = [
@@ -11,6 +12,8 @@ const TOOL_NAMES = [
   'set_hour',
   'set_display',
   'start_tour',
+  'set_mode',
+  'walk',
 ];
 
 function unknownMonument(id) {
@@ -23,6 +26,7 @@ function invalidHour() {
 
 export function createHandlers(controller) {
   return {
+    ...walkHandlers(controller),
     describe_scene() {
       return {
         title: 'Pārsa — Persepolis before the fire',
@@ -38,6 +42,8 @@ export function createHandlers(controller) {
           'set_hour',
           'set_display',
           'start_tour',
+          'set_mode',
+          'walk',
         ],
         caveat: SOURCE_NOTE,
       };
@@ -131,8 +137,10 @@ export function createTools(controller) {
     set_hour: 'Set the time of day between 6 and 18 to change the sun and sky.',
     set_display: 'Show or hide monument labels and building roofs (cutaway view).',
     start_tour: 'Start or jump to a guided tour stop by index.',
+    ...WALK_TOOL_DESC,
   };
   const schemas = {
+    ...WALK_TOOL_SCHEMAS,
     describe_scene: {},
     list_monuments: {},
     get_monument: {

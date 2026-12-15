@@ -6,7 +6,7 @@ import { MONUMENTS } from '../src/config/monuments.js';
 function mockController() {
   const state = {
     selectedId: null, tourIndex: -1, tourActive: false,
-    hour: 16.5, labels: true, roofs: true,
+    hour: 16.5, labels: true, roofs: true, mode: 'fly',
   };
   return {
     focus(id) {
@@ -20,6 +20,10 @@ function mockController() {
       if (patch.roofs !== undefined) state.roofs = patch.roofs;
     },
     getState() { return { ...state, selectedIndex: state.tourIndex }; },
+    setMode(mode) { state.mode = mode; },
+    walk(forward, turn) {
+      return { moved: Math.abs(forward), blocked: false, position: [1, 2, 3], heading: turn };
+    },
     startTour(index) {
       const m = MONUMENTS[index];
       state.tourIndex = index;
@@ -30,10 +34,10 @@ function mockController() {
   };
 }
 
-test('tool catalogue exposes the seven WebMCP tools with closed schemas', () => {
+test('tool catalogue exposes the nine WebMCP tools with closed schemas', () => {
   const tools = createTools(mockController());
   assert.deepEqual(tools.map((t) => t.name), TOOL_NAMES);
-  assert.equal(tools.length, 7);
+  assert.equal(tools.length, 9);
   for (const t of tools) {
     assert.ok(t.description.length > 10);
     assert.equal(t.inputSchema.type, 'object');
@@ -121,6 +125,18 @@ test('registerWebMCP guards missing targets and registers when available', () =>
   const api = { registerTool: (tool) => registered.push(tool) };
   const names = registerWebMCP(api, mockController());
   assert.deepEqual(names, TOOL_NAMES);
-  assert.equal(registered.length, 7);
+  assert.equal(registered.length, 9);
   assert.equal(names.includes('describe_scene'), true);
+});
+
+test('set_mode and walk validate input and need walk mode', () => {
+  const h = createHandlers(mockController());
+  assert.deepEqual(h.set_mode({ mode: 'swim' }), { ok: false, error: 'invalid_mode', validModes: ['fly', 'walk'] });
+  assert.deepEqual(h.walk({ forward: 5 }), { ok: false, error: 'not_walking' });
+  assert.equal(h.walk({ forward: 'far' }).error, 'invalid_input');
+  assert.equal(h.walk({ forward: 1, turn: 999 }).error, 'invalid_input');
+  assert.deepEqual(h.set_mode({ mode: 'walk' }), { ok: true, mode: 'walk' });
+  assert.deepEqual(h.walk({ forward: 5, turn: 90 }), {
+    ok: true, moved: 5, blocked: false, position: [1, 2, 3], heading: 90,
+  });
 });

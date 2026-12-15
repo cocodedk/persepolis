@@ -46,6 +46,33 @@ export const ARMY_STREET = { width: 9.7, gateHalf: 14.5 };
 /** Tour-stop numerals, one per monument on the tour. */
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
+export const VIEW_MODES = ['fly', 'walk'];
+
+/** First-person walking: metres, seconds and radians. */
+export const WALK = {
+  eye: 1.7,
+  radius: 0.35,
+  stepUp: 0.5,
+  probeDown: 80,
+  bodyRays: [0.6, 1.5],
+  speed: 4,
+  runSpeed: 9,
+  turnSpeed: 1.8,
+  maxPitch: 1.48,
+  mouseSensitivity: 0.0022,
+  near: 0.1,
+  maxSolidRadius: 2000,
+  toolStep: 0.25,
+  /** A step shorter than this share of its length counts as blocked. */
+  fullStep: 0.99,
+  /** Meshes farther than this (metres, from their bounds) are skipped by the walker's rays. */
+  nearMargin: 4,
+  toolMaxForward: 200,
+  toolMaxTurn: 180,
+  /** On the ground pavement in front of the Great Stairway, facing east. */
+  start: { x: -176, y: 0, z: -152, yaw: -Math.PI / 2 },
+};
+
 export const COLORS = {
   stone: 0xffffff,
   accentGold: 0xc9a24a,

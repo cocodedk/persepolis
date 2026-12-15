@@ -8,6 +8,7 @@ import { clamp } from './lib/math.js';
 import { createHud } from './ui/hud.js';
 import { createLabels } from './ui/labels.js';
 import { createFlyer } from './ui/fly.js';
+import { createWalkMode } from './ui/walkMode.js';
 import { createIntro } from './ui/intro.js';
 import { showOverview, showMonument, hidePanel } from './ui/infoPanel.js';
 import { registerWebMCP, createTools } from './webmcp/tools.js';
@@ -27,6 +28,7 @@ const state = {
   hour: HOUR_RANGE.default,
   labels: window.innerWidth >= 720,
   roofs: true,
+  mode: 'fly',
 };
 
 stage.camera.position.set(-390, 350, 740);
@@ -40,6 +42,25 @@ const labels = createLabels(document.getElementById('labels'), (id) => selectMon
 let hud;
 let intro;
 
+const walkMode = createWalkMode({
+  stage,
+  world,
+  canvas,
+  onChange: (on) => {
+    state.mode = on ? 'walk' : 'fly';
+    hud.setWalking(on);
+    if (on) closeInfo();
+    else flyer.flyTo(overviewPreset, 1.6);
+  },
+});
+
+function setMode(mode) {
+  if (mode === 'walk') {
+    flyer.cancel();
+    walkMode.enter();
+  } else walkMode.exit();
+}
+
 function dismissOnWake() {
   if (!intro || intro.dismissed) return;
   intro.hide();
@@ -49,6 +70,7 @@ function dismissOnWake() {
 function selectMonument(id, { fly = true, fromTour = false } = {}) {
   const m = MONUMENT_BY_ID.get(id);
   if (!m) return null;
+  if (fly) walkMode.exit();
   const idx = MONUMENTS.indexOf(m);
   state.selectedId = id;
   state.tourIndex = idx;
@@ -106,7 +128,11 @@ hud = createHud({
   },
   onToggleLabels: () => setLabels(!state.labels),
   onToggleRoofs: () => setRoofs(!state.roofs),
-  onReset: () => flyer.flyTo(overviewPreset, 1.6),
+  onReset: () => {
+    walkMode.exit();
+    flyer.flyTo(overviewPreset, 1.6);
+  },
+  onToggleWalk: () => setMode(walkMode.active ? 'fly' : 'walk'),
   onCloseInfo: closeInfo,
   onPrev: () => {
     dismissOnWake();
@@ -143,7 +169,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (!downAt) return;
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
   downAt = null;
-  if (moved > 7 || e.button !== 0) return;
+  if (moved > 7 || e.button !== 0 || walkMode.active) return;
   pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, stage.camera);
   const hits = raycaster.intersectObjects(stage.scene.children, true);
@@ -190,7 +216,15 @@ const controller = {
       roofs: state.roofs,
       tourActive: state.tourActive,
       tourIndex: state.tourIndex,
+      mode: state.mode,
     };
+  },
+  setMode(mode) {
+    dismissOnWake();
+    setMode(mode);
+  },
+  walk(metres, turnDeg) {
+    return walkMode.walk(metres, turnDeg);
   },
   startTour(index) {
     dismissOnWake();
@@ -198,7 +232,7 @@ const controller = {
   },
 };
 const registeredTools = registerWebMCP(document.modelContext, controller);
-window.persepolis = { state, controller, tools: createTools(controller), registeredTools, stage, world, flyer };
+window.persepolis = { state, controller, tools: createTools(controller), registeredTools, stage, world, flyer, walkMode };
 
 // Render loop
 const clock = new THREE.Clock();
@@ -209,8 +243,11 @@ function animate() {
   const rawDt = clock.getDelta();
   const dt = Math.min(rawDt, 0.05);
   elapsed += dt;
-  flyer.update(Math.min(rawDt, 0.5));
-  stage.controls.update();
+  if (walkMode.active) walkMode.update(dt);
+  else {
+    flyer.update(Math.min(rawDt, 0.5));
+    stage.controls.update();
+  }
   world.update(dt, elapsed);
   labels.update(stage.camera);
   stage.renderer.render(stage.scene, stage.camera);

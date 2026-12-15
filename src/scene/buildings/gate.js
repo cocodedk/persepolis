@@ -14,6 +14,9 @@ const EAST_BULL_SCALE = 0.8;
 const LAMASSU_HALF_W = 1.25;
 /** Bull centre sits this far inside the outer wall face, so the forepart projects. */
 const JAMB_INSET = 0.4;
+/** West-wall benches: length and clearance from the doorway edge, fitting the 9.9 m inner half-width. */
+const BENCH_LEN = 3.5;
+const BENCH_GAP = 1;
 
 export function buildGate(scene, mats) {
   const g = new THREE.Group();
@@ -92,7 +95,11 @@ export function buildGate(scene, mats) {
 
   // Stone benches inside along the north wall
   addBox(g, 16, 0.52, 0.52, mats.stoneTrim, cx, floorY + 0.26, z0 + wallT + 0.5, 3);
-  addBox(g, 0.52, 0.52, 10, mats.stoneTrim, x0 + wallT + 0.5, floorY + 0.26, cz, 3);
+  // West-wall benches flank the main doorway instead of blocking it.
+  for (const side of [-1, 1]) {
+    const zc = cz + side * (WEST_DOOR_W / 2 + BENCH_GAP + BENCH_LEN / 2);
+    addBox(g, 0.52, 0.52, BENCH_LEN, mats.stoneTrim, x0 + wallT + 0.5, floorY + 0.26, zc, 3);
+  }
 
   // Winged bull guardians built into the jambs of the western entrance and
   // eastern exit (Iranica): foreparts project from the facade, bodies line the

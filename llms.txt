@@ -12,9 +12,11 @@ This site declares WebMCP tools on `/index.html` through `document.modelContext.
 - `focus_monument` — input `{id: string}` — flies the camera to that monument, opens its information card and marks it active; returns `{ok:true, selected, camera:{target,position}}`.
 - `set_hour` — input `{hour: number}` (6 to 18 inclusive) — moves the sun and updates sky, fog and lighting; returns `{ok:true, hour, phase}` or `{ok:false, error:"invalid_hour", min:6, max:18}`.
 - `set_display` — input `{labels?: boolean, roofs?: boolean}` — shows or hides HTML monument labels and building roofs (cutaway reveals the columned halls); returns `{ok:true, labels, roofs}`.
-- `start_tour` — input `{index?: integer}` (0 to 9; defaults to the current/overview start) — selects that guided-tour stop and flies there; returns `{ok:true, active:true, index, stop:{id,name}}`.
+- `start_tour` — input `{index?: integer}` (0 to 11; defaults to the current/overview start) — selects that guided-tour stop and flies there; returns `{ok:true, active:true, index, stop:{id,name}}`.
+- `set_mode` — input `{ mode: "fly" | "walk" }` — switches between the aerial view and walking on the ground; returns the active mode.
+- `walk` — input `{ forward: number, turn?: number }` — while walking, turns by `turn` degrees then walks `forward` metres, stopped by walls; returns metres moved, whether it was blocked, position and heading.
 
-Monument ids, in tour order: `stairs`, `gate`, `apadana`, `hundred-columns`, `tripylon`, `tachara`, `hadish`, `treasury`, `harem`, `tombs`.
+Monument ids, in tour order: `stairs`, `gate`, `apadana`, `unfinished-gate`, `hundred-columns`, `tripylon`, `tachara`, `palace-h`, `hadish`, `treasury`, `harem`, `tombs`.
 
 ## Pages
 
