@@ -1,12 +1,11 @@
-import { SOURCE_NOTE } from '../config/constants.js';
+import { SOURCE_NOTE, ROMAN } from '../config/constants.js';
+import { MONUMENTS } from '../config/monuments.js';
 import { cx } from '../styles/cx.js';
 import { panels } from '../styles/panels.stylex.js';
 
 const panel = () => document.getElementById('infoPanel');
 const content = () => document.getElementById('infoContent');
 const panelState = { hidden: false, open: false };
-
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 export const OVERVIEW_CARD = {
   kicker: 'Spring 330 BCE · Marvdasht plain',
@@ -20,7 +19,7 @@ export const OVERVIEW_CARD = {
     'Begun by Darius I c. 518 BCE and enlarged for a century by Xerxes I, Artaxerxes I and later kings.',
     'A seasonal ceremonial citadel rather than a metropolis, famed for its audience halls and the Nowruz tribute processions.',
     'In 330 BCE Alexander of Macedon plundered the Treasury and the palaces burned — the cedar roofs feeding a fire that left the stone columns standing as ruins.',
-    'Explore the ten principal monuments below, change the hour of the day, or switch off the roofs to look inside the columned halls.',
+    'Explore the twelve monuments below, change the hour of the day, or switch off the roofs to look inside the columned halls.',
   ],
   sources: [
     'Encyclopaedia Iranica — “Persepolis” (A. Sh. Shahbazi)',
@@ -39,7 +38,7 @@ function applyPanel() {
 function cardHtml(data, opts = {}) {
   const facts = data.facts.map((f) => `<li class="${cx(panels.factItem)}">${f}</li>`).join('');
   const sources = data.sources.map((s) => `<li class="${cx(panels.sourceItem)}">${s}</li>`).join('');
-  const index = opts.index != null ? `Monument ${ROMAN[opts.index]} · ${opts.index + 1} of 10` : data.kicker;
+  const index = opts.index != null ? `Monument ${ROMAN[opts.index]} · ${opts.index + 1} of ${MONUMENTS.length}` : data.kicker;
   const fly = opts.flyable
     ? `<button type="button" class="${cx(panels.btnGold)}" id="flyHereBtn">Fly here</button>`
     : '';

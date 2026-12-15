@@ -27,6 +27,7 @@ export const PLAN = {
   hadish: { x: 12, z: 62 },
   treasury: { x: 86, z: 166 },
   harem: { x: -8, z: 164 },
+  unfinishedGate: { x: 8, z: -152 },
   tombNorth: { x: 176, z: -12 },
   tombSouth: { x: 176, z: 132 },
 };
@@ -38,6 +39,12 @@ export const PLAN = {
  * the tomb axis and fading out by `halfFade`.
  */
 export const TOMB_BLUFF = { rise: 24, x0: 166, x1: 178, halfFlat: 18, halfFade: 30 };
+
+/** Army Street (Iranica): 9.70 m wide, from the Gate's east door; gateHalf is the Gate podium's half-width. */
+export const ARMY_STREET = { width: 9.7, gateHalf: 14.5 };
+
+/** Tour-stop numerals, one per monument on the tour. */
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 export const COLORS = {
   stone: 0xffffff,

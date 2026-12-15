@@ -125,7 +125,7 @@ export function createTools(controller) {
   const handlers = createHandlers(controller);
   const desc = {
     describe_scene: 'Describe this 3D reconstruction of Persepolis and the actions available.',
-    list_monuments: 'List the ten monuments modelled at Persepolis with builder, date and one-line summary.',
+    list_monuments: 'List the twelve monuments modelled at Persepolis with builder, date and one-line summary.',
     get_monument: 'Get detailed facts and sources for one monument by id.',
     focus_monument: 'Fly the 3D camera to a monument and open its information card.',
     set_hour: 'Set the time of day between 6 and 18 to change the sun and sky.',

@@ -1,5 +1,5 @@
 /**
- * Content model for the ten primary monuments.
+ * Content model for the twelve monuments on the tour.
  * `anchor` places the floating HTML label; `camera` is the focus fly-to preset.
  */
 const MONUMENT_LIST = [
@@ -205,11 +205,51 @@ const MONUMENT_LIST = [
       'Wikipedia — “Persepolis”',
     ],
   },
+  {
+    id: 'palace-h',
+    name: 'Palace H',
+    oldPersian: 'Ancient name unknown · “Palace H” is the excavators’ label',
+    builtBy: 'Xerxes I, completed by Artaxerxes I',
+    date: 'Mid-5th century BCE',
+    anchor: [-58, 26, 54],
+    camera: { target: [-58, 18, 54], position: [-20, 40, 96] },
+    summary:
+      'A palace south of the Tachara courtyard, begun by Xerxes and finished by his son Artaxerxes I. Its front once carried the most richly carved facade at Persepolis.',
+    facts: [
+      'The facade showed 30 delegations bringing gifts to the king.',
+      'Almost all of that carving was later destroyed or reused in other buildings.',
+      'Only its western and southern battlements survive: small and large stepped crenellations in turn, each topped with a pair of large bull horns.',
+      'The model shows the building at low detail, because so little of it remains.',
+    ],
+    sources: [
+      'Encyclopaedia Iranica — “Persepolis” (Shahbazi)',
+    ],
+  },
+  {
+    id: 'unfinished-gate',
+    name: 'Unfinished Gate',
+    oldPersian: 'Ancient name unknown · modern name',
+    builtBy: 'Not recorded',
+    date: 'Not recorded; never completed',
+    anchor: [8, 22, -152],
+    camera: { target: [8, 16, -152], position: [-40, 40, -200] },
+    summary:
+      'A gatehouse planned at the end of Army Street, just north of the courtyard in front of the Hall of a Hundred Columns. Work stopped before it was finished.',
+    facts: [
+      'Army Street, 92 m long and 9.7 m wide, led here from the east door of the Gate of All Nations.',
+      'It stood north of the Hundred Column Hall’s forecourt and east of Army Street.',
+      'The garrison quarter lay to its west.',
+      'The model shows its walls only partly built, to mark that it was never completed.',
+    ],
+    sources: [
+      'Encyclopaedia Iranica — “Persepolis” (Shahbazi)',
+    ],
+  },
 ];
 
 const ORDER = [
-  'stairs', 'gate', 'apadana', 'hundred-columns', 'tripylon',
-  'tachara', 'hadish', 'treasury', 'harem', 'tombs',
+  'stairs', 'gate', 'apadana', 'unfinished-gate', 'hundred-columns', 'tripylon',
+  'tachara', 'palace-h', 'hadish', 'treasury', 'harem', 'tombs',
 ];
 const byId = new Map(MONUMENT_LIST.map((m) => [m.id, m]));
 export const MONUMENTS = ORDER.map((id) => byId.get(id));

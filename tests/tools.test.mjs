@@ -46,13 +46,13 @@ test('tool catalogue exposes the seven WebMCP tools with closed schemas', () => 
 test('describe_scene and list_monuments return complete closed payloads', async () => {
   const h = createHandlers(mockController());
   const d = h.describe_scene();
-  assert.equal(d.monumentCount, 10);
-  assert.equal(d.monuments.length, 10);
+  assert.equal(d.monumentCount, 12);
+  assert.equal(d.monuments.length, 12);
   assert.equal(d.period, 'Spring 330 BCE');
   assert.ok(Array.isArray(d.capabilities) && d.capabilities.length >= 6);
   assert.ok(d.caveat.includes('interpretive reconstruction'));
   const l = h.list_monuments();
-  assert.equal(l.count, 10);
+  assert.equal(l.count, 12);
   assert.deepEqual(l.monuments.map((m) => m.id), MONUMENTS.map((m) => m.id));
   assert.ok(l.monuments[0].summary.length > 10);
 });
@@ -68,7 +68,7 @@ test('get_monument returns details or a closed unknown_monument error', () => {
   const bad = h.get_monument({ id: 'not-a-thing' });
   assert.equal(bad.ok, false);
   assert.equal(bad.error, 'unknown_monument');
-  assert.equal(bad.validIds.length, 10);
+  assert.equal(bad.validIds.length, 12);
   assert.deepEqual(h.get_monument(null), bad);
 });
 
@@ -101,15 +101,15 @@ test('set_hour and set_display validate input and mutate view state', () => {
 test('start_tour validates index, defaults to current stop and mutates tour state', () => {
   const ctrl = mockController();
   const h = createHandlers(ctrl);
-  assert.deepEqual(h.start_tour({ index: 3 }), {
-    ok: true, active: true, index: 3,
+  assert.deepEqual(h.start_tour({ index: 4 }), {
+    ok: true, active: true, index: 4,
     stop: { id: 'hundred-columns', name: 'Hall of 100 Columns' },
   });
   assert.deepEqual(h.start_tour({}), {
-    ok: true, active: true, index: 3,
+    ok: true, active: true, index: 4,
     stop: { id: 'hundred-columns', name: 'Hall of 100 Columns' },
   });
-  assert.equal(h.start_tour({ index: 10 }).error, 'invalid_index');
+  assert.equal(h.start_tour({ index: 12 }).error, 'invalid_index');
   assert.equal(h.start_tour({ index: -1 }).error, 'invalid_index');
   assert.equal(h.start_tour({ index: 1.5 }).error, 'invalid_index');
 });

@@ -6,8 +6,8 @@
 
 This site declares WebMCP tools on `/index.html` through `document.modelContext.registerTool`. Every tool returns a closed JSON answer shape, has a closed `inputSchema`, and performs only view-state changes or read-only lookups — no purchases, messages, deletions or other irreversible actions. Tools are registered when the page loads; if `document.modelContext` is unavailable, registration is skipped gracefully and the page remains fully usable with mouse, keyboard and the visible controls.
 
-- `describe_scene` — input `{}` — describes the reconstruction, its period, the ten monument names, available capabilities and the interpretive caveat.
-- `list_monuments` — input `{}` — lists the ten modelled monuments with id, name, Old Persian epithet, builder, date and one-sentence summary.
+- `describe_scene` — input `{}` — describes the reconstruction, its period, the twelve monument names, available capabilities and the interpretive caveat.
+- `list_monuments` — input `{}` — lists the twelve modelled monuments with id, name, Old Persian epithet, builder, date and one-sentence summary.
 - `get_monument` — input `{id: string}` — returns attested facts, builder, date, summary and sources for one monument; unknown ids return `{ok:false, error:"unknown_monument", validIds:[...]}`.
 - `focus_monument` — input `{id: string}` — flies the camera to that monument, opens its information card and marks it active; returns `{ok:true, selected, camera:{target,position}}`.
 - `set_hour` — input `{hour: number}` (6 to 18 inclusive) — moves the sun and updates sky, fog and lighting; returns `{ok:true, hour, phase}` or `{ok:false, error:"invalid_hour", min:6, max:18}`.
@@ -18,7 +18,7 @@ Monument ids, in tour order: `stairs`, `gate`, `apadana`, `hundred-columns`, `tr
 
 ## Pages
 
-- [Home / 3D reconstruction](/index.html): full-window WebGL scene of the terrace, its ten monuments, terrain, polychrome architecture, processions and a time-of-day control. Buttons and panels remain available for people (monument rail, guided tour, light slider, roof cutaway, label toggle, reset view).
+- [Home / 3D reconstruction](/index.html): full-window WebGL scene of the terrace, its twelve monuments, terrain, polychrome architecture, processions and a time-of-day control. Buttons and panels remain available for people (monument rail, guided tour, light slider, roof cutaway, label toggle, reset view).
 - [llms.txt](/llms.txt): this agent-facing description.
 
 ## Documentation

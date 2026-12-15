@@ -86,14 +86,6 @@ export function buildTerrace(scene, mats) {
   slits.instanceMatrix.needsUpdate = true;
   group.add(slits);
 
-  // Small unfinished gatehouse on the north-east approach
-  addBox(group, 16, 5.4, 12, mats.plaster, 126, topY + 2.7, -208, 4);
-  addBox(group, 6, 3.8, 0.3, mats.dark, 126, topY + 1.9, -201.9, 3, { castShadow: false });
-  addCrenellations(group, [
-    { x1: 119, z1: -213.6, x2: 133, z2: -213.6, y: topY + 5.4 },
-    { x1: 119, z1: -202.4, x2: 133, z2: -202.4, y: topY + 5.4 },
-  ], mats.stoneTrim, { spacing: 2.4, scale: 0.8 });
-
   buildGrandStairs(group, mats, PLAN);
   return group;
 }

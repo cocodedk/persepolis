@@ -1,11 +1,10 @@
 import { MONUMENTS } from '../config/monuments.js';
 import { HOUR_RANGE } from '../lib/sun.js';
+import { ROMAN } from '../config/constants.js';
 import { formatHour, clamp } from '../lib/math.js';
 import { hourPhase } from '../lib/sun.js';
 import { cx } from '../styles/cx.js';
 import { hud } from '../styles/hud.stylex.js';
-
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 export function createHud(handlers) {
   const railList = document.getElementById('railList');

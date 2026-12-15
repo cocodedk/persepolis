@@ -9,6 +9,7 @@ import { createColumnField, range } from '../elements/column.js';
 export function buildPalaceH(scene, mats) {
   const g = new THREE.Group();
   g.name = 'palace-h';
+  g.userData.monumentId = 'palace-h';
   scene.add(g);
   const cx = PLAN.palaceH.x; // -58
   const cz = PLAN.palaceH.z; // 54
