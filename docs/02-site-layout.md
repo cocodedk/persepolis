@@ -17,7 +17,7 @@ North is −Z. Origin is the centroid of the terrace top.
 
 | ID | Monument | Centre (x, z) | Footprint (m) | Podium / floor Δ | Notes |
 |---|---|---|---|---|---|
-| `stairs` | Great Stairway | (−168, −172) | 70 × 64 | 0 → 12 | Outside west wall next to NW corner; double-reversed flights; parapets with reliefs. |
+| `stairs` | Great Stairway | (−158, −152) | 15.1 × 71.9 (approach to −181) | 0 → 12.16 (12 m platform + 0.16 m paving) | Outside west wall at NW corner; four-flight double-reversed stairway (63 + 48 steps per route, 222 total) in `src/scene/great-stairway/`; shared upper landing opens through west rim z −161.7..−142.3; details in `05-great-stairway.md`. |
 | `gate` | Gate of All Nations | (−108, −172) | 25 × 25 | +0.4 | West door toward stairs, south to Apadana, east to Army Street; columns 16.5 m; lamassu W & E. |
 | `apadana` | Apadana | (−76, −68) | 88 × 88 (incl. porticos/towers) | +3.0 | Main hall 60 × 60, 6×6 columns 19.5 m; N/W/E porticos 2×6; N & E monumental stairways 82 m; four corner towers; roof ~22 m. |
 | `hundred-columns` | Hall of 100 Columns | (+62, −18) | 70 × 70 hall + N portico | +1.5 | 10×10 columns ~14 m, N portico 16 columns, N/S monumental doors, colossal bulls at N entry. |
@@ -58,6 +58,7 @@ the Gate and stairways.
   view of west/south facades; separate stop for north stair reliefs from
   (−76, 28, −172).
 - **Hundred Columns**: target (+62, 28, −18), position (−20, 60, −150).
+- **Great Stairway**: target (−158, 7, −152), position (−232, 46, −212); six component camera presets are listed in `05-great-stairway.md`.
 - **Tachara**, **Hadish**, **Treasury**, **Harem**: three-quarter elevated views.
 - **Royal Tombs**: target (+168, 42, +55), position (+60, 70, +95) looking east
   up at both facades.

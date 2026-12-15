@@ -50,26 +50,31 @@ function addRect(group, x0, x1, z0, z1, y, color) {
 
 function makeLabel(text, color) {
   if (typeof document === 'undefined') return null;
+  const css = '#' + Number(color).toString(16).padStart(6, '0');
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 112;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = 'rgba(14,16,20,0.82)';
-  ctx.fillRect(0, 12, 512, 88);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 14, 508, 84);
-  ctx.font = 'bold 44px sans-serif';
-  ctx.fillStyle = color;
+  const font = 'bold 50px sans-serif';
+  ctx.font = font;
+  const textW = Math.ceil(ctx.measureText(text).width);
+  c.width = Math.max(180, textW + 48);
+  c.height = 92;
+  ctx.font = font;
+  ctx.fillStyle = 'rgba(14,16,20,0.86)';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = css;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
+  ctx.fillStyle = css;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 56);
+  ctx.fillText(text, c.width / 2, c.height / 2 + 2);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: tex, transparent: true, depthTest: false,
   }));
-  sprite.scale.set(7.4, 1.62, 1);
+  const h = 1.75;
+  sprite.scale.set(h * (c.width / c.height), h, 1);
   sprite.renderOrder = 30;
   return sprite;
 }
@@ -147,8 +152,6 @@ export function buildDebugOverlay(root, cfg) {
     const midY = (f.baseY + f.topY) / 2;
     addLabel(g, `${f.side === 'north' ? 'North' : 'South'} ${f.stage} · ${f.stepCount} steps`,
       0xffb347, (f.x0 + f.x1) / 2, midY + 2.0, midZ);
-    const origin = [x.XU, midY, f.startZ];
-    void origin;
     addArrow(g, [(f.x0 + f.x1) / 2, midY, f.startZ], [0, 0, f.dirZ], f.run * 0.42, 0x8dff57, 0.55);
   }
   for (const key of ['north', 'south', 'upper']) {

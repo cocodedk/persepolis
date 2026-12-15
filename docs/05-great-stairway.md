@@ -60,7 +60,9 @@ The terrace platform is 12.00 m high (`TERRACE.topY = 12`). The existing scene
 adds a 0.16 m paving slab over the platform, giving a walkable terrace surface
 at **12.16 m**. The integrated stairway is therefore built to a walkable
 rise of **12.16 m** so the upper landing is geometrically flush with the rest
-of the terrace; the uniform riser is `12.16 / 111 = 0.1095495 m`. The reusable
+of the terrace; the uniform riser is `12.16 / 111 = 0.1095495 m` (lower rise
+6.9016 m, upper rise 5.2584 m). On the default historical 12.00 m datum the
+riser is `12 / 111 = 0.1081081 m` (nominal rounded 10 cm/step gives 11.10 m). The reusable
 component defaults to the historical 12.00 m datum (`12 / 111 = 0.108108 m`)
 when `terraceHeight` is not supplied. No single final step is oversized: both
 flights use the same resolved uniform riser.
@@ -113,10 +115,13 @@ and can be overridden through `createGreatStairway(options)`.
 
 ## 5. Material and architectural choices
 
-- **Grey limestone**: dedicated `MeshStandardMaterial`, muted warm grey,
-  roughness ≈ 0.68, metalness 0, procedural fine-grain mottling and subtle
-  ashlar joints (no white marble, no yellow sandstone, no glossy plastic).
-  Step blocks get small deterministic per-block tone variation.
+- **Limestone**: dedicated `MeshStandardMaterial` with procedural fine-grain
+  mottling and subtle dry-jointed ashlar courses (no white marble, no glossy
+  plastic). The final palette is matched to the adjacent cream/warm limestone
+  terrace retaining wall in this reconstruction (`0xefe9dc`, roughness ≈ 0.88):
+  the historical source describes polished grey limestone, but matching the
+  existing terrace wall was requested so the stairway reads as one masonry
+  fabric. Step blocks get small deterministic per-block tone variation.
 - **Steps**: every step is real geometry with a horizontal tread and vertical
   riser. Steps are generated in irregular runs of 4 or 5 consecutive steps
   (hewn-block grouping); no texture/normal-map steps.
@@ -168,4 +173,38 @@ by `getStairwayCameraPresets()`): `orthographic-top`, `western-frontal`,
 9. parapets/crenellations do not block either route (sampled walkability);
 10. north/south symmetry across the east–west centreline.
 
-Run `node scripts/validate-stairway.mjs` or `npm test`.
+Run `node scripts/validate-stairway.mjs`, `npm test`, or `npm run check`.
+
+## 8. Reference screenshots and proof script
+
+`node scripts/stairway-proof.mjs` loads the running app through headless
+Chromium/CDP, hides the UI and captures the six required presets:
+
+- `screenshots/stairway-01-orthographic-top.png`
+- `screenshots/stairway-02-western-frontal.png`
+- `screenshots/stairway-03-northwestern-aerial.png`
+- `screenshots/stairway-04-southwestern-aerial.png`
+- `screenshots/stairway-05-ground-visitor.png`
+- `screenshots/stairway-06-upper-landing-west.png`
+
+It then reloads with `?stairDebug=1` and captures the debug overlay:
+`stairway-debug-01-orthographic-top.png`, `-02-southwestern-aerial.png`,
+`-03-ground-visitor.png`.
+
+## 9. Assumptions and estimates (configurable)
+
+- Central ground-level entrance gap: **8.00 m** (`centralEntranceWidth`).
+- Intermediate landing depth along the stair axis: **8.00 m**
+  (`intermediateLandingDepth`); full staircase width across X.
+- Parapet height **0.95 m**, thickness **0.55 m**; separating spine wall
+  **0.55 m**; ground approach depth **16 m**, width **52 m**.
+- Four-stepped merlon: width 1.60 m, height 1.55 m, spacing 2.05 m,
+  rectangular niche 0.60 × 0.26 m, recess depth 0.12 m.
+- Ground approach paving thickness 0.08 m embedded to the terrain datum;
+  landing slabs 0.16 m thick.
+- Walk routes sample the centreline at 0.25 m spacing and require zero
+  uncovered points and zero parapet-obstructed points.
+
+Sources: Encyclopaedia Iranica “PERSEPOLIS” (Shahbazi), Erich F. Schmidt
+*Persepolis I* (OIP 68, ISAC/University of Chicago), Livius.org “Stairs of All
+Nations”, and the project site plans in `research/sources/`.

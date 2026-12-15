@@ -27,6 +27,7 @@ Monument ids, in tour order: `stairs`, `gate`, `apadana`, `hundred-columns`, `tr
 - [Site layout and world coordinates](/docs/02-site-layout.md)
 - [Experience design and WebMCP contract](/docs/03-experience-design.md)
 - [Technical plan and repository organisation](/docs/04-build-plan.md)
+- [Great Stairway reconstruction dossier](/docs/05-great-stairway.md)
 
 ## Notes for agents
 

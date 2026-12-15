@@ -9,6 +9,7 @@ for traceability. They are **not** loaded or displayed by the shipped web page.
 - `sources/iranica-persepolis.html` / `.txt` — Encyclopaedia Iranica,
   "PERSEPOLIS" by Alireza Shapur Shahbazi (iranicaonline.org), retrieved for
   reference.
+- `sources/livius-stairs.html` — Livius.org, “Persepolis, Stairs of All Nations”, cached for the focused Great Stairway study.
 - `sources/plan-of-persepolis.png` — "Plan of Persepolis" (old public-domain
   engraving, Wikimedia Commons), used to establish relative monument positions.
 - `sources/persepolis-map-main.jpg` — Wikimedia Commons site map with north
