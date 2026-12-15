@@ -63,10 +63,10 @@ export function buildPalaceH(scene, mats) {
     { x1: cx - 8.8, z1: cz - 8.8, x2: cx - 8.8, z2: cz + 8.8, y: roofBottom + 0.65 },
     { x1: cx + 8.8, z1: cz - 8.8, x2: cx + 8.8, z2: cz + 8.8, y: roofBottom + 0.65 },
   ], mats.stoneTrim, { spacing: 2.2, scale: 0.62 }).userData.roof = true;
-  // South stair
+  // South stair: two flights rise toward a central landing
   const rise = floorY - plazaY;
-  addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx - 4.5, plazaY, cz + 13.2], rotY: 0 });
-  addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx + 4.5, plazaY, cz + 13.2], rotY: Math.PI });
+  addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx - 9, plazaY, cz + 13.2], rotY: 0 });
+  addFlight(g, { length: 4.5, width: 8, height: rise, steps: 20, mat: mats.stone, origin: [cx + 9, plazaY, cz + 13.2], rotY: Math.PI });
   addBox(g, 9, rise, 8, mats.stone, cx, plazaY + rise / 2, cz + 13.2, 4);
   return g;
 }

@@ -106,7 +106,7 @@ export function buildHadish(scene, mats) {
     addGlazeBand(g, ax, floorY + 5.9, 46.44, 8, 1.1, 0.14, Math.PI, mats, 2);
     addDoorway(g, {
       x: ax, y: floorY, z: 46.42, width: 2.4, height: 4.8,
-      rotY: Math.PI, mats, door: 'open', depth: 0.45, cornice: false,
+      rotY: Math.PI, mats, door: 'open', depth: 0.45, cornice: false, blind: true,
     });
     addBox(g, 6, 13, 6, mats.plaster, side < 0 ? -5.5 : 29.5, floorY + 6.5, 44.5, 4);
     addBox(g, 6.4, 0.4, 6.4, mats.stoneTrim, side < 0 ? -5.5 : 29.5, floorY + 13.2, 44.5, 4);

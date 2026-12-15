@@ -89,14 +89,17 @@ export function createWalker(camera) {
     /** forward/right are -1..1 intents; returns true if the walker moved. */
     update(dt, forward, right, run) {
       if (!forward && !right) return false;
-      const speed = (run ? WALK.runSpeed : WALK.speed) * dt;
+      const dist = (run ? WALK.runSpeed : WALK.speed) * dt;
+      // Sub-step so a slow frame never takes a stride longer than a stair tread.
+      const n = Math.max(1, Math.ceil(dist / WALK.toolStep));
       const sin = Math.sin(yaw);
       const cos = Math.cos(yaw);
-      const dx = (-sin * forward + cos * right) * speed;
-      const dz = (-cos * forward - sin * right) * speed;
-      const moved = move(dx, dz) > 0;
+      const dx = ((-sin * forward + cos * right) * dist) / n;
+      const dz = ((-cos * forward - sin * right) * dist) / n;
+      let moved = 0;
+      for (let i = 0; i < n; i++) moved += move(dx, dz);
       syncCamera();
-      return moved;
+      return moved > 0;
     },
     /** Turn by `turnDeg`, then walk `metres` forward in short steps; for the walk tool. */
     walkFor(metres, turnDeg) {
@@ -110,7 +113,7 @@ export function createWalker(camera) {
         if (d < Math.abs(step) * WALK.fullStep) break;
       }
       syncCamera();
-      return { moved, blocked: moved < Math.abs(metres) - 1e-6 };
+      return { moved, blocked: moved < Math.abs(metres) - WALK.epsilon };
     },
     get pose() {
       const heading = (((-THREE.MathUtils.radToDeg(yaw)) % 360) + 360) % 360;

@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { PLAN, TERRACE } from '../../config/constants.js';
 import {
-  addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
+  addBox, addFlight, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
+
+/** Entrance steps (metres). */
+const ENTRY_RUN = 2.4;
+const ENTRY_W = 8;
+const ENTRY_STEPS = 5;
 
 export function buildTreasury(scene, mats) {
   const g = new THREE.Group();
@@ -32,6 +37,11 @@ export function buildTreasury(scene, mats) {
   addDoorway(g, {
     x: 126, y: floorY, z: 137.92, width: 6, height: 7, rotY: Math.PI,
     mats, door: 'ajar', depth: 0.7,
+  });
+  // Entrance steps up the platform's north edge
+  addFlight(g, {
+    length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
+    origin: [126, baseY, cz - 30 - ENTRY_RUN], rotY: -Math.PI / 2,
   });
   const wallTop = floorY + wallH;
   addCrenellations(g, [

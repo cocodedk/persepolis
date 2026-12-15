@@ -1,4 +1,4 @@
-import { WALK, VIEW_MODES } from '../config/constants.js';
+import { WALK, VIEW_MODES, MODE } from '../config/constants.js';
 
 const okNum = (v, max) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= max;
 
@@ -18,7 +18,7 @@ export function walkHandlers(controller) {
       if (!okNum(forward, WALK.toolMaxForward) || !okNum(turn, WALK.toolMaxTurn)) {
         return { ok: false, error: 'invalid_input', maxForward: WALK.toolMaxForward, maxTurn: WALK.toolMaxTurn };
       }
-      if (controller.getState().mode !== 'walk') return { ok: false, error: 'not_walking' };
+      if (controller.getState().mode !== MODE.walk) return { ok: false, error: 'not_walking' };
       const res = controller.walk(forward, turn);
       return {
         ok: true,
@@ -32,8 +32,8 @@ export function walkHandlers(controller) {
 }
 
 export const WALK_TOOL_DESC = {
-  set_mode: 'Switch between the aerial view ("fly") and walking on the ground ("walk").',
-  walk: 'While walking, turn by some degrees and then walk forward some metres; walls stop you.',
+  set_mode: 'Switch between the aerial view ("fly") and walking on the ground at eye height ("walk").',
+  walk: 'While walking, turn by the given degrees (positive turns right), then walk the given metres (negative walks back); walls and columns stop you.',
 };
 
 export const WALK_TOOL_SCHEMAS = {

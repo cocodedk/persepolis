@@ -1,4 +1,4 @@
-import { WALK, CAMERA } from '../config/constants.js';
+import { WALK, CAMERA, MODE } from '../config/constants.js';
 import { createWalker } from './walk.js';
 
 const SKIP_GROUPS = new Set(['life', 'decor']);
@@ -24,7 +24,7 @@ function inSkippedGroup(obj) {
 export function createWalkMode({ stage, world, canvas, onChange }) {
   const { camera, controls, scene } = stage;
   const walker = createWalker(camera);
-  const passable = new Set([world.mats.door, world.mats.dark]);
+  const passable = new Set([world.mats.door, world.mats.doorwayBack]);
   const held = new Set();
   let active = false;
   let hidden = [];
@@ -118,6 +118,7 @@ export function createWalkMode({ stage, world, canvas, onChange }) {
   return {
     enter,
     exit,
+    set: (mode) => (mode === MODE.walk ? enter() : exit()),
     update,
     walk: (metres, turnDeg) => ({ ...walker.walkFor(metres, turnDeg), ...walker.pose }),
     get pose() {

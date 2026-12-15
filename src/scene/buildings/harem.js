@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { PLAN, TERRACE } from '../../config/constants.js';
 import {
-  addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
+  addBox, addFlight, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
+
+/** Entrance steps (metres). */
+const ENTRY_RUN = 2.4;
+const ENTRY_W = 6;
+const ENTRY_STEPS = 4;
 
 export function buildHarem(scene, mats) {
   const g = new THREE.Group();
@@ -31,6 +36,11 @@ export function buildHarem(scene, mats) {
   addDoorway(g, {
     x: -32, y: floorY, z: 191.58, width: 4.2, height: 3.4, rotY: 0,
     mats, door: 'open', depth: 0.6, cornice: false,
+  });
+  // Entrance steps up the platform's south edge
+  addFlight(g, {
+    length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
+    origin: [-32, baseY, cz + 29 + ENTRY_RUN], rotY: Math.PI / 2,
   });
   addCrenellations(g, [
     { x1: -41, z1: 137, x2: 25, z2: 137, y: floorY + wh },
@@ -100,7 +110,7 @@ export function buildHarem(scene, mats) {
   for (const dx of [-22, -11, 0, 11, 22]) {
     addDoorway(g, {
       x: swx + dx, y: floorY, z: 171.9, width: 3, height: 4.6, rotY: Math.PI,
-      mats, door: 'open', depth: 0.5, cornice: false,
+      mats, door: 'open', depth: 0.5, cornice: false, blind: true,
     });
   }
   // East service link joining the two wings at the south-east angle
@@ -108,7 +118,7 @@ export function buildHarem(scene, mats) {
   addBox(g, 8.5, 0.5, 24.5, mats.roof, 20.4, floorY + 5.65, 161, 4).userData.roof = true;
   addDoorway(g, {
     x: 20.4, y: floorY, z: 148.8, width: 3, height: 4.4, rotY: Math.PI,
-    mats, door: 'open', depth: 0.5, cornice: false,
+    mats, door: 'open', depth: 0.5, cornice: false, blind: true,
   });
   // Veranda columns along the south wing courtyard face
   createColumnField(g, {

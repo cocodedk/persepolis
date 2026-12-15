@@ -6,7 +6,7 @@ import { hourPhase } from '../lib/sun.js';
 import { cx } from '../styles/cx.js';
 import { hud } from '../styles/hud.stylex.js';
 
-const WALK_HINT = 'W A S D to walk · Mouse or arrow keys to look · Shift to run · Esc for the aerial view';
+const WALK_HINT = 'W or ↑ to walk · A D to step aside · ← → to turn · Click, then move the mouse to look · Shift to run · Esc for the aerial view';
 
 export function createHud(handlers) {
   const railList = document.getElementById('railList');

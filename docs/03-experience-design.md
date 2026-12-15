@@ -86,10 +86,12 @@ and every output shape is documented and covered by node tests.
 | `walk` | `{forward: number ±200, turn?: number ±180}` | `{ok:true, moved, blocked, position:[x,y,z], heading}` or `{ok:false, error:"not_walking" \| "invalid_input"}` |
 
 Walk mode puts the camera at eye height (1.7 m) on the ground before the Great
-Stairway: W A S D or arrow keys move, the mouse looks (pointer lock), Shift runs,
+Stairway: W/S or ↑/↓ move, A/D step aside, ←/→ turn, the mouse looks after a click
+(pointer lock), Shift runs,
 Esc returns to the aerial view. The walker follows the ground, climbs steps up to
 0.5 m and is stopped by walls; door leaves and the dark panels behind doorways are
-hidden while walking so every hall can be entered.
+hidden while walking so every hall can be entered. Doorways marked `blind` sit on
+solid blocks with no room behind; they keep their dark panel and cannot be entered.
 
 No tool performs irreversible or external actions; all are read-only or
 view-state changes.

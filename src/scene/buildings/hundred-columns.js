@@ -107,13 +107,13 @@ export function buildHundredColumns(scene, mats) {
   // Northern approach stair with sculpted side panels
   const plazaY = baseY + 0.16;
   const rise = floorY - plazaY;
-  addFlight(g, { length: 6, width: 26, height: rise, steps: 14, mat: mats.stone, origin: [cx, plazaY, -86.5], rotY: -Math.PI / 2 });
+  addFlight(g, { length: 6, width: 26, height: rise, steps: 14, mat: mats.stone, origin: [cx, plazaY, -86], rotY: -Math.PI / 2 });
   const sideX = 13.3;
   for (const sSide of [-1, 1]) {
-    reliefPanel(g, { x: cx + sSide * sideX, y: plazaY, z: -86.5 }, { x: cx + sSide * sideX, y: floorY, z: -80.5 }, 1.9, mats.relief_guards);
+    reliefPanel(g, { x: cx + sSide * sideX, y: plazaY, z: -86 }, { x: cx + sSide * sideX, y: floorY, z: -80 }, 1.9, mats.relief_guards);
   }
-  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx - sideX, plazaY + 0.5, -86.5, 4);
-  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx + sideX, plazaY + 0.5, -86.5, 4);
+  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx - sideX, plazaY + 0.5, -86, 4);
+  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx + sideX, plazaY + 0.5, -86, 4);
 
   // South vestibule and side annexes
   addBox(g, 52, 9, 10, mats.plaster, cx, floorY + 4.5, 10.5, 4);
@@ -122,7 +122,7 @@ export function buildHundredColumns(scene, mats) {
     addBox(g, 6, 8.5, 38, mats.plaster, cx + s * 37, floorY + 4.25, -15, 4);
     addDoorway(g, {
       x: cx + s * 40.1, y: floorY, z: cz, width: 4, height: 6.4,
-      rotY: s * Math.PI / 2, mats, door: 'open', cornice: false, depth: 0.5,
+      rotY: s * Math.PI / 2, mats, door: 'open', cornice: false, depth: 0.5, blind: true,
     });
   }
 

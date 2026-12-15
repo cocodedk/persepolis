@@ -115,7 +115,7 @@ export function buildApadana(scene, mats) {
   for (const dx of [-16, 0, 16]) {
     addDoorway(g, {
       x: cx + dx, y: floorY, z: -19.94, width: 3.4, height: 5.8,
-      rotY: 0, mats, door: 'open', cornice: false, depth: 0.5,
+      rotY: 0, mats, door: 'open', cornice: false, depth: 0.5, blind: true,
     });
   }
   const southRoof = addBox(g, 57, 0.5, 11, mats.roof, cx, floorY + 11.25, -25, 4);

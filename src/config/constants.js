@@ -46,7 +46,12 @@ export const ARMY_STREET = { width: 9.7, gateHalf: 14.5 };
 /** Tour-stop numerals, one per monument on the tour. */
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
-export const VIEW_MODES = ['fly', 'walk'];
+export const MODE = { fly: 'fly', walk: 'walk' };
+export const VIEW_MODES = Object.values(MODE);
+
+/** Longest frame step (seconds) for animation, and for camera flight and walking. */
+export const MAX_FRAME_DT = 0.05;
+export const MAX_MOVE_DT = 0.5;
 
 /** First-person walking: metres, seconds and radians. */
 export const WALK = {
@@ -65,6 +70,8 @@ export const WALK = {
   toolStep: 0.25,
   /** A step shorter than this share of its length counts as blocked. */
   fullStep: 0.99,
+  /** Metres of shortfall still counted as a full walk. */
+  epsilon: 1e-6,
   /** Meshes farther than this (metres, from their bounds) are skipped by the walker's rays. */
   nearMargin: 4,
   toolMaxForward: 200,
