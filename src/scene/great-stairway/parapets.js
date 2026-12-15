@@ -1,5 +1,5 @@
 import { prismZ, prismX, addMerged } from './primitives.js';
-import { lowerFloorAt, upperFloorProfile } from './structure.js';
+import { lowerFloorAt, upperFloorProfile, spineBreaks } from './structure.js';
 
 export function parapetRuns(cfg) {
   const { x, z } = cfg;
@@ -44,10 +44,9 @@ export function parapetRuns(cfg) {
     bottomAt: landTop, topAt: constAt(landS.topY + PH), thickness: P, height: PH,
   });
 
-  const spineFrom = Math.min(z.zLandN1, z.zLandS0);
-  const spineTo = Math.max(z.zLandN1, z.zLandS0);
+  const breaks = spineBreaks(cfg);
   runs.push({
-    id: 'SpineParapet', kind: 'spine', axis: 'z', from: spineFrom, to: spineTo,
+    id: 'SpineParapet', kind: 'spine', axis: 'z', from: breaks[0], to: breaks[breaks.length - 1], breaks,
     fixed: (x.xL1 + x.xU0) / 2, normal: [-1, 0],
     bottomAt: (zz) => upperFloorProfile(zz, cfg),
     topAt: (zz) => upperFloorProfile(zz, cfg) + PH,
@@ -77,11 +76,14 @@ export function buildParapets(group, cfg, mats, meta, runs) {
     if (r.axis === 'z') {
       const xMin = r.fixed - half;
       const xMax = r.fixed + half;
-      geo = prismZ({
-        z0: r.from, z1: r.to, xMin, xMax,
-        bottomAt: r.bottomAt, topAt: r.topAt,
-      });
-      const vals = [r.bottomAt(r.from), r.bottomAt(r.to), r.topAt(r.from), r.topAt(r.to)];
+      const zs = r.breaks || [r.from, r.to];
+      for (let i = 1; i < zs.length; i++) {
+        geos.push(prismZ({
+          z0: zs[i - 1], z1: zs[i], xMin, xMax,
+          bottomAt: r.bottomAt, topAt: r.topAt,
+        }));
+      }
+      const vals = zs.flatMap((zz) => [r.bottomAt(zz), r.topAt(zz)]);
       box = {
         name: r.id, kind: 'parapet', x0: xMin, x1: xMax,
         y0: Math.min(...vals), y1: Math.max(...vals), z0: r.from, z1: r.to,
@@ -99,7 +101,7 @@ export function buildParapets(group, cfg, mats, meta, runs) {
         y0: Math.min(...vals), y1: Math.max(...vals), z0: zMin, z1: zMax,
       };
     }
-    geos.push(geo);
+    if (geo) geos.push(geo);
     meta.parapetBoxes.push(box);
     meta.solidBoxes.push(box);
   }
