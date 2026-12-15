@@ -27,7 +27,7 @@ export function buildApadana(scene, mats) {
   const zs = cz + 30;
   addWallWithOpenings(g, {
     axis: 'x', fixed: zn, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 10, width: 10, height: 15 },
       { center: cx + 10, width: 10, height: 15 },
@@ -35,7 +35,7 @@ export function buildApadana(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: zs, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 10, width: 5, height: 8 },
       { center: cx + 10, width: 5, height: 8 },
@@ -43,12 +43,12 @@ export function buildApadana(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: xw, from: zn - wallT / 2, to: zs + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [{ center: cz, width: 10, height: 14 }],
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: xe, from: zn - wallT / 2, to: zs + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [{ center: cz, width: 10, height: 14 }],
   });
 
@@ -95,7 +95,7 @@ export function buildApadana(scene, mats) {
   const towerH = 23;
   const towerMerlons = [];
   for (const [tx, tz] of towerPos) {
-    addBox(g, 10, towerH, 10, mats.mudbrick, tx, floorY + towerH / 2, tz, 4);
+    addBox(g, 10, towerH, 10, mats.plaster, tx, floorY + towerH / 2, tz, 4);
     addBox(g, 10.25, 1.8, 10.25, mats.glaze, tx, floorY + 16.5, tz, 2.6, { castShadow: false });
     addBox(g, 10.25, 1.3, 10.25, mats.glaze, tx, floorY + 19.2, tz, 2.4, { castShadow: false });
     addBox(g, 10.6, 0.5, 10.6, mats.stoneTrim, tx, floorY + towerH + 0.25, tz, 4);
@@ -110,7 +110,7 @@ export function buildApadana(scene, mats) {
   addCrenellations(g, towerMerlons, mats.stoneTrim, { spacing: 2.6, scale: 0.72 });
 
   // South service range
-  addBox(g, 56, 11, 10, mats.mudbrick, cx, floorY + 5.5, -25, 4);
+  addBox(g, 56, 11, 10, mats.plaster, cx, floorY + 5.5, -25, 4);
   addGlazeBand(g, cx, floorY + 8.4, -19.92, 48, 1.8, 0.14, 0, mats, 2.4);
   for (const dx of [-16, 0, 16]) {
     addDoorway(g, {

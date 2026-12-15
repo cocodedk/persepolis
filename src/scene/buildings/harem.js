@@ -22,12 +22,12 @@ export function buildHarem(scene, mats) {
   const wh = 4.0;
   addWallWithOpenings(g, {
     axis: 'x', fixed: 190.7, from: -40.8, to: 24.8, thickness: 1.6, height: wh,
-    baseY: floorY, mat: mats.mudbrick,
+    baseY: floorY, mat: mats.plaster,
     openings: [{ center: -32, width: 4.2, height: 3.4 }],
   });
-  addBox(g, 65.6, wh, 1.6, mats.mudbrick, cx, floorY + wh / 2, 137.4, 4);
-  addBox(g, 1.6, wh, 53.4, mats.mudbrick, -40.4, floorY + wh / 2, cz, 4);
-  addBox(g, 1.6, wh, 53.4, mats.mudbrick, 24.4, floorY + wh / 2, cz, 4);
+  addBox(g, 65.6, wh, 1.6, mats.plaster, cx, floorY + wh / 2, 137.4, 4);
+  addBox(g, 1.6, wh, 53.4, mats.plaster, -40.4, floorY + wh / 2, cz, 4);
+  addBox(g, 1.6, wh, 53.4, mats.plaster, 24.4, floorY + wh / 2, cz, 4);
   addDoorway(g, {
     x: -32, y: floorY, z: 191.58, width: 4.2, height: 3.4, rotY: 0,
     mats, door: 'open', depth: 0.6, cornice: false,

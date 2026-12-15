@@ -1,37 +1,64 @@
 import * as THREE from 'three';
 import { MONUMENTS } from '../config/monuments.js';
 import { clamp } from '../lib/math.js';
+import { cx } from '../styles/cx.js';
+import { hud } from '../styles/hud.stylex.js';
 
 export function createLabels(container, onSelect) {
   const items = MONUMENTS.map((m, order) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'map-label';
     btn.dataset.id = m.id;
-    btn.innerHTML = `<span class="dot"></span><span class="txt">${m.name}</span>`;
+    btn.innerHTML =
+      `<span data-dot class="${cx(hud.labelDot)}"></span>` +
+      `<span>${m.name}</span>` +
+      `<span data-tip class="${cx(hud.tip)}" aria-hidden="true">` +
+        `<b class="${cx(hud.tipBold)}">${m.builtBy}</b>` +
+        `<i class="${cx(hud.tipItalic)}">${m.date}</i>` +
+      `</span>`;
     btn.addEventListener('click', () => onSelect(m.id));
     container.appendChild(btn);
-    return {
+    const item = {
       m,
       btn,
       order,
+      active: false,
+      dot: btn.querySelector('[data-dot]'),
+      tip: btn.querySelector('[data-tip]'),
       anchor: new THREE.Vector3(...m.anchor),
       w: Math.max(96, m.name.length * 7.4 + 34),
       h: 24,
     };
+    const showTip = (on) => {
+      item.tip.className = cx(hud.tip, on && hud.tipVisible);
+    };
+    btn.addEventListener('mouseenter', () => showTip(true));
+    btn.addEventListener('mouseleave', () => showTip(false));
+    btn.addEventListener('focus', () => showTip(true));
+    btn.addEventListener('blur', () => showTip(false));
+    renderItem(item);
+    return item;
   });
   let visible = true;
   const v = new THREE.Vector3();
   let activeId = null;
 
+  function renderItem(it) {
+    it.btn.className = cx(hud.label, it.active && hud.labelActive);
+    it.dot.className = cx(hud.labelDot, it.active && hud.labelDotActive);
+  }
+
   function setVisible(flag) {
     visible = Boolean(flag);
-    container.classList.toggle('hidden', !visible);
+    container.className = cx(hud.labels, !visible && hud.labelsHidden);
   }
 
   function setActive(id) {
     activeId = id;
-    for (const it of items) it.btn.classList.toggle('active', it.m.id === id);
+    for (const it of items) {
+      it.active = it.m.id === id;
+      renderItem(it);
+    }
   }
 
   function update(camera) {

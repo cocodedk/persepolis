@@ -28,20 +28,20 @@ export function buildGate(scene, mats) {
   // Walls: west entrance, east and south exits, solid north wall
   addWallWithOpenings(g, {
     axis: 'z', fixed: x0 + wallT / 2, from: z0, to: z1, thickness: wallT,
-    height: wallH, baseY: floorY, mat: mats.mudbrick,
+    height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [{ center: cz, width: 10, height: 10.5 }],
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: x1 - wallT / 2, from: z0, to: z1, thickness: wallT,
-    height: wallH, baseY: floorY, mat: mats.mudbrick,
+    height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [{ center: cz, width: 7, height: 9.6 }],
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: z1 - wallT / 2, from: x0, to: x1, thickness: wallT,
-    height: wallH, baseY: floorY, mat: mats.mudbrick,
+    height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [{ center: cx, width: 7, height: 9.6 }],
   });
-  addBox(g, half * 2, wallH, wallT, mats.mudbrick, cx, floorY + wallH / 2, z0 + wallT / 2, 4);
+  addBox(g, half * 2, wallH, wallT, mats.plaster, cx, floorY + wallH / 2, z0 + wallT / 2, 4);
 
   // Glazed tile facing on the outer facades
   const gy = floorY + 9.2;

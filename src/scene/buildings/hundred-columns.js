@@ -30,7 +30,7 @@ export function buildHundredColumns(scene, mats) {
   // Hall walls: two monumental north and south doorways, pairs on east and west
   addWallWithOpenings(g, {
     axis: 'x', fixed: zn, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 10, width: 9, height: 11 },
       { center: cx + 10, width: 9, height: 11 },
@@ -38,7 +38,7 @@ export function buildHundredColumns(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: zs, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 10, width: 9, height: 11 },
       { center: cx + 10, width: 9, height: 11 },
@@ -46,7 +46,7 @@ export function buildHundredColumns(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: xw, from: zn - wallT / 2, to: zs + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cz - 11, width: 5.5, height: 8 },
       { center: cz + 11, width: 5.5, height: 8 },
@@ -54,7 +54,7 @@ export function buildHundredColumns(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: xe, from: zn - wallT / 2, to: zs + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cz - 11, width: 5.5, height: 8 },
       { center: cz + 11, width: 5.5, height: 8 },
@@ -116,10 +116,10 @@ export function buildHundredColumns(scene, mats) {
   addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx + sideX, plazaY + 0.5, -86.5, 4);
 
   // South vestibule and side annexes
-  addBox(g, 52, 9, 10, mats.mudbrick, cx, floorY + 4.5, 10.5, 4);
+  addBox(g, 52, 9, 10, mats.plaster, cx, floorY + 4.5, 10.5, 4);
   addGlazeBand(g, cx, floorY + 7.6, 15.58, 44, 1.5, 0.14, 0, mats, 2.4);
   for (const s of [-1, 1]) {
-    addBox(g, 6, 8.5, 38, mats.mudbrick, cx + s * 37, floorY + 4.25, -15, 4);
+    addBox(g, 6, 8.5, 38, mats.plaster, cx + s * 37, floorY + 4.25, -15, 4);
     addDoorway(g, {
       x: cx + s * 40.1, y: floorY, z: cz, width: 4, height: 6.4,
       rotY: s * Math.PI / 2, mats, door: 'open', cornice: false, depth: 0.5,

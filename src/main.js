@@ -11,6 +11,9 @@ import { createFlyer } from './ui/fly.js';
 import { createIntro } from './ui/intro.js';
 import { showOverview, showMonument, hidePanel } from './ui/infoPanel.js';
 import { registerWebMCP, createTools } from './webmcp/tools.js';
+import { applyStaticStyles } from './styles/apply.js';
+
+applyStaticStyles();
 
 const canvas = document.getElementById('scene');
 const stage = createStage(canvas);
@@ -158,7 +161,7 @@ canvas.addEventListener('pointerup', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    document.getElementById('rail').classList.remove('open');
+    hud.closeRail();
   }
 });
 

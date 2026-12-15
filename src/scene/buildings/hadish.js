@@ -32,7 +32,7 @@ export function buildHadish(scene, mats) {
 
   addWallWithOpenings(g, {
     axis: 'x', fixed: zn, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 5, width: 3.2, height: 7 },
       { center: cx + 5, width: 3.2, height: 7 },
@@ -40,7 +40,7 @@ export function buildHadish(scene, mats) {
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: zs, from: xw - wallT / 2, to: xe + wallT / 2,
-    thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+    thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
       { center: cx - 5, width: 2.6, height: 6.4 },
       { center: cx + 5, width: 2.6, height: 6.4 },
@@ -49,7 +49,7 @@ export function buildHadish(scene, mats) {
   for (const [fixed, side] of [[xw, -1], [xe, 1]]) {
     addWallWithOpenings(g, {
       axis: 'z', fixed, from: zn - wallT / 2, to: zs + wallT / 2,
-      thickness: wallT, height: wallH, baseY: floorY, mat: mats.mudbrick,
+      thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
       openings: [{ center: hallCz, width: 3.0, height: 6.8 }],
     });
     addDoorway(g, {
@@ -95,14 +95,14 @@ export function buildHadish(scene, mats) {
 
   // Flanking apartments and towers
   for (const [ax, side] of [[-5.6, -1], [29.4, 1]]) {
-    addBox(g, 9, 7.2, 29, mats.mudbrick, ax, floorY + 3.6, 61, 4);
+    addBox(g, 9, 7.2, 29, mats.plaster, ax, floorY + 3.6, 61, 4);
     addBox(g, 9.4, 0.5, 29.4, mats.roof, ax, floorY + 7.45, 61, 4).userData.roof = true;
     addGlazeBand(g, ax, floorY + 5.9, 46.44, 8, 1.1, 0.14, Math.PI, mats, 2);
     addDoorway(g, {
       x: ax, y: floorY, z: 46.42, width: 2.4, height: 4.8,
       rotY: Math.PI, mats, door: 'open', depth: 0.45, cornice: false,
     });
-    addBox(g, 6, 13, 6, mats.mudbrick, side < 0 ? -5.5 : 29.5, floorY + 6.5, 44.5, 4);
+    addBox(g, 6, 13, 6, mats.plaster, side < 0 ? -5.5 : 29.5, floorY + 6.5, 44.5, 4);
     addBox(g, 6.4, 0.4, 6.4, mats.stoneTrim, side < 0 ? -5.5 : 29.5, floorY + 13.2, 44.5, 4);
   }
 

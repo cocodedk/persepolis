@@ -1,0 +1,77 @@
+# Handover — Persepolis visual fixes
+
+## Current state
+
+All work is uncommitted in `/home/cocodedk/0-projects/persepolis`.
+Dev server: `npm start` / `npm run dev` → Vite at `http://127.0.0.1:4173/`.
+Production: `npm run build` → `npm run preview`.
+Tests: `npm test` → 23 pass, 0 fail. `npm run validate:stairs` passes.
+
+## Changes made in this session
+
+### 1. Tooltips on monument labels
+- `src/ui/labels.js`: replaced native `title` with a styled `.tip` element; shows on hover and keyboard focus.
+- `styles/hud.css` (later migrated to StyleX): dark card, gold border, builder in gold, date below, small arrow.
+
+### 2. CSS migrated to StyleX + Vite
+- Added `vite.config.js` (Vite 8 + `@stylexjs/unplugin`; `three` and `three/addons/` aliased to `vendor/`).
+- Added `src/styles/`: `tokens.stylex.js`, `base.stylex.js`, `hud.stylex.js`, `intro.stylex.js`, `panels.stylex.js`, `cx.js`, `apply.js`.
+- Static HTML in `index.html` now uses `data-sx="key"` hooks; `apply.js` assigns compiled StyleX classes at startup.
+- `styles/global.css` keeps only what StyleX cannot express: `@font-face`, element resets, scrollbar/selection/focus, slider vendor pseudo-elements, `.noscript`, reduced-motion.
+- Deleted old `styles/{base,hud,panels,intro,responsive}.css` and `server.mjs`.
+- `package.json` scripts: `start`/`dev` = Vite, `build`, `preview`; deps added: `vite`, `@stylexjs/unplugin`, `@stylexjs/stylex` (`three` was installed).
+- Updated `docs/04-build-plan.md`; added `dist/` to `.gitignore`.
+- UI state (active labels/roofs, open panels/rail, tooltip, loading/intro) is composed with `cx()` from StyleX styles instead of `classList` state classes.
+- Verified desktop, mobile (390 px), hover tooltip, info panel, and production build with headless Chrome; no console errors.
+
+### 3. PMREM environment lighting
+- `src/scene/sky.js`: `createSky(scene, renderer)` builds a small env scene (sky dome + bright sun sphere) and renders it via `PMREMGenerator.fromScene(envScene, 0.03)`. Sets `scene.environment` and `environmentIntensity = 0.45`. Rebuilds are debounced 90 ms when the hour changes.
+- `src/scene/world.js`: passes `stage.renderer` to `createSky`.
+- Gives gold, glaze, door and water materials proper reflections; no console warnings after sigma reduced to 0.03.
+
+### 4. Plaster instead of exposed brick
+- Replaced `mats.mudbrick` with `mats.plaster` across `src/scene/buildings/{gate,apadana,hundred-columns,hadish,treasury,harem}.js` and `src/scene/terrace.js` (Tripylon and Tachara already used plaster).
+- Added `makePlasterTexture()` in `src/lib/textures.js` (mottling, faint trowel sweeps, light rain staining); used by `plaster` material in `src/scene/materials.js` with tint `0xf4ead8`.
+- Historically: Apadana walls were mud-brick core coated in smooth painted plaster + glazed-brick friezes, not exposed brick; stone platform/stairs/columns/doorways unchanged.
+
+### 5. Floating banners near the stairway
+- `src/scene/decor.js`: first two banners were at `[-167, 12.0, -160.6]` and `[-167, 12.0, -143.4]` — west of stairway outer parapet, 12 m above the ground approach.
+- Moved to the shared upper landing: `[-153.5, 12.16, -160.6]` and `[-153.5, 12.16, -143.4]`.
+- Raycast check confirms gap 0 against the upper landing surface.
+
+## Open bug (current work, NOT fixed yet)
+
+User reports: "the triangular shapes alongside the stairways are floating almost anywhere you find them."
+
+These are the four-stepped crenellations (merlons) on the stairway.
+
+### Findings (verified)
+
+- Great Stairway has 69 merlon instances in `FourSteppedCrenellations` (group `GreatStairway/Crenellations`, built by `src/scene/great-stairway/crenellations.js`).
+- Raycast check: **25 of 69 merlons are floating**, all at `x ≈ -157.52` (the spine parapet centreline), spanning `z ≈ -176.84` to `-127.16`, base gap up to **5.24 m** above the parapet top.
+- Their base `y` values follow the sloped stair profile (`8.5 → 13.09 → 8.5`), but the parapet mesh below them is flat at **y = 7.85**.
+- Affected merlons are indices 43–67. Other 44 merlons (outer flight parapets + landing parapets) sit properly on their walls.
+
+### Root cause
+
+`src/scene/great-stairway/primitives.js` → `prismZ()` only evaluates `topAt`/`bottomAt` at the two endpoints `z0` and `z1` and extrudes a straight quad between them.
+
+`src/scene/great-stairway/parapets.js` → `parapetRuns()` creates `SpineParapet` from `z = -179.94` to `z = -124.06` with `topAt: (zz) => upperFloorProfile(zz, cfg) + PH`. `upperFloorProfile` is piecewise (rises `lowerRise → totalRise` from `zLandN1 → zTop0`, flat across the upper landing, then falls to `zLandS0`). Because both endpoints evaluate to `lowerRise` (7.85), the extruded parapet top is a flat 7.85 level, while `crenellations.js` places merlons at the sampled `upperFloorProfile` height — so they hang in the air over the middle.
+
+The same single-prism issue likely affects `SpineRetainingWall` in `src/scene/great-stairway/structure.js` (`buildRetainingWalls` uses one `prismZ` from `spineZ0` to `spineZ1` with `topAt: upperFloorProfile`), so check it too.
+
+### Suggested fix
+
+In `parapets.js` (and `structure.js` for the spine retaining wall), split the spine into segments at the profile breakpoints:
+`[zLandN1, zTop0]`, `[zTop0, zTop1]`, `[zTop1, zLandS0]`
+(or more samples if needed), building one `prismZ` per segment. Alternatively add a polyline-profile prism helper in `primitives.js`.
+
+After the fix:
+1. Re-run raycast check: all 69 stairway merlons should have base gap ≤ ~0.15 m above parapet (0 floating).
+2. Run `npm test` and `npm run validate:stairs` (validator may also need a check that parapet profile matches `upperFloorProfile` at midpoints).
+3. Screenshot stairway from inside/front and from west to confirm crenellations follow the slope.
+
+### Useful commands / scripts
+
+- Screenshot check helper scripts were left in `/tmp` (not repo): `/tmp/merlon-check.mjs`, `/tmp/parapet-verts2.mjs`, `/tmp/stairs-close.mjs`, `/tmp/float-check.mjs`, `/tmp/check-vite.mjs`, `/tmp/check-mobile.mjs`.
+- Existing repo browser scripts use `scripts/cdp.mjs` (`launchChrome`) and expect Chrome at port 4173 dev server.

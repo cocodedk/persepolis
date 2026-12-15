@@ -23,12 +23,12 @@ export function buildTreasury(scene, mats) {
   // Fortress-like outer wall with a single north-east entrance
   addWallWithOpenings(g, {
     axis: 'x', fixed: 139.75, from: 30, to: 142, thickness: t, height: wallH,
-    baseY: floorY, mat: mats.mudbrick,
+    baseY: floorY, mat: mats.plaster,
     openings: [{ center: 126, width: 6, height: 7 }],
   });
-  addBox(g, 112, wallH, t, mats.mudbrick, cx, floorY + wallH / 2, 192.25, 4);
-  addBox(g, t, wallH, 56, mats.mudbrick, 31.75, floorY + wallH / 2, cz, 4);
-  addBox(g, t, wallH, 56, mats.mudbrick, 140.25, floorY + wallH / 2, cz, 4);
+  addBox(g, 112, wallH, t, mats.plaster, cx, floorY + wallH / 2, 192.25, 4);
+  addBox(g, t, wallH, 56, mats.plaster, 31.75, floorY + wallH / 2, cz, 4);
+  addBox(g, t, wallH, 56, mats.plaster, 140.25, floorY + wallH / 2, cz, 4);
   addDoorway(g, {
     x: 126, y: floorY, z: 137.92, width: 6, height: 7, rotY: Math.PI,
     mats, door: 'ajar', depth: 0.7,
@@ -66,7 +66,7 @@ export function buildTreasury(scene, mats) {
   });
 
   // Low dividing wall between the two treasure halls
-  addBox(g, 1.4, 7.2, 42, mats.mudbrick, 82, floorY + 3.6, 166, 4);
+  addBox(g, 1.4, 7.2, 42, mats.plaster, 82, floorY + 3.6, 166, 4);
   for (const dz of [-11, 0, 11]) {
     addBox(g, 1.52, 4.6, 3.2, mats.dark, 82, floorY + 2.3, 166 + dz, 2, { castShadow: false });
   }

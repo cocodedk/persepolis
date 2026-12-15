@@ -9,28 +9,16 @@
   <meta property="og:title" content="Pārsa — Persepolis before the fire" />
   <meta property="og:description" content="Walk the ceremonial capital of the Achaemenid Empire in spring 330 BCE, just before its destruction." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e0c09'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23d4ae5f'/%3E%3Cpath d='M8 30c9-9 17-9 22-3M56 30c-9-9-17-9-22-3M16 40c7-3 13-2 18 3M48 40c-7-3-13-2-18 3' stroke='%23d4ae5f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles/base.css" />
-  <link rel="stylesheet" href="./styles/hud.css" />
-  <link rel="stylesheet" href="./styles/panels.css" />
-  <link rel="stylesheet" href="./styles/intro.css" />
-  <link rel="stylesheet" href="./styles/responsive.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.module.js",
-        "three/addons/": "./vendor/addons/"
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./styles/global.css" />
 </head>
-<body class="intro-open">
-  <canvas id="scene" aria-label="Interactive 3D reconstruction of Persepolis in spring 330 BCE"></canvas>
-  <div id="vignette" aria-hidden="true"></div>
-  <div id="labels" class="labels" aria-label="Monument labels"></div>
+<body>
+  <canvas id="scene" data-sx="scene" aria-label="Interactive 3D reconstruction of Persepolis in spring 330 BCE"></canvas>
+  <div id="vignette" data-sx="vignette" aria-hidden="true"></div>
+  <div id="labels" data-sx="labels" aria-label="Monument labels"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 120 64" aria-hidden="true">
+  <header class="topbar" data-sx="topbar">
+    <div class="brand" data-sx="brand">
+      <svg class="brand-mark" data-sx="brandMark" viewBox="0 0 120 64" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <circle cx="60" cy="27" r="8" fill="currentColor" stroke="none" />
           <path d="M48 27C37 20 25 19 10 21M50 32C38 27 26 27 14 29M52 37C41 34 31 35 21 37" />
@@ -38,47 +26,47 @@
           <path d="M55 43c-2 6-4 10-8 14M60 44c-1 5-2 9-3 13M65 43c2 6 4 10 8 14" />
         </g>
       </svg>
-      <div class="brand-text">
-        <span class="brand-title">Pārsa</span>
-        <span class="brand-sub">Persepolis · spring 330 BCE</span>
+      <div class="brand-text" data-sx="brandText">
+        <span class="brand-title" data-sx="brandTitle">Pārsa</span>
+        <span class="brand-sub" data-sx="brandSub">Persepolis · spring 330 BCE</span>
       </div>
     </div>
-    <nav class="top-actions" aria-label="View controls">
-      <button type="button" id="railToggle" class="btn mobile-only" aria-label="Open monument list">Monuments</button>
-      <button type="button" id="labelsBtn" class="btn" aria-pressed="true">Labels on</button>
-      <button type="button" id="roofsBtn" class="btn" aria-pressed="true">Roofs on</button>
-      <button type="button" id="resetBtn" class="btn">Reset view</button>
+    <nav class="top-actions" data-sx="topActions" aria-label="View controls">
+      <button type="button" id="railToggle" data-sx="btn mobileOnly" aria-label="Open monument list">Monuments</button>
+      <button type="button" id="labelsBtn" data-sx="btn" aria-pressed="true">Labels on</button>
+      <button type="button" id="roofsBtn" data-sx="btn" aria-pressed="true">Roofs on</button>
+      <button type="button" id="resetBtn" data-sx="btn">Reset view</button>
     </nav>
   </header>
 
-  <aside id="rail" class="rail" aria-label="Monuments">
-    <p class="rail-title">Monuments</p>
-    <ul id="railList" class="rail-list"></ul>
-    <p class="rail-foot">Ten stops through the ceremonial citadel, from the great stairway to the royal tombs.</p>
+  <aside id="rail" data-sx="rail" aria-label="Monuments">
+    <p class="rail-title" data-sx="railTitle">Monuments</p>
+    <ul id="railList" data-sx="railList"></ul>
+    <p class="rail-foot" data-sx="railFoot">Ten stops through the ceremonial citadel, from the great stairway to the royal tombs.</p>
   </aside>
 
-  <aside id="infoPanel" class="info-panel" aria-live="polite" aria-label="Monument information">
-    <button type="button" id="closeInfo" class="close-btn" aria-label="Close information panel">×</button>
+  <aside id="infoPanel" data-sx="infoPanel" aria-live="polite" aria-label="Monument information">
+    <button type="button" id="closeInfo" data-sx="closeBtn" aria-label="Close information panel">×</button>
     <div id="infoContent"></div>
   </aside>
 
-  <footer class="bottombar" aria-label="Tour and lighting controls">
-    <div class="tour-box">
-      <button type="button" id="prevStop" class="nav-btn" aria-label="Previous tour stop">‹</button>
-      <span id="tourLabel" class="tour-label">Guided tour — choose a stop</span>
-      <button type="button" id="nextStop" class="nav-btn" aria-label="Next tour stop">›</button>
+  <footer class="bottombar" data-sx="bottombar" aria-label="Tour and lighting controls">
+    <div class="tour-box" data-sx="tourBox">
+      <button type="button" id="prevStop" data-sx="navBtn" aria-label="Previous tour stop">‹</button>
+      <span id="tourLabel" data-sx="tourLabel">Guided tour — choose a stop</span>
+      <button type="button" id="nextStop" data-sx="navBtn" aria-label="Next tour stop">›</button>
     </div>
-    <div class="time-box">
-      <label for="hourRange" class="time-label">Light</label>
-      <input type="range" id="hourRange" min="6" max="18" step="0.25" value="16" aria-label="Time of day" />
-      <span id="timeReadout" class="time-readout">16:00 · Afternoon</span>
+    <div class="time-box" data-sx="timeBox">
+      <label for="hourRange" data-sx="timeLabel">Light</label>
+      <input type="range" id="hourRange" data-sx="hourRange" min="6" max="18" step="0.25" value="16" aria-label="Time of day" />
+      <span id="timeReadout" data-sx="timeReadout">16:00 · Afternoon</span>
     </div>
-    <p class="hint">Drag to orbit · Scroll to zoom · Click a monument</p>
+    <p class="hint" data-sx="hint">Drag to orbit · Scroll to zoom · Click a monument</p>
   </footer>
 
-  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-    <div class="intro-card">
-      <svg class="intro-mark" viewBox="0 0 120 64" aria-hidden="true">
+  <div id="intro" data-sx="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card" data-sx="introCard">
+      <svg class="intro-mark" data-sx="introMark" viewBox="0 0 120 64" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="60" cy="27" r="8" fill="currentColor" stroke="none" />
           <path d="M48 27C37 20 25 19 10 21M50 32C38 27 26 27 14 29M52 37C41 34 31 35 21 37" />
@@ -86,22 +74,22 @@
           <path d="M55 43c-2 6-4 10-8 14M60 44c-1 5-2 9-3 13M65 43c2 6 4 10 8 14" />
         </g>
       </svg>
-      <p class="eyebrow">Achaemenid Persia · Spring 330 BCE</p>
-      <h1 id="introTitle" class="intro-title">Pārsa</h1>
-      <p class="intro-sub">Persepolis before the fire</p>
-      <p class="intro-lede">
+      <p class="eyebrow" data-sx="eyebrow">Achaemenid Persia · Spring 330 BCE</p>
+      <h1 id="introTitle" class="intro-title" data-sx="introTitle">Pārsa</h1>
+      <p class="intro-sub" data-sx="introSub">Persepolis before the fire</p>
+      <p class="intro-lede" data-sx="introLede">
         The last spring before Alexander of Macedon reached the terrace. Delegations climb the great stairway,
         cedar roofs shelter the Apadana and the Hall of 100 Columns, and the royal tombs keep watch from the cliff.
       </p>
-      <button type="button" id="enterBtn" class="btn-enter">Enter the city</button>
-      <p class="intro-caveat">An interpretive digital reconstruction · roofs, pigments and ceremony are scholarly evocations</p>
+      <button type="button" id="enterBtn" data-sx="btnEnter">Enter the city</button>
+      <p class="intro-caveat" data-sx="introCaveat">An interpretive digital reconstruction · roofs, pigments and ceremony are scholarly evocations</p>
     </div>
   </div>
 
-  <div id="loading" class="loading" aria-live="polite">
-    <div class="loading-inner">
-      <span class="loading-ring" aria-hidden="true"></span>
-      <p>Raising the columns…</p>
+  <div id="loading" data-sx="loading" aria-live="polite">
+    <div class="loading-inner" data-sx="loadingInner">
+      <span class="loading-ring" data-sx="loadingRing" aria-hidden="true"></span>
+      <p class="loading-text" data-sx="loadingText">Raising the columns…</p>
     </div>
   </div>
 

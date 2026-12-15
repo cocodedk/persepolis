@@ -2,6 +2,8 @@ import { MONUMENTS } from '../config/monuments.js';
 import { HOUR_RANGE } from '../lib/sun.js';
 import { formatHour, clamp } from '../lib/math.js';
 import { hourPhase } from '../lib/sun.js';
+import { cx } from '../styles/cx.js';
+import { hud } from '../styles/hud.stylex.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -21,19 +23,26 @@ export function createHud(handlers) {
   const panelToggle = document.getElementById('panelToggle');
 
   railList.innerHTML = MONUMENTS.map(
-    (m, i) => `<li><button type="button" class="rail-item" data-id="${m.id}">
-      <span class="rail-num">${ROMAN[i]}</span><span class="rail-name">${m.name}</span>
+    (m, i) => `<li><button type="button" data-rail-item class="${cx(hud.railItem)}" data-id="${m.id}">
+      <span data-rail-num class="${cx(hud.railNum)}">${ROMAN[i]}</span><span>${m.name}</span>
     </button></li>`
   ).join('');
 
+  let railOpen = false;
+  function setRailOpen(open) {
+    railOpen = open;
+    rail.className = cx(hud.rail, open && hud.railOpen);
+  }
+  setRailOpen(false);
+
   railList.addEventListener('click', (e) => {
-    const btn = e.target.closest('.rail-item');
+    const btn = e.target.closest('[data-rail-item]');
     if (!btn) return;
-    rail.classList.remove('open');
+    setRailOpen(false);
     handlers.onSelect(btn.dataset.id);
   });
   railToggle?.addEventListener('click', () => {
-    rail.classList.toggle('open');
+    setRailOpen(!railOpen);
     infoPanelCloseOnMobile();
   });
   labelsBtn.addEventListener('click', () => handlers.onToggleLabels());
@@ -54,9 +63,11 @@ export function createHud(handlers) {
 
   return {
     setSelected(id) {
-      railList.querySelectorAll('.rail-item').forEach((b) => {
+      railList.querySelectorAll('[data-rail-item]').forEach((b) => {
         const on = b.dataset.id === id;
-        b.classList.toggle('active', on);
+        b.className = cx(hud.railItem, on && hud.railItemActive);
+        const num = b.querySelector('[data-rail-num]');
+        if (num) num.className = cx(hud.railNum, on && hud.railNumActive);
         b.setAttribute('aria-current', on ? 'true' : 'false');
       });
     },
@@ -67,12 +78,12 @@ export function createHud(handlers) {
     },
     setLabels(visible) {
       labelsBtn.setAttribute('aria-pressed', String(visible));
-      labelsBtn.classList.toggle('active', visible);
+      labelsBtn.className = cx(hud.btn, visible && hud.btnActive);
       labelsBtn.textContent = visible ? 'Labels on' : 'Labels off';
     },
     setRoofs(visible) {
       roofsBtn.setAttribute('aria-pressed', String(visible));
-      roofsBtn.classList.toggle('active', visible);
+      roofsBtn.className = cx(hud.btn, visible && hud.btnActive);
       roofsBtn.textContent = visible ? 'Roofs on' : 'Roof cutaway';
     },
     setTour(index, name, active) {
@@ -86,7 +97,7 @@ export function createHud(handlers) {
       document.body.classList.toggle('panel-open', open);
     },
     closeRail() {
-      rail.classList.remove('open');
+      setRailOpen(false);
     },
   };
 }

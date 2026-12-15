@@ -22,7 +22,7 @@ import { mergeStaticGroup } from './optimize.js';
 export function createWorld(stage) {
   const { scene } = stage;
   const mats = createMaterials();
-  const sky = createSky(scene);
+  const sky = createSky(scene, stage.renderer);
 
   buildTerrain(scene);
   addVegetation(scene);

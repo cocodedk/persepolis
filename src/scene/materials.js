@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   makeAshlarTexture,
   makeMudbrickTexture,
+  makePlasterTexture,
   makePavingTexture,
   makeFluteTexture,
   makeGlazeTexture,
@@ -18,6 +19,7 @@ function standard(opts) {
 export function createMaterials() {
   const ashlar = makeAshlarTexture();
   const mud = makeMudbrickTexture();
+  const plasterTex = makePlasterTexture();
   const paving = makePavingTexture();
   const flute = makeFluteTexture();
   const glaze = makeGlazeTexture();
@@ -36,7 +38,7 @@ export function createMaterials() {
     columnWoodTeal: standard({ map: flute, color: 0x3d7f83, roughness: 0.78 }),
     columnWoodOchre: standard({ map: flute, color: 0xc0944b, roughness: 0.78 }),
     mudbrick: standard({ map: mud, color: 0xefe3d0, roughness: 0.97 }),
-    plaster: standard({ color: 0xd8bc90, roughness: 0.96 }),
+    plaster: standard({ map: plasterTex, color: 0xf4ead8, roughness: 0.96 }),
     paving: standard({ map: paving, color: 0xf3ecde, roughness: 0.95 }),
     path: standard({ map: paving, color: 0xcbb794, roughness: 0.96 }),
     roof: standard({ map: roofTex, color: 0xe7d6ba, roughness: 1 }),
