@@ -6,6 +6,15 @@ import {
 import { createColumnField } from '../elements/column.js';
 import { addLamassu } from '../elements/lamassu.js';
 
+const WEST_DOOR_W = 10;
+const EAST_DOOR_W = 7;
+const WEST_BULL_SCALE = 1.06;
+const EAST_BULL_SCALE = 0.8;
+/** Half the lamassu plinth width at scale 1 (see elements/lamassu.js). */
+const LAMASSU_HALF_W = 1.25;
+/** Bull centre sits this far inside the outer wall face, so the forepart projects. */
+const JAMB_INSET = 0.4;
+
 export function buildGate(scene, mats) {
   const g = new THREE.Group();
   g.name = 'gate-of-all-nations';
@@ -29,12 +38,12 @@ export function buildGate(scene, mats) {
   addWallWithOpenings(g, {
     axis: 'z', fixed: x0 + wallT / 2, from: z0, to: z1, thickness: wallT,
     height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: 10, height: 10.5 }],
+    openings: [{ center: cz, width: WEST_DOOR_W, height: 10.5 }],
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: x1 - wallT / 2, from: z0, to: z1, thickness: wallT,
     height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: 7, height: 9.6 }],
+    openings: [{ center: cz, width: EAST_DOOR_W, height: 9.6 }],
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: z1 - wallT / 2, from: x0, to: x1, thickness: wallT,
@@ -69,12 +78,12 @@ export function buildGate(scene, mats) {
 
   // Doorways
   addDoorway(g, {
-    x: x0 - 0.08, y: floorY, z: cz, width: 10, height: 10.5,
+    x: x0 - 0.08, y: floorY, z: cz, width: WEST_DOOR_W, height: 10.5,
     rotY: -Math.PI / 2, mats, door: 'open',
   });
   addDoorway(g, {
-    x: x1 + 0.08, y: floorY, z: cz, width: 7, height: 9.6,
-    rotY: Math.PI / 2, mats, door: 'ajar',
+    x: x1 + 0.08, y: floorY, z: cz, width: EAST_DOOR_W, height: 9.6,
+    rotY: Math.PI / 2, mats, door: 'open',
   });
   addDoorway(g, {
     x: cx, y: floorY, z: z1 + 0.08, width: 7, height: 9.6,
@@ -85,11 +94,21 @@ export function buildGate(scene, mats) {
   addBox(g, 16, 0.52, 0.52, mats.stoneTrim, cx, floorY + 0.26, z0 + wallT + 0.5, 3);
   addBox(g, 0.52, 0.52, 10, mats.stoneTrim, x0 + wallT + 0.5, floorY + 0.26, cz, 3);
 
-  // Winged bull guardians at the western entrance and eastern exit
-  addLamassu(g, mats, { x: x0 - 2.9, y: baseY + 0.18, z: cz - 6.5, rotY: -Math.PI / 2, scale: 1.06 });
-  addLamassu(g, mats, { x: x0 - 2.9, y: baseY + 0.18, z: cz + 6.5, rotY: -Math.PI / 2, scale: 1.06 });
-  addLamassu(g, mats, { x: x1 + 2.4, y: baseY + 0.18, z: cz - 5.4, rotY: Math.PI / 2, scale: 0.8 });
-  addLamassu(g, mats, { x: x1 + 2.4, y: baseY + 0.18, z: cz + 5.4, rotY: Math.PI / 2, scale: 0.8 });
+  // Winged bull guardians built into the jambs of the western entrance and
+  // eastern exit (Iranica): foreparts project from the facade, bodies line the
+  // inner sides of the doorway.
+  const westHalf = LAMASSU_HALF_W * WEST_BULL_SCALE;
+  const eastHalf = LAMASSU_HALF_W * EAST_BULL_SCALE;
+  for (const s of [-1, 1]) {
+    addLamassu(g, mats, {
+      x: x0 + JAMB_INSET, y: floorY, z: cz + s * (WEST_DOOR_W / 2 - westHalf),
+      rotY: -Math.PI / 2, scale: WEST_BULL_SCALE,
+    });
+    addLamassu(g, mats, {
+      x: x1 - JAMB_INSET, y: floorY, z: cz + s * (EAST_DOOR_W / 2 - eastHalf),
+      rotY: Math.PI / 2, scale: EAST_BULL_SCALE,
+    });
+  }
 
   // Roof, cedar edge beams and parapet (flagged for cutaway)
   const roofTop = floorY + 16.5 + 0.9;
