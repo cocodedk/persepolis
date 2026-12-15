@@ -138,9 +138,9 @@ function buildRoad(scene) {
   road.receiveShadow = true;
   scene.add(road);
   // approach apron to the stairway
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry(56, 86), mat);
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(88, 112), mat);
   apron.rotation.x = -Math.PI / 2;
-  apron.position.set(-212, 0.06, -152);
+  apron.position.set(-206, -0.05, -152);
   apron.receiveShadow = true;
   scene.add(apron);
 }

@@ -27,17 +27,17 @@ export function buildTerrace(scene, mats) {
   // Rim parapets along the retaining edges (north and west) + low rim elsewhere
   addBox(group, hw * 2, 0.95, 0.95, mats.stoneTrim, 0, topY + 0.475, -hd + 0.48, 4);
   addBox(group, hw * 2, 0.95, 0.95, mats.stoneTrim, 0, topY + 0.475, hd - 0.48, 4);
-  // West rim parapet leaves the stairway opening (z -175..-129) clear
-  addBox(group, 0.95, 0.95, 52, mats.stoneTrim, -hw + 0.48, topY + 0.475, -201, 4);
-  addBox(group, 0.95, 0.95, 356, mats.stoneTrim, -hw + 0.48, topY + 0.475, 49, 4);
+  // West rim parapet leaves the shared upper landing opening (z −161.7..−142.3) clear
+  addBox(group, 0.95, 0.95, 65.3, mats.stoneTrim, -hw + 0.48, topY + 0.475, -194.35, 4);
+  addBox(group, 0.95, 0.95, 369.3, mats.stoneTrim, -hw + 0.48, topY + 0.475, 42.35, 4);
   addBox(group, 0.95, 0.95, hd * 2, mats.stoneTrim, hw - 0.48, topY + 0.475, 0, 4);
 
   const segs = [];
   const rimY = topY + 0.95;
   segs.push({ x1: -hw + 2, z1: -hd + 0.48, x2: hw - 2, z2: -hd + 0.48, y: rimY });
   // west rim skips the stairway gap
-  segs.push({ x1: -hw + 0.48, z1: -hd + 2, x2: -hw + 0.48, z2: -176, y: rimY });
-  segs.push({ x1: -hw + 0.48, z1: -128, x2: -hw + 0.48, z2: hd - 2, y: rimY });
+  segs.push({ x1: -hw + 0.48, z1: -hd + 2, x2: -hw + 0.48, z2: -162.2, y: rimY });
+  segs.push({ x1: -hw + 0.48, z1: -141.8, x2: -hw + 0.48, z2: hd - 2, y: rimY });
 
   // South and east fortification walls with towers
   const wallH = 4.4;

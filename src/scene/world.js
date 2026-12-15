@@ -46,7 +46,9 @@ export function createWorld(stage) {
   scene.traverse((obj) => {
     if (obj.userData && obj.userData.monumentId) monumentGroups.push(obj);
   });
-  for (const g of monumentGroups) mergeStaticGroup(g);
+  for (const g of monumentGroups) {
+    if (!g.userData.preserveHierarchy) mergeStaticGroup(g);
+  }
 
   const roofs = [];
   scene.traverse((obj) => {
@@ -84,6 +86,7 @@ export function createWorld(stage) {
   return {
     mats,
     sky,
+    stairway: scene.getObjectByName('GreatStairway'),
     roofs,
     setHour,
     setRoofs,
