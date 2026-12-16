@@ -8,6 +8,13 @@ import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, gridPoints, range } from '../elements/column.js';
 import { addLamassu } from '../elements/lamassu.js';
 
+/** Front row of the north portico columns (world z). */
+const PORTICO_FRONT_Z = -76.5;
+/** The flanking pillars reach this far past the front columns (metres). */
+const PILLAR_LEAD = 1;
+/** Bull centre sits this far back into its pillar, so the forepart projects. */
+const BULL_SET_IN = 0.5;
+
 export function buildHundredColumns(scene, mats) {
   const g = new THREE.Group();
   g.name = 'hall-of-hundred-columns';
@@ -64,7 +71,7 @@ export function buildHundredColumns(scene, mats) {
 
   // 100 hall columns + 16 portico columns
   const hallPts = gridPoints(range(cx, 10, 6.4), range(cz, 10, 6.4), floorY);
-  const porticoPts = gridPoints(range(cx, 8, 8.8), [-69.5, -76.5], floorY);
+  const porticoPts = gridPoints(range(cx, 8, 8.8), [-69.5, PORTICO_FRONT_Z], floorY);
   createColumnField(g, {
     points: [...hallPts, ...porticoPts],
     height: colH,
@@ -102,8 +109,13 @@ export function buildHundredColumns(scene, mats) {
   addGlazeBand(g, xe + wallT / 2 + 0.08, gy, cz, 60, 1.6, 0.14, Math.PI / 2, mats, 2.4);
 
   // Colossal bulls flanking the northern portico
-  addLamassu(g, mats, { x: cx - 12.5, y: floorY, z: -79.6, rotY: Math.PI, scale: 1.0 });
-  addLamassu(g, mats, { x: cx + 12.5, y: floorY, z: -79.6, rotY: Math.PI, scale: 1.0 });
+  // Iranica: the portico's flanking pillars carry bull foreparts projecting north.
+  // The pillars continue the side walls to just past the front column row.
+  const pillarFront = PORTICO_FRONT_Z - PILLAR_LEAD;
+  for (const x of [xw, xe]) {
+    addBox(g, wallT, wallH, zn - pillarFront, mats.plaster, x, floorY + wallH / 2, (zn + pillarFront) / 2, 4);
+    addLamassu(g, mats, { x, y: floorY, z: pillarFront + BULL_SET_IN, rotY: Math.PI, scale: 1.0 });
+  }
 
   // Northern approach stair with sculpted side panels
   const plazaY = baseY + 0.16;

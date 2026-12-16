@@ -10,6 +10,9 @@ const COL_SPACING_X = 4.4;
 /** South-facade relief panels stay on the wall: from the door frame to just short of the corner (7.3 m). */
 const RELIEF_INNER = 2.8;
 const RELIEF_OUTER = 7.0;
+/** The south wall's face is this far from its centre line; reliefs sit just proud of it. */
+const WALL_FACE = 0.8;
+const RELIEF_GAP = 0.02;
 
 /** Palace H — modest palace south of the Tachara court. */
 export function buildPalaceH(scene, mats) {
@@ -53,8 +56,9 @@ export function buildPalaceH(scene, mats) {
     mats, door: 'open', depth: 0.5, cornice: false,
   });
   // Gift-bearing delegations on the south facade (Palace H was famed for them)
-  reliefPanel(g, { x: cx - RELIEF_OUTER, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx - RELIEF_INNER, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
-  reliefPanel(g, { x: cx + RELIEF_INNER, y: floorY + 1.3, z: cz + half + 0.94 }, { x: cx + RELIEF_OUTER, y: floorY + 1.3, z: cz + half + 0.94 }, 3.0, mats.relief_delegations);
+  const reliefZ = cz + half + WALL_FACE + RELIEF_GAP;
+  reliefPanel(g, { x: cx - RELIEF_OUTER, y: floorY + 1.3, z: reliefZ }, { x: cx - RELIEF_INNER, y: floorY + 1.3, z: reliefZ }, 3.0, mats.relief_delegations);
+  reliefPanel(g, { x: cx + RELIEF_INNER, y: floorY + 1.3, z: reliefZ }, { x: cx + RELIEF_OUTER, y: floorY + 1.3, z: reliefZ }, 3.0, mats.relief_delegations);
   const roofBottom = floorY + colH;
   addBox(g, 17.6, 0.65, 17.6, mats.roof, cx, roofBottom + 0.325, cz, 4).userData.roof = true;
   addCrenellations(g, [

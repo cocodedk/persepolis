@@ -12,8 +12,8 @@ const WEST_BULL_SCALE = 1.06;
 const EAST_BULL_SCALE = 0.8;
 /** Half the lamassu plinth width at scale 1 (see elements/lamassu.js). */
 const LAMASSU_HALF_W = 1.25;
-/** Bull centre sits this far inside the outer wall face, so the forepart projects. */
-const JAMB_INSET = 0.4;
+/** Bull centre sits this far inside the outer wall face: the forepart projects but stays on the podium. */
+const JAMB_INSET = 0.9;
 /** West-wall benches: length and clearance from the doorway edge, fitting the 9.9 m inner half-width. */
 const BENCH_LEN = 3.5;
 const BENCH_GAP = 1;

@@ -262,6 +262,7 @@ export function addWallWithOpenings(parent, opts) {
 export function addPlatform(parent, { x, z, w, d, topY, baseY, mat, tile = 6 }) {
   const h = topY - baseY;
   const m = tileBox(w, h, d, mat, tile);
+  m.name = 'platform';
   m.position.set(x, baseY + h / 2, z);
   parent.add(m);
   return topY;
