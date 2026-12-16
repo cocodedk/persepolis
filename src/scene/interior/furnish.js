@@ -4,6 +4,7 @@ import { seededRng } from '../../lib/math.js';
 import { buildThroneSet } from './throne.js';
 import { mergeStaticGroup } from '../optimize.js';
 import { makeRugTexture } from './rug-texture.js';
+import { CHAMBER_CENTRES } from '../fortification-rooms.js';
 
 /**
  * Furniture inside the halls. Thrones: the Apadana's audience and the Hundred Columns'
@@ -19,15 +20,22 @@ export const THRONES = [
   { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6 },
 ];
 const TREASURY_WEST_HALL = { x: 52, z: PLAN.treasury.z };
+/** The Northeast Fortification held some 30,000 tablets; each chamber shows a representative heap. */
+const ARCHIVE_HEAP = 1500;
 const TABLETS = { count: 750, w: 0.07, h: 0.03, d: 0.05, spread: 1.4, color: 0x9a7a58 };
 /** Storage jars in lines between the hall's column rows. */
 const JARS = { rows: [-6.2, 6.2], z: [-15, -9, -3, 3, 9, 15], per: 5, gap: 0.8, r: 0.32, h: 1.1, color: 0x9c6a44 };
 /** The halls' centres sit this far from their PLAN anchors (tachara.js hallCz 20, hadish.js hallCz 60). */
 const TACHARA_HALL_DZ = 2;
+/** The Harem's hall centre in the world (harem.js HALL, shifted with its group to PLAN.harem). */
+const HAREM_HALL = { x: -10, z: 158 };
 const HADISH_HALL_DZ = -2;
 const RUGS = [
   { x: PLAN.tachara.x, z: PLAN.tachara.z + TACHARA_HALL_DZ, w: 2.8, d: 10 },
   { x: PLAN.hadish.x, z: PLAN.hadish.z + HADISH_HALL_DZ, w: 3, d: 14 },
+  { x: PLAN.tripylon.x, z: PLAN.tripylon.z, w: 3, d: 6 },
+  { x: HAREM_HALL.x, z: HAREM_HALL.z, w: 3, d: 9 },
+  { x: PLAN.palaceH.x, z: PLAN.palaceH.z, w: 3, d: 8 },
 ];
 const RUG_T = 0.03;
 /** Floors are found by casting down from below the roofs. */
@@ -54,15 +62,13 @@ export function floorFinder(scene) {
   };
 }
 
-function treasury(group, floorAt) {
-  const rng = seededRng(13);
-  const { x, z } = TREASURY_WEST_HALL;
+/** A low mound of `count` clay tablets at (x, z): more near the middle, stacked higher there. */
+function tabletHeap(group, floorAt, x, z, count, rng) {
   const y = floorAt(x, z);
   const t = TABLETS;
-  const tablets = new THREE.InstancedMesh(new THREE.BoxGeometry(t.w, t.h, t.d), new THREE.MeshStandardMaterial({ color: t.color, roughness: 1 }), t.count);
+  const tablets = new THREE.InstancedMesh(new THREE.BoxGeometry(t.w, t.h, t.d), new THREE.MeshStandardMaterial({ color: t.color, roughness: 1 }), count);
   const d = new THREE.Object3D();
-  for (let i = 0; i < t.count; i++) {
-    // A low mound: more tablets near the middle, stacked higher there
+  for (let i = 0; i < count; i++) {
     const r = t.spread * Math.sqrt(rng());
     const a = rng() * Math.PI * 2;
     d.position.set(x + Math.cos(a) * r, y + (1 - r / t.spread) * 0.35 * rng() + t.h / 2, z + Math.sin(a) * r);
@@ -71,6 +77,13 @@ function treasury(group, floorAt) {
     tablets.setMatrixAt(i, d.matrix);
   }
   group.add(tablets);
+}
+
+function treasury(group, floorAt) {
+  const rng = seededRng(13);
+  const { x, z } = TREASURY_WEST_HALL;
+  tabletHeap(group, floorAt, x, z, TABLETS.count, rng);
+  const d = new THREE.Object3D();
 
   const j = JARS;
   const jar = new THREE.LatheGeometry(
@@ -109,6 +122,8 @@ export function furnishInteriors(scene, mats) {
     group.add(set);
   }
   treasury(group, floorAt);
+  const rng = seededRng(29);
+  for (const c of CHAMBER_CENTRES) tabletHeap(group, floorAt, c.x, c.z, ARCHIVE_HEAP, rng);
   const rugMat = new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 1 });
   for (const r of RUGS) {
     const rug = new THREE.Mesh(new THREE.BoxGeometry(r.w, RUG_T, r.d), rugMat);

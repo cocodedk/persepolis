@@ -3,6 +3,7 @@ import { TERRACE, PLAN } from '../config/constants.js';
 import { addBox, addCrenellations, addFlight } from './elements/architecture.js';
 import { buildGrandStairs } from './stairs.js';
 import { buildFortification } from './fortification.js';
+import { buildFortificationRooms } from './fortification-rooms.js';
 
 /**
  * Iranica: the original gate was from the south, a staircase some 14 m long, later
@@ -49,6 +50,7 @@ export function buildTerrace(scene, mats) {
 
   addCrenellations(group, segs, mats.stoneTrim, { spacing: 2.5, scale: 0.86 });
   buildFortification(group, mats);
+  buildFortificationRooms(group, mats);
 
   buildSouthEntrance(group, mats);
   buildGrandStairs(group, mats, PLAN);

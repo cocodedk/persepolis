@@ -1,0 +1,36 @@
+import { TERRACE } from '../config/constants.js';
+import { addBox } from './elements/architecture.js';
+import { addHollowBlock } from './elements/hollow.js';
+import { FORT_WALL_T } from './fortification.js';
+
+/**
+ * Iranica: "A street 320 m long and 7.5-10 m wide separated the buildings on the Terrace
+ * from the eastern fortification", and "two chambers of the Northeast Fortification"
+ * held some 30,000 clay tablets. The street runs north from the south wall; it is drawn
+ * 7 m wide, all the room the Treasury leaves. The chambers' size is estimated.
+ */
+const STREET = { len: 320, w: 7, t: 0.04 };
+const CHAMBER = { w: 6, d: 10, h: 5, gap: 1 };
+const DOOR = { width: 1.6, height: 2.4 };
+/** The chambers stand this far south of the north wall's inner face. */
+const CHAMBER_SET_BACK = 6;
+
+/** The chambers' centres, where the archive's tablets lie. */
+export const CHAMBER_CENTRES = [0, 1].map((k) => ({
+  x: TERRACE.halfWidth - FORT_WALL_T - CHAMBER.w / 2,
+  z: -TERRACE.halfDepth + CHAMBER_SET_BACK + CHAMBER.d / 2 + k * (CHAMBER.d + CHAMBER.gap),
+}));
+
+export function buildFortificationRooms(group, mats) {
+  const { halfWidth: hw, topY } = TERRACE;
+  const inner = hw - FORT_WALL_T;
+  const south = TERRACE.halfDepth - FORT_WALL_T;
+  addBox(group, STREET.w, STREET.t, STREET.len, mats.path, inner - STREET.w / 2, topY + STREET.t / 2, south - STREET.len / 2, 6);
+  for (const { z } of CHAMBER_CENTRES) {
+    addHollowBlock(group, {
+      x: inner - CHAMBER.w / 2, z, w: CHAMBER.w, d: CHAMBER.d, h: CHAMBER.h, baseY: topY, mat: mats.mudbrick,
+      doors: [{ face: 'minX', at: z, ...DOOR }],
+    });
+    addBox(group, CHAMBER.w, 0.3, CHAMBER.d, mats.roof, inner - CHAMBER.w / 2, topY + CHAMBER.h + 0.15, z, 4).userData.roof = true;
+  }
+}
