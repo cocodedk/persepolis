@@ -57,6 +57,13 @@ const EDGE_FADE = 10;
 /** The hill mesh starts at the terrace's east wall line. */
 const HILL_X0 = TERRACE.halfWidth;
 const HILL_X1 = 700;
+/** Hill vertices crowd toward its west edge (x = u^HILL_CROWD) so the moat gets a shape. */
+const HILL_CROWD = 1.5;
+/**
+ * Iranica: rainwater was led "into a deep moat dug behind the eastern fortification
+ * wall and eventually into the plain". Its width, depth and water level are estimates.
+ */
+const MOAT = { x0: 151, x1: 159, floor: 3, water: 4, edge: 1.5 };
 
 export function hillHeight(x, z) {
   const inside =
@@ -80,7 +87,10 @@ export function hillHeight(x, z) {
       smoothstep(HILL_X0, HILL_X0 + VALLEY_FADE, x),
       1 - smoothstep(TERRACE.halfDepth, TERRACE.halfDepth + VALLEY_FADE, az))
     : 1;
-  return (base + cliff + ridge * ridgeAmp + gullies + tombBluff(x, z)) * valley;
+  const h = (base + cliff + ridge * ridgeAmp + gullies + tombBluff(x, z)) * valley;
+  const trench = smoothstep(MOAT.x0 - MOAT.edge, MOAT.x0, x) * (1 - smoothstep(MOAT.x1 - MOAT.edge, MOAT.x1, x))
+    * (1 - smoothstep(TERRACE.halfDepth, TERRACE.halfDepth + VALLEY_FADE, az));
+  return h + (Math.min(h, MOAT.floor) - h) * trench;
 }
 
 function buildHill(scene) {
@@ -96,7 +106,8 @@ function buildHill(scene) {
   const scrub = new THREE.Color('#6b7250');
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) + (HILL_X0 + HILL_X1) / 2;
+    const u = pos.getX(i) / width + 0.5;
+    const x = HILL_X0 + width * u ** HILL_CROWD;
     const z = pos.getZ(i);
     const h = hillHeight(x, z);
     pos.setX(i, x);
@@ -123,6 +134,13 @@ function buildHill(scene) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   scene.add(mesh);
+  const water = new THREE.Mesh(
+    new THREE.PlaneGeometry(MOAT.x1 - MOAT.x0, 2 * TERRACE.halfDepth),
+    new THREE.MeshStandardMaterial({ color: 0x4f7f8f, roughness: 0.24, metalness: 0.18 })
+  );
+  water.rotation.x = -Math.PI / 2;
+  water.position.set((MOAT.x0 + MOAT.x1) / 2, MOAT.water, 0);
+  scene.add(water);
 }
 
 function buildRidgeRing(scene, radius, baseH, amp, color, phase, freq) {
