@@ -35,16 +35,7 @@ export function createHandlers(controller) {
           'Ceremonial capital of the Achaemenid Empire at the foot of Kuh-e Rahmat, on the Marvdasht plain, shortly before Alexander of Macedon took and burned it.',
         monumentCount: MONUMENTS.length,
         monuments: MONUMENTS.map((m) => m.name),
-        capabilities: [
-          'focus_monument',
-          'list_monuments',
-          'get_monument',
-          'set_hour',
-          'set_display',
-          'start_tour',
-          'set_mode',
-          'walk',
-        ],
+        capabilities: TOOL_NAMES.filter((n) => n !== 'describe_scene'),
         caveat: SOURCE_NOTE,
       };
     },

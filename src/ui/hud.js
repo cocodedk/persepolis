@@ -8,6 +8,12 @@ import { hud } from '../styles/hud.stylex.js';
 
 const WALK_HINT = 'W or ↑ to walk · A D to step aside · ← → to turn · Click, then move the mouse to look · Shift to run · Esc for the aerial view';
 
+function renderToggle(btn, on, text) {
+  btn.setAttribute('aria-pressed', String(on));
+  btn.className = cx(hud.btn, on && hud.btnActive);
+  btn.textContent = text;
+}
+
 export function createHud(handlers) {
   const railList = document.getElementById('railList');
   const rail = document.getElementById('rail');
@@ -16,7 +22,7 @@ export function createHud(handlers) {
   const roofsBtn = document.getElementById('roofsBtn');
   const resetBtn = document.getElementById('resetBtn');
   const walkBtn = document.getElementById('walkBtn');
-  const hint = document.querySelector('[data-sx="hint"]') || document.querySelector('.hint');
+  const hint = document.getElementById('hint');
   const closeInfo = document.getElementById('closeInfo');
   const prevBtn = document.getElementById('prevStop');
   const nextBtn = document.getElementById('nextStop');
@@ -52,7 +58,7 @@ export function createHud(handlers) {
   roofsBtn.addEventListener('click', () => handlers.onToggleRoofs());
   resetBtn.addEventListener('click', () => handlers.onReset());
   walkBtn.addEventListener('click', () => handlers.onToggleWalk());
-  const flyHint = hint ? hint.textContent : '';
+  const flyHint = hint.textContent;
   closeInfo.addEventListener('click', () => handlers.onCloseInfo());
   panelToggle?.addEventListener('click', () => handlers.onPanelToggle());
   prevBtn.addEventListener('click', () => handlers.onPrev());
@@ -82,20 +88,14 @@ export function createHud(handlers) {
       timeReadout.textContent = `${formatHour(h)} · ${hourPhase(h)}`;
     },
     setLabels(visible) {
-      labelsBtn.setAttribute('aria-pressed', String(visible));
-      labelsBtn.className = cx(hud.btn, visible && hud.btnActive);
-      labelsBtn.textContent = visible ? 'Labels on' : 'Labels off';
+      renderToggle(labelsBtn, visible, visible ? 'Labels on' : 'Labels off');
     },
     setWalking(on) {
-      walkBtn.setAttribute('aria-pressed', String(on));
-      walkBtn.className = cx(hud.btn, on && hud.btnActive);
-      walkBtn.textContent = on ? 'Aerial view' : 'Walk';
-      if (hint) hint.textContent = on ? WALK_HINT : flyHint;
+      renderToggle(walkBtn, on, on ? 'Aerial view' : 'Walk');
+      hint.textContent = on ? WALK_HINT : flyHint;
     },
     setRoofs(visible) {
-      roofsBtn.setAttribute('aria-pressed', String(visible));
-      roofsBtn.className = cx(hud.btn, visible && hud.btnActive);
-      roofsBtn.textContent = visible ? 'Roofs on' : 'Roof cutaway';
+      renderToggle(roofsBtn, visible, visible ? 'Roofs on' : 'Roof cutaway');
     },
     setTour(index, name, active) {
       if (!active) {

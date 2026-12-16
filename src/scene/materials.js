@@ -49,8 +49,6 @@ export function createMaterials() {
     door: standard({ map: door, roughness: 0.42, metalness: 0.5 }),
     glaze: standard({ map: glaze, roughness: 0.4, metalness: 0.05 }),
     dark: standard({ color: 0x191410, roughness: 1 }),
-    // Same look as `dark`, kept separate so walk mode can hide only the panels behind doorways.
-    doorwayBack: standard({ color: 0x191410, roughness: 1 }),
     floorRed: standard({ color: 0x8f3f2d, roughness: 0.9 }),
     water: standard({ color: 0x4f7f8f, roughness: 0.22, metalness: 0.15 }),
     rock: standard({ color: 0x9c8069, roughness: 1 }),

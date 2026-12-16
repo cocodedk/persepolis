@@ -41,6 +41,7 @@ function geoSet() {
 export function buildLife(scene) {
   const group = new THREE.Group();
   group.name = 'life';
+  group.userData.walkThrough = true;
   scene.add(group);
   const geos = geoSet();
 

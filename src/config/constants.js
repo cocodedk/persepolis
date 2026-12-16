@@ -66,12 +66,12 @@ export const WALK = {
   maxPitch: 1.48,
   mouseSensitivity: 0.0022,
   near: 0.1,
-  maxSolidRadius: 2000,
-  toolStep: 0.25,
+  /** Longest sub-step (metres): shorter than a stair tread so step-up checks hold. */
+  subStep: 0.25,
+  /** Ground probe starts this far above the step-up height. */
+  probeLift: 0.05,
   /** A step shorter than this share of its length counts as blocked. */
   fullStep: 0.99,
-  /** Metres of shortfall still counted as a full walk. */
-  epsilon: 1e-6,
   /** Meshes farther than this (metres, from their bounds) are skipped by the walker's rays. */
   nearMargin: 4,
   toolMaxForward: 200,

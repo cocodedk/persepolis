@@ -22,7 +22,8 @@ export function buildTreasury(scene, mats) {
   const wallH = 9;
   const t = 3.5;
 
-  addPlatform(g, { x: cx, z: cz, w: 116, d: 60, topY: floorY, baseY, mat: mats.stone, tile: 6 });
+  const platD = 60;
+  addPlatform(g, { x: cx, z: cz, w: 116, d: platD, topY: floorY, baseY, mat: mats.stone, tile: 6 });
   addBox(g, 100, 0.05, 46, mats.floorRed, cx, floorY + 0.03, cz, 4, { castShadow: false });
 
   // Fortress-like outer wall with a single north-east entrance
@@ -41,7 +42,7 @@ export function buildTreasury(scene, mats) {
   // Entrance steps up the platform's north edge
   addFlight(g, {
     length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
-    origin: [126, baseY, cz - 30 - ENTRY_RUN], rotY: -Math.PI / 2,
+    origin: [126, baseY, cz - platD / 2 - ENTRY_RUN], rotY: -Math.PI / 2,
   });
   const wallTop = floorY + wallH;
   addCrenellations(g, [

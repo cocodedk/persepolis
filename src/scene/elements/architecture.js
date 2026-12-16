@@ -162,7 +162,8 @@ export function addDoorway(parent, opts) {
   g.rotation.y = rotY;
   const jamb = 0.95 * depth;
   if (dark || door !== 'open') {
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(width, height), blind ? mats.dark : mats.doorwayBack);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mats.dark);
+    back.userData.walkOpen = !blind;
     back.position.set(0, height / 2, -0.08);
     g.add(back);
   }
@@ -192,6 +193,7 @@ export function addDoorway(parent, opts) {
         leaf.position.set(side * leafW * 0.5, height / 2, 0.05);
       }
       leaf.castShadow = true;
+      leaf.userData.walkOpen = true;
       g.add(leaf);
     }
   }

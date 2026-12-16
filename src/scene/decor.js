@@ -77,6 +77,7 @@ function buildBirds(group) {
 export function buildDecor(scene, mats) {
   const group = new THREE.Group();
   group.name = 'decor';
+  group.userData.walkThrough = true;
   scene.add(group);
   const banners = buildBanners(group, mats);
   const { mesh, birds } = buildBirds(group);

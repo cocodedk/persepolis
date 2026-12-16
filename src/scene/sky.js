@@ -42,6 +42,7 @@ export function createSky(scene, renderer) {
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 16), skyMaterial);
   dome.frustumCulled = false;
+  dome.userData.walkThrough = true;
   scene.add(dome);
 
   // Image-based lighting: render the sky (plus a bright sun disc) into a PMREM

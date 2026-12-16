@@ -1,3 +1,5 @@
+import { MODE } from '../config/constants.js';
+
 /**
  * The view-state controller the WebMCP tools drive (no external actions).
  * `app` supplies main.js's state and view functions.
@@ -28,12 +30,12 @@ export function createController(app) {
         roofs: state.roofs,
         tourActive: state.tourActive,
         tourIndex: state.tourIndex,
-        mode: state.mode,
+        mode: walkMode.active ? MODE.walk : MODE.fly,
       };
     },
     setMode(mode) {
       dismissOnWake();
-      walkMode.set(mode);
+      walkMode.set(mode === MODE.walk);
     },
     walk(metres, turnDeg) {
       return walkMode.walk(metres, turnDeg);

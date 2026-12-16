@@ -21,7 +21,8 @@ export function buildHarem(scene, mats) {
   const floorY = baseY + 0.8;
   const colH = 7.6;
 
-  addPlatform(g, { x: cx, z: cz, w: 68, d: 58, topY: floorY, baseY, mat: mats.stone, tile: 5 });
+  const platD = 58;
+  addPlatform(g, { x: cx, z: cz, w: 68, d: platD, topY: floorY, baseY, mat: mats.stone, tile: 5 });
 
   // Enclosing wall with a small south-west entrance
   const wh = 4.0;
@@ -40,7 +41,7 @@ export function buildHarem(scene, mats) {
   // Entrance steps up the platform's south edge
   addFlight(g, {
     length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
-    origin: [-32, baseY, cz + 29 + ENTRY_RUN], rotY: Math.PI / 2,
+    origin: [-32, baseY, cz + platD / 2 + ENTRY_RUN], rotY: Math.PI / 2,
   });
   addCrenellations(g, [
     { x1: -41, z1: 137, x2: 25, z2: 137, y: floorY + wh },

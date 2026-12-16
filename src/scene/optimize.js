@@ -38,12 +38,15 @@ export function mergeStaticGroup(root) {
     if (owner && owner !== root) return;
     if (!obj.geometry || !obj.material) return;
     const roof = Boolean(obj.userData && obj.userData.roof);
-    const key = `${obj.material.uuid}|${roof ? 'roof' : 'solid'}`;
+    // Walk mode hides `walkOpen` parts (doors), so they merge apart from the rest.
+    const walkOpen = Boolean(obj.userData && obj.userData.walkOpen);
+    const key = `${obj.material.uuid}|${roof ? 'roof' : 'solid'}|${walkOpen}`;
     let b = buckets.get(key);
     if (!b) {
       b = {
         material: obj.material,
         roof,
+        walkOpen,
         geos: [],
         cast: false,
         receive: false,
@@ -67,6 +70,7 @@ export function mergeStaticGroup(root) {
     mesh.castShadow = b.cast;
     mesh.receiveShadow = b.receive;
     if (b.roof) mesh.userData.roof = true;
+    if (b.walkOpen) mesh.userData.walkOpen = true;
     root.add(mesh);
     merged++;
   }

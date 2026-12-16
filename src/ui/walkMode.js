@@ -1,7 +1,6 @@
-import { WALK, CAMERA, MODE } from '../config/constants.js';
+import { WALK, CAMERA } from '../config/constants.js';
 import { createWalker } from './walk.js';
 
-const SKIP_GROUPS = new Set(['life', 'decor']);
 const KEYS = {
   forward: ['KeyW', 'ArrowUp'],
   back: ['KeyS', 'ArrowDown'],
@@ -9,51 +8,41 @@ const KEYS = {
   right: ['KeyD'],
   turnLeft: ['ArrowLeft'],
   turnRight: ['ArrowRight'],
+  run: ['ShiftLeft', 'ShiftRight'],
 };
 
-function inSkippedGroup(obj) {
-  for (let o = obj; o; o = o.parent) if (SKIP_GROUPS.has(o.name)) return true;
-  return false;
-}
-
 /**
- * Switches between the aerial orbit view and walking on the ground. While
- * walking, door leaves and the dark panels behind doorways are hidden so every
- * doorway can be entered.
+ * Switches between the aerial orbit view and walking on the ground. Objects
+ * flagged `userData.walkThrough` (people, banners, sky) are not solid; those
+ * flagged `userData.walkOpen` (door leaves, panels behind real doorways) are
+ * hidden while walking so the doorway can be entered.
  */
-export function createWalkMode({ stage, world, canvas, onChange }) {
+export function createWalkMode({ stage, canvas, onChange }) {
   const { camera, controls, scene } = stage;
   const walker = createWalker(camera);
-  const passable = new Set([world.mats.door, world.mats.doorwayBack]);
   const held = new Set();
   let active = false;
   let hidden = [];
 
-  function collectSolids() {
-    const solids = [];
-    hidden = [];
-    scene.traverse((o) => {
-      if (!o.isMesh || !o.visible) return;
-      if (passable.has(o.material)) {
-        o.visible = false;
-        hidden.push(o);
-        return;
-      }
-      if (inSkippedGroup(o)) return;
+  function collect(o, solids) {
+    if (!o.visible || o.userData.walkThrough) return;
+    if (o.userData.walkOpen) {
+      o.visible = false;
+      hidden.push(o);
+      return;
+    }
+    if (o.isMesh) {
+      // A bounding box lets each ray reject the mesh before testing triangles.
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-      if (o.geometry.boundingSphere.radius > WALK.maxSolidRadius) return;
       solids.push(o);
-    });
-    return solids;
+    }
+    for (const c of o.children) collect(c, solids);
   }
 
   /** Mouse look needs pointer lock, which the browser grants only after a click. */
   function lockPointer() {
-    try {
-      canvas.requestPointerLock?.()?.catch?.(() => {});
-    } catch {
-      // Not granted without a user gesture; arrow keys still turn.
-    }
+    canvas.requestPointerLock?.()?.catch(() => {});
   }
 
   function enter() {
@@ -62,7 +51,9 @@ export function createWalkMode({ stage, world, canvas, onChange }) {
     controls.enabled = false;
     camera.near = WALK.near;
     camera.updateProjectionMatrix();
-    walker.enter(collectSolids(), WALK.start);
+    const solids = [];
+    collect(scene, solids);
+    walker.enter(solids, WALK.start);
     lockPointer();
     onChange(true);
   }
@@ -85,18 +76,13 @@ export function createWalkMode({ stage, world, canvas, onChange }) {
     if (!active) return;
     if (e.code === 'Escape') return exit();
     held.add(e.code);
-    if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+    if (e.code.startsWith('Arrow')) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => held.delete(e.code));
   window.addEventListener('blur', () => held.clear());
   // Esc while the pointer is locked releases the lock without a keydown event.
-  let locked = false;
   document.addEventListener('pointerlockchange', () => {
-    if (document.pointerLockElement === canvas) locked = true;
-    else if (locked) {
-      locked = false;
-      exit();
-    }
+    if (document.pointerLockElement !== canvas) exit();
   });
   canvas.addEventListener('click', () => {
     if (active && document.pointerLockElement !== canvas) lockPointer();
@@ -107,23 +93,19 @@ export function createWalkMode({ stage, world, canvas, onChange }) {
   });
 
   function update(dt) {
-    if (!active) return;
-    const turn = (has(KEYS.turnLeft) ? -1 : 0) + (has(KEYS.turnRight) ? 1 : 0);
+    const turn = (has(KEYS.turnRight) ? 1 : 0) - (has(KEYS.turnLeft) ? 1 : 0);
     if (turn) walker.look(turn * WALK.turnSpeed * dt, 0);
     const forward = (has(KEYS.forward) ? 1 : 0) - (has(KEYS.back) ? 1 : 0);
     const right = (has(KEYS.right) ? 1 : 0) - (has(KEYS.left) ? 1 : 0);
-    walker.update(dt, forward, right, held.has('ShiftLeft') || held.has('ShiftRight'));
+    walker.update(dt, forward, right, has(KEYS.run));
   }
 
   return {
-    enter,
     exit,
-    set: (mode) => (mode === MODE.walk ? enter() : exit()),
+    toggle: () => (active ? exit() : enter()),
+    set: (walking) => (walking ? enter() : exit()),
     update,
     walk: (metres, turnDeg) => ({ ...walker.walkFor(metres, turnDeg), ...walker.pose }),
-    get pose() {
-      return walker.pose;
-    },
     get active() {
       return active;
     },

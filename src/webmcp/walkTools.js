@@ -7,7 +7,7 @@ export function walkHandlers(controller) {
   return {
     set_mode(input) {
       const mode = input && input.mode;
-      if (!VIEW_MODES.includes(mode)) return { ok: false, error: 'invalid_mode', validModes: [...VIEW_MODES] };
+      if (!VIEW_MODES.includes(mode)) return { ok: false, error: 'invalid_mode', validModes: VIEW_MODES };
       controller.setMode(mode);
       return { ok: true, mode: controller.getState().mode };
     },
@@ -19,14 +19,7 @@ export function walkHandlers(controller) {
         return { ok: false, error: 'invalid_input', maxForward: WALK.toolMaxForward, maxTurn: WALK.toolMaxTurn };
       }
       if (controller.getState().mode !== MODE.walk) return { ok: false, error: 'not_walking' };
-      const res = controller.walk(forward, turn);
-      return {
-        ok: true,
-        moved: res.moved,
-        blocked: res.blocked,
-        position: [...res.position],
-        heading: res.heading,
-      };
+      return { ok: true, ...controller.walk(forward, turn) };
     },
   };
 }
@@ -39,7 +32,7 @@ export const WALK_TOOL_DESC = {
 export const WALK_TOOL_SCHEMAS = {
   set_mode: {
     type: 'object',
-    properties: { mode: { type: 'string', enum: [...VIEW_MODES] } },
+    properties: { mode: { type: 'string', enum: VIEW_MODES } },
     required: ['mode'],
     additionalProperties: false,
   },

@@ -107,13 +107,15 @@ export function buildHundredColumns(scene, mats) {
   // Northern approach stair with sculpted side panels
   const plazaY = baseY + 0.16;
   const rise = floorY - plazaY;
-  addFlight(g, { length: 6, width: 26, height: rise, steps: 14, mat: mats.stone, origin: [cx, plazaY, -86], rotY: -Math.PI / 2 });
+  const stairRun = 6;
+  const stairZ = -80 - stairRun; // the flight ends at the platform's north edge
+  addFlight(g, { length: stairRun, width: 26, height: rise, steps: 14, mat: mats.stone, origin: [cx, plazaY, stairZ], rotY: -Math.PI / 2 });
   const sideX = 13.3;
   for (const sSide of [-1, 1]) {
-    reliefPanel(g, { x: cx + sSide * sideX, y: plazaY, z: -86 }, { x: cx + sSide * sideX, y: floorY, z: -80 }, 1.9, mats.relief_guards);
+    reliefPanel(g, { x: cx + sSide * sideX, y: plazaY, z: stairZ }, { x: cx + sSide * sideX, y: floorY, z: stairZ + stairRun }, 1.9, mats.relief_guards);
   }
-  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx - sideX, plazaY + 0.5, -86, 4);
-  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx + sideX, plazaY + 0.5, -86, 4);
+  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx - sideX, plazaY + 0.5, stairZ, 4);
+  addBox(g, 1.1, 1.0, 0.9, mats.stoneTrim, cx + sideX, plazaY + 0.5, stairZ, 4);
 
   // South vestibule and side annexes
   addBox(g, 52, 9, 10, mats.plaster, cx, floorY + 4.5, 10.5, 4);
