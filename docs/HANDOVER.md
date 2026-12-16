@@ -8,12 +8,10 @@ Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
 
 ## Next session — start here
 
-1. **Open question for Babak:** 13 of the 56 doorways are blind (false fronts on solid
-   blocks, `blind: true` in `addDoorway`): 3 Apadana, 2 Hall of 100 Columns, 2 Hadish,
-   6 Harem. Walk mode cannot enter them. He approved opening "all 33 doorways" (the
-   real count is 56); ask whether blind doors are acceptable or the rooms behind them
-   should be built. Commit `70ea630`'s message wrongly says all 33 can be entered;
-   `2ebd4dc` states the true numbers.
+1. **Done 2026-12-16:** the 13 former false doorways now open into rooms (Babak: "let
+   the area become accessible"): the blocks behind them are four-wall `addHollowBlock`s,
+   and the Hadish corner towers moved to the apartments' outer corners. All 56 doorways
+   and 17 flights are walked by `tests/walkable.test.mjs` (about 1 s).
 2. **oc-review of `0650bae..6664857` was still running** when the session stopped
    (deepseek-v4.1-flash#max). If its log `/tmp/oc-review-0650bae..6664857.*.log` is gone,
    rerun: `scripts/blast.sh 0650bae > radius.txt`, then
@@ -44,9 +42,9 @@ Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
   main doorway; entrance steps for the Treasury (1 m) and Harem (0.8 m) platforms;
   Hundred Columns north stair gap closed; Palace H south flights unburied from the
   landing block.
-- **Proof scripts** (scratch, may be gone): a sweep that logs every `addDoorway` /
-  `addFlight` and walks each with `createWalker` → 43/43 non-blind doorways, 17/17
-  flights; a route up the Great Stairway into the Gate of All Nations.
+- **Proof:** `tests/walkable.test.mjs` builds the terrace in Node and walks all 56
+  doorways and 17 flights with `createWalker`; a live route up the Great Stairway into
+  the Gate of All Nations was driven through the `walk` tool.
 
 ## Changes made in this session
 

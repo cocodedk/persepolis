@@ -148,24 +148,20 @@ export function reliefPanel(parent, p0, p1, height, mat, opts = {}) {
   return mesh;
 }
 
-/**
- * Decorative doorway group facing local +z before rotation. `blind` marks a
- * doorway on a solid block: its dark panel stays when walking, since there is
- * no room behind it.
- */
+/** Decorative doorway group facing local +z before rotation. */
 export function addDoorway(parent, opts) {
   const {
     x, y, z, width = 6, height = 9, rotY = 0, mats,
-    door = 'open', cornice = true, depth = 0.9, dark = true, blind = false,
+    door = 'open', cornice = true, depth = 0.9, dark = true,
   } = opts;
   const g = new THREE.Group();
-  g.name = blind ? 'doorway-blind' : 'doorway';
+  g.name = 'doorway';
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   const jamb = 0.95 * depth;
   if (dark || door !== 'open') {
     const back = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mats.dark);
-    back.userData.walkOpen = !blind;
+    back.userData.walkOpen = true;
     back.position.set(0, height / 2, -0.08);
     g.add(back);
   }

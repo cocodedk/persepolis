@@ -3,6 +3,7 @@ import { PLAN, TERRACE } from '../../config/constants.js';
 import {
   addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
 } from '../elements/architecture.js';
+import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, gridPoints, range } from '../elements/column.js';
 import { buildApadanaStairs } from './apadana-stairs.js';
 
@@ -110,12 +111,15 @@ export function buildApadana(scene, mats) {
   addCrenellations(g, towerMerlons, mats.stoneTrim, { spacing: 2.6, scale: 0.72 });
 
   // South service range
-  addBox(g, 56, 11, 10, mats.plaster, cx, floorY + 5.5, -25, 4);
+  addHollowBlock(g, {
+    x: cx, z: -25, w: 56, d: 10, h: 11, baseY: floorY, mat: mats.plaster,
+    doors: [-16, 0, 16].map((dx) => ({ face: 'maxZ', at: cx + dx, width: 3.4, height: 5.8 })),
+  });
   addGlazeBand(g, cx, floorY + 8.4, -19.92, 48, 1.8, 0.14, 0, mats, 2.4);
   for (const dx of [-16, 0, 16]) {
     addDoorway(g, {
       x: cx + dx, y: floorY, z: -19.94, width: 3.4, height: 5.8,
-      rotY: 0, mats, door: 'open', cornice: false, depth: 0.5, blind: true,
+      rotY: 0, mats, door: 'open', cornice: false, depth: 0.5,
     });
   }
   const southRoof = addBox(g, 57, 0.5, 11, mats.roof, cx, floorY + 11.25, -25, 4);

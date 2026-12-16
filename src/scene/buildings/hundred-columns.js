@@ -4,6 +4,7 @@ import {
   addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
   addFlight, reliefPanel,
 } from '../elements/architecture.js';
+import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, gridPoints, range } from '../elements/column.js';
 import { addLamassu } from '../elements/lamassu.js';
 
@@ -121,10 +122,18 @@ export function buildHundredColumns(scene, mats) {
   addBox(g, 52, 9, 10, mats.plaster, cx, floorY + 4.5, 10.5, 4);
   addGlazeBand(g, cx, floorY + 7.6, 15.58, 44, 1.5, 0.14, 0, mats, 2.4);
   for (const s of [-1, 1]) {
-    addBox(g, 6, 8.5, 38, mats.plaster, cx + s * 37, floorY + 4.25, -15, 4);
+    addHollowBlock(g, {
+      x: cx + s * 37, z: -15, w: 6, d: 38, h: 8.5, baseY: floorY, mat: mats.plaster,
+      doors: [
+        { face: s < 0 ? 'minX' : 'maxX', at: cz, width: 4, height: 6.4 },
+        // The hall's southern side door opens into this annex.
+        { face: s < 0 ? 'maxX' : 'minX', at: cz + 11, width: 5.5, height: 8 },
+      ],
+    });
+    addBox(g, 6.4, 0.4, 38.4, mats.roof, cx + s * 37, floorY + 8.7, -15, 4).userData.roof = true;
     addDoorway(g, {
       x: cx + s * 40.1, y: floorY, z: cz, width: 4, height: 6.4,
-      rotY: s * Math.PI / 2, mats, door: 'open', cornice: false, depth: 0.5, blind: true,
+      rotY: s * Math.PI / 2, mats, door: 'open', cornice: false, depth: 0.5,
     });
   }
 

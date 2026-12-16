@@ -3,6 +3,7 @@ import { PLAN, TERRACE } from '../../config/constants.js';
 import {
   addBox, addFlight, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand, addCrenellations,
 } from '../elements/architecture.js';
+import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, range } from '../elements/column.js';
 
 /** Entrance steps (metres). */
@@ -105,21 +106,27 @@ export function buildHarem(scene, mats) {
   // South residential wing with apartments off a corridor
   const swx = -6;
   const swz = 180;
-  addBox(g, 56, 6, 16, mats.plaster, swx, floorY + 3, swz, 4);
+  addHollowBlock(g, {
+    x: swx, z: swz, w: 56, d: 16, h: 6, baseY: floorY, mat: mats.plaster,
+    doors: [-22, -11, 0, 11, 22].map((dx) => ({ face: 'minZ', at: swx + dx, width: 3, height: 4.6 })),
+  });
   addBox(g, 56.6, 0.55, 16.5, mats.roof, swx, floorY + 6.28, swz, 4).userData.roof = true;
   addGlazeBand(g, swx, floorY + 4.9, 171.93, 48, 1.0, 0.14, Math.PI, mats, 2);
   for (const dx of [-22, -11, 0, 11, 22]) {
     addDoorway(g, {
       x: swx + dx, y: floorY, z: 171.9, width: 3, height: 4.6, rotY: Math.PI,
-      mats, door: 'open', depth: 0.5, cornice: false, blind: true,
+      mats, door: 'open', depth: 0.5, cornice: false,
     });
   }
   // East service link joining the two wings at the south-east angle
-  addBox(g, 8, 5.4, 24, mats.plaster, 20.4, floorY + 2.7, 161, 4);
+  addHollowBlock(g, {
+    x: 20.4, z: 161, w: 8, d: 24, h: 5.4, baseY: floorY, mat: mats.plaster,
+    doors: [{ face: 'minZ', at: 20.4, width: 3, height: 4.4 }],
+  });
   addBox(g, 8.5, 0.5, 24.5, mats.roof, 20.4, floorY + 5.65, 161, 4).userData.roof = true;
   addDoorway(g, {
     x: 20.4, y: floorY, z: 148.8, width: 3, height: 4.4, rotY: Math.PI,
-    mats, door: 'open', depth: 0.5, cornice: false, blind: true,
+    mats, door: 'open', depth: 0.5, cornice: false,
   });
   // Veranda columns along the south wing courtyard face
   createColumnField(g, {

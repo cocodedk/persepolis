@@ -90,8 +90,9 @@ Stairway: W/S or ↑/↓ move, A/D step aside, ←/→ turn, the mouse looks aft
 (pointer lock), Shift runs,
 Esc returns to the aerial view. The walker follows the ground, climbs steps up to
 0.5 m and is stopped by walls; door leaves and the dark panels behind doorways are
-hidden while walking so every hall can be entered. Doorways marked `blind` sit on
-solid blocks with no room behind; they keep their dark panel and cannot be entered.
+hidden while walking so every hall can be entered. Service ranges, annexes and
+apartments are built as four walls (`addHollowBlock`), so all 56 doorways lead into a
+room; `tests/walkable.test.mjs` walks every doorway and stair flight.
 
 No tool performs irreversible or external actions; all are read-only or
 view-state changes.

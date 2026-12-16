@@ -4,6 +4,7 @@ import {
   addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand,
   addCrenellations, addFlight, reliefPanel,
 } from '../elements/architecture.js';
+import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, range } from '../elements/column.js';
 
 /** Parapet under the merlons on the west and east stair landings. */
@@ -11,6 +12,9 @@ const LANDING_PARAPET_H = 0.7;
 
 /** Floor 18 m above the plain on the terrace's bedrock high point (Iranica): 12 m terrace + 6 m. */
 const PODIUM_H = 6;
+
+/** Corner towers sit at each apartment's outer corner, clear of its door (metres from its axis). */
+const TOWER_OFFSET = 4.5;
 
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
@@ -101,15 +105,23 @@ export function buildHadish(scene, mats) {
 
   // Flanking apartments and towers
   for (const [ax, side] of [[-5.6, -1], [29.4, 1]]) {
-    addBox(g, 9, 7.2, 29, mats.plaster, ax, floorY + 3.6, 61, 4);
+    addHollowBlock(g, {
+      x: ax, z: 61, w: 9, d: 29, h: 7.2, baseY: floorY, mat: mats.plaster,
+      doors: [
+        { face: 'minZ', at: ax, width: 2.4, height: 4.8 },
+        // The hall's gold side door opens into this apartment.
+        { face: side < 0 ? 'maxX' : 'minX', at: hallCz, width: 3.0, height: 6.8 },
+      ],
+    });
     addBox(g, 9.4, 0.5, 29.4, mats.roof, ax, floorY + 7.45, 61, 4).userData.roof = true;
     addGlazeBand(g, ax, floorY + 5.9, 46.44, 8, 1.1, 0.14, Math.PI, mats, 2);
     addDoorway(g, {
       x: ax, y: floorY, z: 46.42, width: 2.4, height: 4.8,
-      rotY: Math.PI, mats, door: 'open', depth: 0.45, cornice: false, blind: true,
+      rotY: Math.PI, mats, door: 'open', depth: 0.45, cornice: false,
     });
-    addBox(g, 6, 13, 6, mats.plaster, side < 0 ? -5.5 : 29.5, floorY + 6.5, 44.5, 4);
-    addBox(g, 6.4, 0.4, 6.4, mats.stoneTrim, side < 0 ? -5.5 : 29.5, floorY + 13.2, 44.5, 4);
+    const towerX = ax + side * TOWER_OFFSET;
+    addBox(g, 6, 13, 6, mats.plaster, towerX, floorY + 6.5, 44.5, 4);
+    addBox(g, 6.4, 0.4, 6.4, mats.stoneTrim, towerX, floorY + 13.2, 44.5, 4);
   }
 
   // South balcony: low parapet with stepped merlons

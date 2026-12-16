@@ -50,7 +50,7 @@ const site = await buildSite();
 
 test('every real doorway can be walked through from one side or the other', () => {
   const { doors, walker, solids } = site;
-  assert.equal(doors.length, 43);
+  assert.equal(doors.length, 56);
   const blocked = [];
   for (const d of doors) {
     const p = d.getWorldPosition(new THREE.Vector3());
