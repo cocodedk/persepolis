@@ -35,6 +35,13 @@ checked against it; what changed and which sizes are estimates is listed in the 
 measures (Gate, Hundred Columns), the Tachara's height above the Apadana, the 26 m well
 (Iranica gives no place for it), and the Tachara's sixth (north-west) doorway.
 
+## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)
+
+- **Fortification** (`src/scene/fortification.js`): the mud-brick line on the terrace's south and east and over the Royal Hill (hill line x 300, estimated), stepping with `hillHeight`, spearhead slots. Open: Iranica's "towers standing 5 m high" is built as 5 m above the 7 m wall. Iranica also names a 320 m street between the buildings and the eastern wall, and two tablet chambers in the Northeast Fortification; neither is modelled.
+- **Nature** (`src/scene/nature/`): tree shapes, the river (its course is shared through `riverX`), wind-blown grass, a ring of clouds, flapping birds kept above roofs and hill, and the hill's rocks and scrub; `ground-rules.js` keeps plants off the terrace, stairs, apron and road.
+- **People** (`src/scene/people/`): `figure.js` dresses Persians and Medes as on the reliefs; `guards.js` places the guard posts, throne guards and the wall patrol.
+- **Interiors** (`src/scene/interior/`): thrones with canopy, Royal Glory and incense burners in the Apadana and Hundred Columns; the Treasury's tablet heap and jars; rugs. Floors are found by raycast (`floorFinder`). Not furnished: the Tripylon, Harem, Palace H and the side rooms.
+
 ## Walk mode (commits `70ea630`, `2ebd4dc`)
 
 - **Use:** top-bar *Walk* button or WebMCP `set_mode {mode:"walk"}`; starts on the
