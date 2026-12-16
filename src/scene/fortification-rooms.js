@@ -1,7 +1,8 @@
 import { TERRACE } from '../config/constants.js';
 import { addBox } from './elements/architecture.js';
 import { addHollowBlock } from './elements/hollow.js';
-import { FORT_WALL_T } from './fortification.js';
+import { FORT_WALL_T, HILL_OFFSET } from './fortification.js';
+import { MOAT } from './terrain.js';
 
 /**
  * Iranica: "A street 320 m long and 7.5-10 m wide separated the buildings on the Terrace
@@ -12,6 +13,11 @@ import { FORT_WALL_T } from './fortification.js';
 const STREET = { len: 320, w: 7.5, t: 0.04 };
 const CHAMBER = { w: 6, d: 10, h: 5, gap: 1 };
 const DOOR = { width: 1.6, height: 2.4 };
+/**
+ * Iranica: the moat led the rainwater "eventually into the plain". Where the hill line
+ * crosses the moat at each end, a culvert through the wall lets it out (size estimated).
+ */
+const CULVERT = { w: 3, h: 2.4, lintel: 0.5 };
 /** The chambers stand this far south of the terrace's north edge, clear of the first east tower. */
 const CHAMBER_SET_BACK = 9;
 
@@ -21,7 +27,20 @@ export const CHAMBER_CENTRES = [0, 1].map((k) => ({
   z: -TERRACE.halfDepth + CHAMBER_SET_BACK + CHAMBER.d / 2 + k * (CHAMBER.d + CHAMBER.gap),
 }));
 
+function culverts(group, mats) {
+  const x = (MOAT.x0 + MOAT.x1) / 2;
+  const z = TERRACE.halfDepth + HILL_OFFSET;
+  for (const side of [-1, 1]) {
+    for (const face of [-1, 1]) {
+      const fz = side * z + face * (FORT_WALL_T / 2 + 0.03);
+      addBox(group, CULVERT.w, CULVERT.h, 0.06, mats.dark, x, MOAT.floor + CULVERT.h / 2, fz, 1);
+      addBox(group, CULVERT.w + 1, CULVERT.lintel, 0.3, mats.stone, x, MOAT.floor + CULVERT.h + CULVERT.lintel / 2, fz, 1);
+    }
+  }
+}
+
 export function buildFortificationRooms(group, mats) {
+  culverts(group, mats);
   const { halfWidth: hw, topY } = TERRACE;
   const inner = hw - FORT_WALL_T;
   const south = TERRACE.halfDepth - FORT_WALL_T;

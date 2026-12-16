@@ -44,7 +44,7 @@ const HILL_CROWD = 1.5;
  * Iranica: rainwater was led "into a deep moat dug behind the eastern fortification
  * wall and eventually into the plain". Its width, depth and water level are estimates.
  */
-const MOAT = { x0: 151, x1: 159, floor: 3, water: 4, edge: 1.5 };
+export const MOAT = { x0: 151, x1: 159, floor: 3, water: 4, edge: 1.5 };
 
 export function hillHeight(x, z) {
   const inside =
