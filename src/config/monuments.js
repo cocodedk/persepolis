@@ -240,9 +240,11 @@ const MONUMENT_LIST = [
       'It stood north of the Hundred Column Hall’s forecourt and east of Army Street.',
       'The garrison quarter lay to its west.',
       'The model shows its walls only partly built, to mark that it was never completed.',
+      'Its two flanking columns carry griffin (Huma) capitals, a Persepolis capital type the British Museum catalogue attributes probably to this gate.',
     ],
     sources: [
       'Encyclopaedia Iranica — “Persepolis” (Shahbazi)',
+      'Curtis & Tallis, Forgotten Empire: The World of Ancient Persia (British Museum Press, 2005)',
     ],
   },
 ];

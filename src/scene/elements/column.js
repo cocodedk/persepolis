@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { clamp } from '../../lib/math.js';
+import { HEADS } from './capital-heads.js';
 
 /** Lower-shaft radius the base geometry is drawn for (metres). */
 const BASE_SHAFT_R = 0.68;
@@ -45,58 +46,41 @@ function buildSquareBase() {
   return mergeGeometries([a, b], false);
 }
 
-/** Addorsed-animal Persian capital in local space: height 2.2, width 4.6; `head` picks the foreparts. */
-function buildCapital(head) {
+/** Addorsed-animal Persian capital in local space: height ~2.3, width ~5.7; `head` picks the foreparts. */
+function buildCapital(head, low = false) {
   const parts = [];
   const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const g = geo.index ? geo.toNonIndexed() : geo;
     const m = new THREE.Matrix4().compose(
       new THREE.Vector3(x, y, z),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
       new THREE.Vector3(1, 1, 1)
     );
-    geo.applyMatrix4(m);
-    parts.push(geo);
+    g.applyMatrix4(m);
+    parts.push(g);
   };
-  // saddle blocks
-  add(new THREE.BoxGeometry(1.1, 0.55, 1.1), 0, 0.3, 0);
-  add(new THREE.BoxGeometry(2.5, 0.32, 1.55), 0, 1.92, 0);
-  add(new THREE.BoxGeometry(1.9, 0.55, 1.35), 0, 1.55, 0);
+  // saddle: column seat, concealed waist block and top bearing for the beams
+  add(new THREE.BoxGeometry(1.1, 0.55, 1.15), 0, 0.3, 0);
+  add(new THREE.BoxGeometry(1.8, 0.46, 1.3), 0, 1.55, 0);
+  add(new THREE.BoxGeometry(2.5, 0.3, 1.55), 0, 1.9, 0);
+  add(new THREE.BoxGeometry(2.2, 0.16, 1.6), 0, 2.06, 0);
+  if (head === 'bull') {
+    // low-poly Ox capitals are carried by the shaped profiles and a shared core
+    add(new THREE.BoxGeometry(2.95, 0.95, 1.12), 0, 1.05, 0);
+  }
   for (const s of [-1, 1]) {
-    // bull body and folded legs
-    add(new THREE.BoxGeometry(1.85, 0.95, 1.08), s * 1.18, 0.95, 0);
-    add(new THREE.BoxGeometry(1.4, 0.34, 1.2), s * 1.2, 0.44, 0);
-    add(new THREE.BoxGeometry(0.62, 0.85, 1.16), s * 1.95, 0.55, 0);
-    // chest and neck
-    add(new THREE.BoxGeometry(0.78, 1.28, 1.05), s * 2.06, 1.05, 0, 0, 0, s * 0.12);
-    HEADS[head](add, s);
+    if (head !== 'bull') {
+      // rounded barrel body and chest behind the head protome
+      const body = new THREE.SphereGeometry(1, 9, 6).scale(0.88, 0.62, 0.62);
+      add(body, s * 1.16, 1.03, 0);
+      const chest = new THREE.SphereGeometry(1, 9, 6).scale(0.52, 0.76, 0.58);
+      add(chest, s * 1.86, 1.22, 0);
+      add(new THREE.BoxGeometry(1.4, 0.32, 1.2), s * 1.2, 0.42, 0);
+    }
+    HEADS[head](add, s, low);
   }
   return mergeGeometries(parts, false);
 }
-
-const HEADS = {
-  bull(add, s) {
-    // head with muzzle, horns, and mane / shoulder rosette block
-    add(new THREE.BoxGeometry(0.86, 0.78, 0.82), s * 2.42, 1.62, 0);
-    add(new THREE.BoxGeometry(0.55, 0.42, 0.58), s * 2.72, 1.5, 0);
-    add(new THREE.CylinderGeometry(0.1, 0.2, 0.95, 5), s * 2.55, 2.15, 0.34, -0.7, 0, -s * 0.55);
-    add(new THREE.CylinderGeometry(0.1, 0.2, 0.95, 5), s * 2.55, 2.15, -0.34, 0.7, 0, -s * 0.55);
-    add(new THREE.BoxGeometry(0.26, 0.8, 1.12), s * 2.18, 1.56, 0);
-  },
-  lion(add, s) {
-    // broad maned head with an open jaw, no horns
-    add(new THREE.BoxGeometry(0.5, 1.2, 1.3), s * 2.2, 1.6, 0);
-    add(new THREE.BoxGeometry(0.8, 0.7, 0.9), s * 2.55, 1.72, 0);
-    add(new THREE.BoxGeometry(0.42, 0.2, 0.6), s * 2.86, 1.66, 0);
-    add(new THREE.BoxGeometry(0.42, 0.16, 0.56), s * 2.82, 1.32, 0, 0, 0, s * 0.3);
-  },
-  manbull(add, s) {
-    // human head with a square beard under a tall horned tiara
-    add(new THREE.BoxGeometry(0.72, 0.7, 0.7), s * 2.45, 1.68, 0);
-    add(new THREE.BoxGeometry(0.5, 0.55, 0.62), s * 2.5, 1.12, 0);
-    add(new THREE.CylinderGeometry(0.42, 0.36, 0.62, 8), s * 2.45, 2.34, 0);
-    add(new THREE.BoxGeometry(0.08, 0.5, 0.86), s * 2.66, 2.32, 0);
-  },
-};
 
 /**
  * Instance a field of Persian columns.
@@ -108,9 +92,11 @@ export function createColumnField(parent, {
   if (!points || points.length === 0) return null;
   baseGeos[base] ??= BASES[base].build();
   const baseGeo = baseGeos[base];
-  if (!capitalProtos[capital]) {
-    capitalProtos[capital] = buildCapital(capital);
-    capitalProtos[capital].computeVertexNormals();
+  const low = capital === 'bull' && points.length > 20;
+  const protoKey = low ? `${capital}:low` : capital;
+  if (!capitalProtos[protoKey]) {
+    capitalProtos[protoKey] = buildCapital(capital, low);
+    capitalProtos[protoKey].computeVertexNormals();
   }
   const capH = clamp(height * 0.115, 1.25, 2.35) * capScale;
   const shaftR = height / SLENDERNESS / 2;
@@ -123,7 +109,7 @@ export function createColumnField(parent, {
   const shaftGeo = new THREE.CylinderGeometry(shaftR * SHAFT_TAPER, shaftR, shaftH, 10, 1, false);
   shaftGeo.translate(0, shaftH / 2, 0);
   const shaftMesh = new THREE.InstancedMesh(shaftGeo, shaftMat || mats.columnStone, points.length);
-  const capMesh = new THREE.InstancedMesh(capitalProtos[capital], capitalMat || mats.capital, points.length);
+  const capMesh = new THREE.InstancedMesh(capitalProtos[protoKey], capitalMat || mats.capital, points.length);
 
   const dummy = new THREE.Object3D();
   const q = new THREE.Quaternion();

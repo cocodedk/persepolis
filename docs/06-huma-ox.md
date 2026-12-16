@@ -116,3 +116,37 @@ were behind bot challenges from this environment and could not be queried.
    face/beard/crown details; keep the existing plinth footprint and API.
 5. Tests / visual proof on the new branch, review, refine, commit and push at
    each stable fixpoint.
+
+## 5. Implementation result (branch `huma-ox-refinement`)
+
+- `src/scene/elements/capital-helpers.js` — low-poly sculpting helpers, tapered
+  bones, plates (extruded 2D profiles), rosettes and foreleg/paw/hoof kit.
+- `src/scene/elements/capital-heads.js` — four capital heads:
+  - `bull` / **Ox**: shaped side profiles for the addorsed bulls, broad muzzle,
+    thick crescent horns, ears, folded forelegs/hooves, open-cone rosettes.
+    Large hall fields (>20 columns) use a 420-triangle light version to stay
+    within the instancing budget; gate/small portico fields use the 768-triangle
+    foreground version with rounded skull, muzzle, cheek, neck and eyes.
+  - `huma` / **Huma griffin**: eagle head with upper ridge, downward-hooked
+    beak and lower mandible; feather crest/ears; layered neck ruff; folded wing
+    reliefs; clawed lion forelegs. ~2.5k triangles, used only on the two
+    flanking columns of the **Unfinished Gate** (the British Museum's probable
+    provenance for the surviving Huma capital).
+  - `lion` and `manbull` heads are rebuilt with the same rounded low-poly kit
+    so the four Persepolis capital types stay stylistically coherent.
+- `src/scene/elements/lamassu.js` — lamassu rebuilt (7,040 tris, reused by all
+  six instances): rounded barrel body, deep chest/rump, four striding legs with
+  cloven hooves, curled tail with tuft, layered swept-back wings (main outline,
+  raised coverts, four separate feather strips per wing), striding neck with
+  collar and pendant rosette, human head with nose/brows/cheek curls, temple
+  locks and shoulder locks, layered square beard with four rows of curls, tall
+  banded cylindrical crown with frontal rosette and curved bull horns. Plinth
+  and overall envelope are unchanged (2.5 m wide × 5.1 m long × 6.05 m high,
+  half-width 1.25 m), so Gate and Hundred Columns placements remain correct.
+- `src/scene/buildings/unfinished-gate.js` — two flanking stone columns added
+  carrying Huma capitals; `src/config/monuments.js` card and sources updated.
+- `tests/huma-ox.test.mjs` — validates all four head types, the Ox LOD split,
+  Huma use on the Unfinished Gate, and the lamassu envelope/geometry.
+- Visual checks in headless Chrome confirmed the new Huma, Ox, lamassu and
+  capital views without console errors; the scratch screenshots were not
+  committed.
