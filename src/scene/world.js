@@ -4,6 +4,9 @@ import { createSky } from './sky.js';
 import { buildTerrain } from './terrain.js';
 import { addVegetation } from './vegetation.js';
 import { buildRiver } from './nature/river.js';
+import { buildGrass } from './nature/grass.js';
+import { buildClouds } from './nature/clouds.js';
+import { buildBirds } from './nature/birds.js';
 import { buildTerrace } from './terrace.js';
 import { buildGate } from './buildings/gate.js';
 import { buildApadana } from './buildings/apadana.js';
@@ -29,6 +32,9 @@ export function createWorld(stage) {
   buildTerrain(scene);
   buildRiver(scene);
   addVegetation(scene);
+  const grass = buildGrass(scene);
+  const clouds = buildClouds(scene);
+  const birds = buildBirds(scene);
   const tower = buildTerrace(scene, mats);
   void tower;
   buildGate(scene, mats);
@@ -63,6 +69,7 @@ export function createWorld(stage) {
   function setHour(hour) {
     const cfg = getSunConfig(hour);
     sky.update(cfg);
+    clouds.setLight(cfg);
     stage.sun.position.copy(cfg.dir).multiplyScalar(560).add(sunTarget);
     stage.sun.target.position.copy(sunTarget);
     stage.sun.color.copy(cfg.sun);
@@ -85,6 +92,9 @@ export function createWorld(stage) {
   function update(dt, elapsed) {
     life.update(dt, elapsed);
     decor.update(dt, elapsed);
+    grass.update(elapsed);
+    clouds.update(dt);
+    birds.update(elapsed);
   }
 
   return {

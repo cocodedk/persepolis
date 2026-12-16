@@ -1,0 +1,85 @@
+import * as THREE from 'three';
+
+/**
+ * Birds with beating wings: swallows skimming low over the plain and the terrace, and
+ * kites wheeling high over the Royal Hill on the updraught (flocks and paths estimated).
+ */
+const FLOCKS = [
+  { name: 'kites', count: 6, centre: [230, 0, 20], radius: [50, 110], height: [75, 110], speed: 0.09, flap: 2.2, glide: 0.75, size: 1.6, color: 0x4a3a2a },
+  { name: 'swallows', count: 18, centre: [-60, 0, -40], radius: [40, 160], height: [18, 40], speed: 0.35, flap: 14, glide: 0.2, size: 0.45, color: 0x1e2230 },
+];
+/** How far a wing swings up and down while flapping, in radians. */
+const WING_SWING = 0.7;
+const STRETCH = 1.25;
+
+function bodyGeometry() {
+  return new THREE.ConeGeometry(0.16, 1.1, 5).rotateX(Math.PI / 2);
+}
+
+/** A swept triangular wing reaching out along +x from the body. */
+function wingGeometry() {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.3, 1.4, 0, -0.25, 0, 0, -0.25], 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function flock(spec, group) {
+  const mat = new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.9, side: THREE.DoubleSide });
+  const meshes = [bodyGeometry(), wingGeometry(), wingGeometry().scale(-1, 1, 1)].map((g) => {
+    const m = new THREE.InstancedMesh(g, mat, spec.count);
+    m.frustumCulled = false;
+    group.add(m);
+    return m;
+  });
+  const birds = [];
+  for (let i = 0; i < spec.count; i++) {
+    const t = i / spec.count;
+    birds.push({
+      radius: spec.radius[0] + ((i * 7) % spec.count) / spec.count * (spec.radius[1] - spec.radius[0]),
+      height: spec.height[0] + ((i * 5) % spec.count) / spec.count * (spec.height[1] - spec.height[0]),
+      phase: t * Math.PI * 2,
+      dir: i % 3 === 0 ? -1 : 1,
+      speed: spec.speed * (0.8 + ((i * 3) % 5) * 0.1),
+    });
+  }
+  return { spec, meshes, birds };
+}
+
+export function buildBirds(scene) {
+  const group = new THREE.Group();
+  group.name = 'birds';
+  group.userData.walkThrough = true;
+  scene.add(group);
+  const flocks = FLOCKS.map((f) => flock(f, group));
+  const d = new THREE.Object3D();
+  const wing = new THREE.Object3D();
+
+  function update(elapsed) {
+    for (const { spec, meshes, birds } of flocks) {
+      const [body, left, right] = meshes;
+      birds.forEach((b, i) => {
+        const a = b.phase + elapsed * b.speed * b.dir;
+        const x = spec.centre[0] + Math.cos(a) * b.radius;
+        const z = spec.centre[2] + Math.sin(a) * b.radius * STRETCH;
+        const y = b.height + Math.sin(elapsed * 0.7 + b.phase) * 4;
+        const heading = Math.atan2(-Math.sin(a) * b.dir, Math.cos(a) * STRETCH * b.dir);
+        d.position.set(x, y, z);
+        d.rotation.set(0, heading, -0.35 * b.dir);
+        d.scale.setScalar(spec.size);
+        d.updateMatrix();
+        body.setMatrixAt(i, d.matrix);
+        // Beat, then glide for part of each cycle
+        const cycle = (elapsed * spec.flap + b.phase * 3) % (Math.PI * 2);
+        const beat = cycle < Math.PI * 2 * (1 - spec.glide) ? Math.sin(cycle / (1 - spec.glide)) : 0.15;
+        for (const [m, s] of [[left, 1], [right, -1]]) {
+          wing.matrix.makeRotationZ(s * beat * WING_SWING);
+          wing.matrix.premultiply(d.matrix);
+          m.setMatrixAt(i, wing.matrix);
+        }
+      });
+      for (const m of meshes) m.instanceMatrix.needsUpdate = true;
+    }
+  }
+  return { group, update };
+}
