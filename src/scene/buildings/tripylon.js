@@ -66,10 +66,13 @@ export function buildTripylon(scene, mats) {
   const zsCols = range(cz, 2, 7.2);
   const pts = [];
   for (const z of zsCols) for (const x of xs) pts.push([x, floorY, z]);
-  // North portico pair
-  pts.push([cx - 3.8, floorY, cz - 13.6], [cx + 3.8, floorY, cz - 13.6]);
   createColumnField(g, {
     points: pts, height: colH, mats, shaftMat: mats.columnStone, capScale: 0.8,
+  });
+  // Iranica: the north portico's two columns carry human-headed bull capitals.
+  createColumnField(g, {
+    points: [[cx - 3.8, floorY, cz - 13.6], [cx + 3.8, floorY, cz - 13.6]],
+    height: colH, mats, shaftMat: mats.columnStone, capScale: 0.8, capital: 'manbull',
   });
 
   // Glazed / painted wall friezes

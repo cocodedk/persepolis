@@ -73,7 +73,7 @@ export function buildApadana(scene, mats) {
   }
 
   // 72 columns: 36 in the hall, 12 in each of three porticoes
-  // Iranica: the hall's columns stand on square two-stepped bases, the porticoes' on bell bases.
+  // Iranica: the hall's columns stand on square two-stepped bases, the north and west porticoes' on bell bases.
   const row = (c) => range(c, COLUMNS_PER_ROW, COLUMN_STEP);
   const field = { height: COLUMN_H, mats, shaftMat: mats.columnStone };
   createColumnField(g, { ...field, points: gridPoints(row(cx), row(cz), floorY), base: 'square' });
@@ -81,10 +81,12 @@ export function buildApadana(scene, mats) {
     points: [
       ...gridPoints(row(cx), PORTICO_ROWS.north, floorY),
       ...gridPoints(PORTICO_ROWS.west, row(cz), floorY),
-      ...gridPoints(PORTICO_ROWS.east, row(cz), floorY),
     ],
     ...field,
   });
+
+  // Iranica: the east portico's plain columns carry lion-headed capitals.
+  createColumnField(g, { ...field, points: gridPoints(PORTICO_ROWS.east, row(cz), floorY), capital: 'lion' });
 
   // Monumental doorways: gold-clad leaves at the north and side entrances
   for (const side of [-1, 1]) {

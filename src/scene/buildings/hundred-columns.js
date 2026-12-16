@@ -86,12 +86,9 @@ export function buildHundredColumns(scene, mats) {
   // 100 hall columns + 16 portico columns
   const hallPts = gridPoints(range(cx, 10, 6.4), range(cz, 10, 6.4), floorY);
   const porticoPts = gridPoints(range(cx, 8, 8.8), [-69.5, PORTICO_FRONT_Z], floorY);
-  createColumnField(g, {
-    points: [...hallPts, ...porticoPts],
-    height: colH,
-    mats,
-    shaftMat: mats.columnStone,
-  });
+  // Iranica: the portico columns are "surmounted by double-headed man-bull capitals".
+  createColumnField(g, { points: hallPts, height: colH, mats, shaftMat: mats.columnStone });
+  createColumnField(g, { points: porticoPts, height: colH, mats, shaftMat: mats.columnStone, capital: 'manbull' });
 
   // Grand doorways and gold leaves
   const grandSize = { width: GRAND_DOOR.width, height: GRAND_DOOR.height };
