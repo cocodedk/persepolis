@@ -27,7 +27,8 @@ export const PLAN = {
   hadish: { x: 12, z: 62 },
   treasury: { x: 86, z: 166 },
   harem: { x: -8, z: 164 },
-  unfinishedGate: { x: 8, z: -152 },
+  // Army Street's 92 m run (Iranica) from the Gate podium (x -97.5) ends at its west face.
+  unfinishedGate: { x: 2.5, z: -152 },
   tombNorth: { x: 176, z: -12 },
   tombSouth: { x: 176, z: 132 },
 };

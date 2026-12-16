@@ -3,6 +3,8 @@ import { TERRACE, PLAN } from '../config/constants.js';
 import { addBox, addCrenellations } from './elements/architecture.js';
 import { buildGrandStairs } from './stairs.js';
 
+const FORT = { wallH: 7, towerRise: 5, slitDrop: 2.5 };
+
 export function buildTerrace(scene, mats) {
   const group = new THREE.Group();
   group.name = 'terrace';
@@ -39,22 +41,24 @@ export function buildTerrace(scene, mats) {
   segs.push({ x1: -hw + 0.48, z1: -hd + 2, x2: -hw + 0.48, z2: -162.2, y: rimY });
   segs.push({ x1: -hw + 0.48, z1: -141.8, x2: -hw + 0.48, z2: hd - 2, y: rimY });
 
-  // South and east fortification walls with towers
-  const wallH = 4.4;
+  // South and east fortification (Iranica): a mainly mud-brick curtain wall some 7 m
+  // high, with towers standing 5 m higher at intervals.
+  const wallH = FORT.wallH;
   const wallY = topY + wallH / 2;
-  addBox(group, hw * 2 - 6, wallH, 2.3, mats.stone, 0, wallY, hd - 3.2, 5);
-  addBox(group, 2.3, wallH, hd * 2 - 6, mats.stone, hw - 3.2, wallY, 0, 5);
+  addBox(group, hw * 2 - 6, wallH, 2.3, mats.mudbrick, 0, wallY, hd - 3.2, 5);
+  addBox(group, 2.3, wallH, hd * 2 - 6, mats.mudbrick, hw - 3.2, wallY, 0, 5);
   const wallTop = topY + wallH;
   segs.push({ x1: -hw + 4, z1: hd - 3.2, x2: hw - 4, z2: hd - 3.2, y: wallTop });
   segs.push({ x1: hw - 3.2, z1: -hd + 4, x2: hw - 3.2, z2: hd - 4, y: wallTop });
 
-  const towerMat = mats.stone;
+  const towerMat = mats.mudbrick;
+  const towerH = FORT.wallH + FORT.towerRise;
   const towers = [];
   for (let x = -132; x <= 132; x += 44) towers.push([x, hd - 4.6]);
   for (let z = -206; z <= 206; z += 45) towers.push([hw - 4.6, z]);
   for (const [tx, tz] of towers) {
-    addBox(group, 7.2, 8.2, 7.2, towerMat, tx, topY + 4.1, tz, 4);
-    const th = topY + 8.2;
+    addBox(group, 7.2, towerH, 7.2, towerMat, tx, topY + towerH / 2, tz, 4);
+    const th = topY + towerH;
     segs.push({ x1: tx - 3.4, z1: tz - 3.4, x2: tx + 3.4, z2: tz - 3.4, y: th });
     segs.push({ x1: tx - 3.4, z1: tz + 3.4, x2: tx + 3.4, z2: tz + 3.4, y: th });
     segs.push({ x1: tx - 3.4, z1: tz - 3.4, x2: tx - 3.4, z2: tz + 3.4, y: th });
@@ -73,10 +77,10 @@ export function buildTerrace(scene, mats) {
     const isSouth = tz > 100;
     for (let k = 0; k < 2; k++) {
       if (isSouth) {
-        dummy.position.set(tx + (k ? 1.1 : -1.1), topY + 5.6, tz - 3.66);
+        dummy.position.set(tx + (k ? 1.1 : -1.1), topY + towerH - FORT.slitDrop, tz - 3.66);
         dummy.rotation.set(0, 0, 0.5);
       } else {
-        dummy.position.set(tx - 3.66, topY + 5.6, tz + (k ? 1.1 : -1.1));
+        dummy.position.set(tx - 3.66, topY + towerH - FORT.slitDrop, tz + (k ? 1.1 : -1.1));
         dummy.rotation.set(0.5, 0, Math.PI / 2);
       }
       dummy.updateMatrix();

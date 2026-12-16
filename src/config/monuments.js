@@ -231,8 +231,8 @@ const MONUMENT_LIST = [
     oldPersian: 'Ancient name unknown · modern name',
     builtBy: 'Not recorded',
     date: 'Not recorded; never completed',
-    anchor: [8, 22, -152],
-    camera: { target: [8, 16, -152], position: [-40, 40, -200] },
+    anchor: [2.5, 22, -152],
+    camera: { target: [2.5, 16, -152], position: [-45.5, 40, -200] },
     summary:
       'A gatehouse planned at the end of Army Street, just north of the courtyard in front of the Hall of a Hundred Columns. Work stopped before it was finished.',
     facts: [
