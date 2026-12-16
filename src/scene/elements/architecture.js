@@ -45,15 +45,17 @@ export function addCyl(parent, rTop, rBot, h, mat, x, y, z, seg = 10) {
 /** Merlon depth across its row (metres, before scaling). */
 const MERLON_D = 0.55;
 
+/** Iranica: "four-stepped crenellations". Tiers bottom to top as [width, height] (metres, before scaling). */
+const MERLON_TIERS = [[1.6, 0.55], [1.2, 0.5], [0.8, 0.45], [0.4, 0.4]];
+
 function merlonGeometry() {
-  const parts = [];
-  const b1 = new THREE.BoxGeometry(1.5, 1.05, MERLON_D);
-  b1.translate(0, 0.525, 0);
-  const b2 = new THREE.BoxGeometry(1.0, 0.55, MERLON_D);
-  b2.translate(0, 1.05 + 0.275, 0);
-  const b3 = new THREE.BoxGeometry(0.5, 0.3, MERLON_D);
-  b3.translate(0, 1.6 + 0.15, 0);
-  parts.push(b1, b2, b3);
+  let y = 0;
+  const parts = MERLON_TIERS.map(([w, h]) => {
+    const b = new THREE.BoxGeometry(w, h, MERLON_D);
+    b.translate(0, y + h / 2, 0);
+    y += h;
+    return b;
+  });
   return mergeGeometries(parts, false);
 }
 
@@ -222,7 +224,7 @@ export function addGlazeBand(parent, x, y, z, w, h, d, rotY, mats, tile = 3) {
   return m;
 }
 
-/** Wall running along x (axis 'x') or z (axis 'z') with rectangular openings. */
+/** Wall running along x (axis 'x') or z (axis 'z') with rectangular openings; `sill` raises one into a window. */
 export function addWallWithOpenings(parent, opts) {
   const {
     axis, fixed, from, to, thickness, height, baseY, mat,
@@ -233,6 +235,7 @@ export function addWallWithOpenings(parent, opts) {
       start: o.center - o.width / 2,
       end: o.center + o.width / 2,
       height: o.height,
+      sill: o.sill ?? 0,
     }))
     .sort((a, b) => a.start - b.start);
   const addSeg = (a, b, y0, y1) => {
@@ -252,7 +255,10 @@ export function addWallWithOpenings(parent, opts) {
     const s = Math.max(from, cut.start);
     const e = Math.min(to, cut.end);
     if (s > cursor) addSeg(cursor, s, baseY, top);
-    if (e > s) addSeg(s, e, baseY + cut.height, top);
+    if (e > s) {
+      addSeg(s, e, baseY, baseY + cut.sill);
+      addSeg(s, e, baseY + cut.sill + cut.height, top);
+    }
     cursor = Math.max(cursor, e);
   }
   if (cursor < to) addSeg(cursor, to, baseY, top);

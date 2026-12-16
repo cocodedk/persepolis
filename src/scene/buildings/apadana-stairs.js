@@ -1,14 +1,30 @@
-import { TERRACE } from '../../config/constants.js';
+import { PLAN, TERRACE } from '../../config/constants.js';
 import {
   addBox, addFlight, reliefPanel, addCrenellations,
 } from '../elements/architecture.js';
 
+// Iranica: "Each is 81.67 m long, divided into three parts of equal length, and
+// surmounted by four-stepped crenellations"; one wing shows guards and dignitaries,
+// the other the gift-bearing delegations.
+const STAIR_LEN = 81.67;
+const PART = STAIR_LEN / 3;
+const STAIR_W = 9.2;
+const STEPS = 30;
+/** The stairs start on the paving's kerb, this far above the terrace top. */
+const KERB = 0.16;
+/** Centre lines: the north stair runs along x at NORTH_Z, the east one along z at EAST_X. */
+const NORTH_Z = -116.7;
+const EAST_X = -17.5;
+
 /** Stair parapet height; the sloped relief panels are the parapets of the flights. */
 const PARAPET_H = 0.95;
-
 const PARAPET_T = 0.55;
 /** Relief panels sit just outside the parapet's outer face. */
 const FACE_OFFSET = PARAPET_T / 2 + 0.02;
+const FACE_GAP = 0.04;
+const GUARD_RELIEF_H = 2.5;
+const POST = { w: 0.9, h: 2.4 };
+const MERLONS = { spacing: 2.6, scale: 0.78 };
 
 /** Solid parapet block along a sloped flight edge from step-line point a to b. */
 function slopedParapet(parent, mat, a, b) {
@@ -22,60 +38,61 @@ function slopedParapet(parent, mat, a, b) {
   return m;
 }
 
-/** North and east monumental double-reversed stairways of the Apadana. */
-export function buildApadanaStairs(parent, mats, floorY) {
-  const baseY = TERRACE.topY + 0.16;
+/**
+ * One double-reversed stair: two flights rising toward a central landing.
+ * `at(t, off)` maps distance t along the stair and outward offset to world {x, z};
+ * `rot` is the first flight's rotY (the second is turned half round).
+ */
+function buildStair(parent, mats, { baseY, floorY, at, rot, alongX }) {
   const rise = floorY - baseY;
   const stone = mats.stone;
-  const steps = 30;
+  const p0 = at(0, 0);
+  const p3 = at(STAIR_LEN, 0);
+  addFlight(parent, { length: PART, width: STAIR_W, height: rise, steps: STEPS, mat: stone, origin: [p0.x, baseY, p0.z], rotY: rot });
+  addFlight(parent, { length: PART, width: STAIR_W, height: rise, steps: STEPS, mat: stone, origin: [p3.x, baseY, p3.z], rotY: rot + Math.PI });
+  const mid = at(STAIR_LEN / 2, 0);
+  addBox(parent, alongX ? PART : STAIR_W, rise, alongX ? STAIR_W : PART, stone, mid.x, baseY + rise / 2, mid.z, 4);
 
-  // ---------- North stairway ----------
-  const zc = -116.7;
-  const w = 9.2;
-  addFlight(parent, { length: 26, width: w, height: rise, steps, mat: stone, origin: [-111, baseY, zc], rotY: 0 });
-  addFlight(parent, { length: 26, width: w, height: rise, steps, mat: stone, origin: [-29, baseY, zc], rotY: Math.PI });
-  addBox(parent, 30, rise, w, stone, -70, baseY + rise / 2, -116.6, 4);
-
-  const zf = zc - w / 2 - 0.04;
-  const zo = zf - FACE_OFFSET;
-  reliefPanel(parent, { x: -111, y: baseY, z: zo }, { x: -85, y: floorY, z: zo }, PARAPET_H, mats.relief_delegations);
-  reliefPanel(parent, { x: -29, y: baseY, z: zo }, { x: -55, y: floorY, z: zo }, PARAPET_H, mats.relief_delegations);
-  slopedParapet(parent, mats.stoneTrim, { x: -111, y: baseY, z: zf }, { x: -85, y: floorY, z: zf });
-  slopedParapet(parent, mats.stoneTrim, { x: -29, y: baseY, z: zf }, { x: -55, y: floorY, z: zf });
-  reliefPanel(parent, { x: -85, y: baseY, z: zf }, { x: -55, y: baseY, z: zf }, 2.5, mats.relief_guards);
-  addBox(parent, 30, PARAPET_H, PARAPET_T, mats.stoneTrim, -70, floorY + PARAPET_H / 2, zf, 4);
+  const face = STAIR_W / 2 + FACE_GAP;
+  const f = (t, y) => ({ ...at(t, face), y });
+  const o = (t, y) => ({ ...at(t, face + FACE_OFFSET), y });
+  const [t0, t1, t2, t3] = [0, PART, 2 * PART, STAIR_LEN];
+  reliefPanel(parent, o(t0, baseY), o(t1, floorY), PARAPET_H, mats.relief_guards);
+  reliefPanel(parent, o(t3, baseY), o(t2, floorY), PARAPET_H, mats.relief_delegations);
+  slopedParapet(parent, mats.stoneTrim, f(t0, baseY), f(t1, floorY));
+  slopedParapet(parent, mats.stoneTrim, f(t3, baseY), f(t2, floorY));
+  reliefPanel(parent, f(t1, baseY), f(t2, baseY), GUARD_RELIEF_H, mats.relief_guards);
+  const top = f(STAIR_LEN / 2, floorY);
+  addBox(parent, alongX ? PART : PARAPET_T, PARAPET_H, alongX ? PARAPET_T : PART, mats.stoneTrim, top.x, floorY + PARAPET_H / 2, top.z, 4);
+  const seg = (ta, ya, tb, yb) => {
+    const a = f(ta, 0);
+    const b = f(tb, 0);
+    return { x1: a.x, z1: a.z, x2: b.x, z2: b.z, y: ya + PARAPET_H, y2: yb + PARAPET_H };
+  };
   addCrenellations(parent, [
-    { x1: -85, z1: zf, x2: -55, z2: zf, y: floorY + PARAPET_H },
-    { x1: -111, z1: zf, x2: -85, z2: zf, y: baseY + PARAPET_H, y2: floorY + PARAPET_H },
-    { x1: -55, z1: zf, x2: -29, z2: zf, y: floorY + PARAPET_H, y2: baseY + PARAPET_H },
-  ], mats.stoneTrim, { spacing: 2.6, scale: 0.78 });
-  // Side returns framing the stair
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, -111, baseY + 1.2, zf, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, -29, baseY + 1.2, zf, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, -85, floorY + 1.2, zf, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, -55, floorY + 1.2, zf, 4);
+    seg(t1, floorY, t2, floorY),
+    seg(t0, baseY, t1, floorY),
+    seg(t2, floorY, t3, baseY),
+  ], mats.stoneTrim, MERLONS);
+  // Posts framing the stair's ends and the landing
+  for (const [t, y] of [[t0, baseY], [t3, baseY], [t1, floorY], [t2, floorY]]) {
+    const p = f(t, y);
+    addBox(parent, POST.w, POST.h, POST.w, mats.stoneTrim, p.x, y + POST.h / 2, p.z, 4);
+  }
+}
 
-  // ---------- East stairway ----------
-  const xc = -17.5;
-  const xf = xc + w / 2 + 0.04;
-  addFlight(parent, { length: 26, width: w, height: rise, steps, mat: stone, origin: [xc, baseY, -105], rotY: -Math.PI / 2 });
-  addFlight(parent, { length: 26, width: w, height: rise, steps, mat: stone, origin: [xc, baseY, -23], rotY: Math.PI / 2 });
-  addBox(parent, w, rise, 30, stone, xc, baseY + rise / 2, -64, 4);
-
-  const xo = xf + FACE_OFFSET;
-  reliefPanel(parent, { x: xo, y: baseY, z: -105 }, { x: xo, y: floorY, z: -79 }, PARAPET_H, mats.relief_delegations);
-  reliefPanel(parent, { x: xo, y: baseY, z: -23 }, { x: xo, y: floorY, z: -49 }, PARAPET_H, mats.relief_delegations);
-  slopedParapet(parent, mats.stoneTrim, { x: xf, y: baseY, z: -105 }, { x: xf, y: floorY, z: -79 });
-  slopedParapet(parent, mats.stoneTrim, { x: xf, y: baseY, z: -23 }, { x: xf, y: floorY, z: -49 });
-  reliefPanel(parent, { x: xf, y: baseY, z: -79 }, { x: xf, y: baseY, z: -49 }, 2.5, mats.relief_guards);
-  addBox(parent, PARAPET_T, PARAPET_H, 30, mats.stoneTrim, xf, floorY + PARAPET_H / 2, -64, 4);
-  addCrenellations(parent, [
-    { x1: xf, z1: -105, x2: xf, z2: -79, y: baseY + PARAPET_H, y2: floorY + PARAPET_H },
-    { x1: xf, z1: -49, x2: xf, z2: -23, y: floorY + PARAPET_H, y2: baseY + PARAPET_H },
-    { x1: xf, z1: -79, x2: xf, z2: -49, y: floorY + PARAPET_H },
-  ], mats.stoneTrim, { spacing: 2.6, scale: 0.78 });
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, xf, baseY + 1.2, -105, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, xf, baseY + 1.2, -23, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, xf, floorY + 1.2, -79, 4);
-  addBox(parent, 0.9, 2.4, 0.9, mats.stoneTrim, xf, floorY + 1.2, -49, 4);
+/** North and east monumental double-reversed stairways of the Apadana. */
+export function buildApadanaStairs(parent, mats, floorY) {
+  const baseY = TERRACE.topY + KERB;
+  const { x: cx, z: cz } = PLAN.apadana;
+  const x0 = cx - STAIR_LEN / 2;
+  const z0 = cz - STAIR_LEN / 2;
+  buildStair(parent, mats, {
+    baseY, floorY, rot: 0, alongX: true,
+    at: (t, off) => ({ x: x0 + t, z: NORTH_Z - off }),
+  });
+  buildStair(parent, mats, {
+    baseY, floorY, rot: -Math.PI / 2, alongX: false,
+    at: (t, off) => ({ x: EAST_X + off, z: z0 + t }),
+  });
 }
