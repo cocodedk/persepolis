@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { GUARD_PARTS as PARTS } from './guard-geometry.js';
+import { GUARD_PARTS as PARTS, PERSIAN, MEDE } from './guard-geometry.js';
+import { LEG_LEN } from './guard-body.js';
 
-export { PERSIAN, MEDE } from './guard-geometry.js';
+export { PERSIAN, MEDE };
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
-const STRIDE = 0.42;
-const FOOT_SLIDE = 0.2;
+/** How far a leg swings with each stride, radians; the long robe takes a shorter step. */
+const STRIDE = { [PERSIAN]: 0.24, [MEDE]: 0.42 };
 
 /** Detailed guard crowd: fluted robes, curled hair and beards, sculpted faces, hats and sleeves. */
 export function createGuardCrowd(group, count) {
@@ -14,6 +15,7 @@ export function createGuardCrowd(group, count) {
       color: p.tinted ? 0xffffff : p.color,
       roughness: p.roughness ?? 0.8,
       metalness: p.metalness ?? 0,
+      side: p.double ? THREE.DoubleSide : THREE.FrontSide,
     });
     const mesh = new THREE.InstancedMesh(p.geo, material, count);
     mesh.castShadow = true;
@@ -34,8 +36,10 @@ export function createGuardCrowd(group, count) {
       }
       local.identity();
       if (p.pivot) local.makeTranslation(...p.pivot);
-      if (p.swing) local.multiply(rot.makeRotationX(p.swing * s * STRIDE));
-      if (p.step) local.multiply(rot.makeTranslation(0, 0, p.step * s * FOOT_SLIDE));
+      const angle = p.swing ? p.swing * s * STRIDE[kind] : 0;
+      // A leg's lower end moves to z = -length * sin(angle); its foot goes with it
+      if (p.foot) local.multiply(rot.makeTranslation(0, 0, -LEG_LEN * Math.sin(angle)));
+      else if (angle) local.multiply(rot.makeRotationX(angle));
       out.multiplyMatrices(matrix, local);
       p.mesh.setMatrixAt(i, out);
       if (p.tinted && color !== null) p.mesh.setColorAt(i, color);

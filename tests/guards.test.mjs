@@ -31,10 +31,10 @@ function extent(geo) {
 
 test('guard figures use sculpted garment, skin, hair, hat and trim parts', () => {
   const keys = GUARD_PARTS.map((p) => p.key);
-  for (const k of ['robe', 'tunic', 'sleeves', 'skin', 'dark', 'hat', 'cap', 'trimP', 'trimM', 'legL', 'legR', 'footL', 'footR']) {
+  for (const k of ['robe', 'tunic', 'sleevesP', 'sleevesM', 'skinP', 'skinM', 'dark', 'hat', 'cap', 'trimP', 'trimM', 'legL', 'legR', 'footL', 'footR']) {
     assert.ok(keys.includes(k), k);
   }
-  assert.equal(GUARD_PARTS.length, 13);
+  assert.equal(GUARD_PARTS.length, 15);
   const byKey = Object.fromEntries(GUARD_PARTS.map((p) => [p.key, p]));
   assert.equal(byKey.robe.kinds.includes(PERSIAN), true);
   assert.equal(byKey.tunic.kinds.includes(MEDE), true);
@@ -45,10 +45,10 @@ test('guard figures use sculpted garment, skin, hair, hat and trim parts', () =>
   }
   const robe = extent(byKey.robe.geo);
   const hat = extent(byKey.hat.geo);
-  const skin = extent(byKey.skin.geo);
+  const skin = extent(byKey.skinP.geo);
   assert.ok(Math.abs(robe.min[1] - 0.075) < 0.01);
   assert.ok(Math.abs(robe.max[1] - 1.405) < 0.01);
-  assert.ok(hat.max[1] > 1.94 && hat.max[1] < 2.0);
+  assert.ok(hat.max[1] > 1.9 && hat.max[1] < 1.95);
   assert.ok(skin.max[1] > 1.73 && skin.max[1] < 1.76);
   const dark = extent(byKey.dark.geo);
   assert.ok(dark.size[1] > 0.3, 'hair and beard depth');
@@ -57,7 +57,7 @@ test('guard figures use sculpted garment, skin, hair, hat and trim parts', () =>
 test('guard crowd hides dress parts by kind and allocates instanced meshes', () => {
   const group = new THREE.Group();
   const crowd = createGuardCrowd(group, 2);
-  assert.equal(group.children.length, 13);
+  assert.equal(group.children.length, 15);
   for (const m of group.children) {
     assert.ok(m.isInstancedMesh);
     assert.equal(m.count, 2);
@@ -74,10 +74,10 @@ test('guard crowd hides dress parts by kind and allocates instanced meshes', () 
   assert.ok(arr[16] !== 0 || arr[17] !== 0 || arr[18] !== 0);
 });
 
-test('guard gear adds leaf-bladed spear, wicker quiver gear and Mede-only oval shield', () => {
+test('guard gear adds leaf-bladed spear, quiver, bow, akinakes and Mede-only oval shield', () => {
   const group = new THREE.Group();
   const gear = createGuardGear(group, 2);
-  assert.equal(group.children.length, 5);
+  assert.equal(group.children.length, 8);
   for (const mesh of group.children) assert.ok(mesh.isInstancedMesh && mesh.count === 2);
   const m = new THREE.Matrix4();
   gear.set(0, m, PERSIAN);
@@ -100,4 +100,19 @@ test('guard gear adds leaf-bladed spear, wicker quiver gear and Mede-only oval s
     assert.ok(box.size[1] > 0.6 && box.size[1] < 1.0);
     assert.ok(box.size[2] > 0.05, 'boss, rim and ribs stand proud of the disc');
   }
+});
+
+test('fixed guard posts stand on the paving even when the floor probe strikes something above it', async () => {
+  const { buildGuards, postFloor } = await import('../src/scene/people/guards.js');
+  const { TERRACE } = await import('../src/config/constants.js');
+  const paving = TERRACE.topY + 0.16;
+  assert.equal(postFloor(24.26), paving, 'a hit on the sun core at the origin is ignored');
+  assert.equal(postFloor(12.23), 12.23);
+  assert.equal(postFloor(0), 0, 'posts on the plain keep the ground');
+  const scene = new THREE.Scene();
+  const { group } = buildGuards(scene, () => 24.26);
+  // Hair and beard are worn by both kinds, so every guard's matrix is placed on it
+  const dark = group.children[GUARD_PARTS.findIndex((p) => p.key === 'dark')];
+  const ys = Array.from({ length: 12 }, (_, i) => dark.instanceMatrix.array[i * 16 + 13]);
+  for (const y of ys) assert.ok(Math.abs(y - paving) < 0.01, `post floor ${y}`);
 });

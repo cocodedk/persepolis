@@ -16,16 +16,24 @@ const NORTH = Math.PI;
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 const SOUTH = 0;
-/** Fixed posts with their floor height: x, y, z, facing. */
+/** Fixed posts: x, z, facing; their floor is found in the scene. */
 const POSTS = [
-  [-129.4, 12.16, -158.6, WEST], [-129.4, 12.16, -145.4, WEST],
-  [-106.0, 12.5, -137.4, SOUTH], [-118.0, 12.5, -137.4, SOUTH],
-  [-171, 0.0, -156.5, WEST], [-171, 0.0, -147.5, WEST],
-  [-78, 12.16, -124.4, NORTH], [-62, 12.16, -124.4, NORTH],
-  [48, 12.16, -84.2, NORTH], [76, 12.16, -84.2, NORTH],
-  [2, 12.16, -8.4, NORTH], [14, 12.16, -8.4, NORTH],
+  [-129.4, -158.6, WEST], [-129.4, -145.4, WEST],
+  // Clear of the step that rises just behind them
+  [-106.0, -136.9, SOUTH], [-118.0, -136.9, SOUTH],
+  [-171, -156.5, WEST], [-171, -147.5, WEST],
+  [-78, -124.4, NORTH], [-62, -124.4, NORTH],
+  [48, -84.2, NORTH], [76, -84.2, NORTH],
+  [2, -8.4, NORTH], [14, -8.4, NORTH],
 ];
-/** Posts whose floor is found in the scene: x, z, facing. */
+/**
+ * The fixed posts stand on the terrace paving or the plain below. While the scene is
+ * built, the sun's core sphere still sits at the origin and the floor probe can strike
+ * it, so a fixed post whose floor reads higher than the paving takes the paving.
+ */
+const PAVING_Y = TERRACE.topY + 0.16;
+const POST_FLOOR_SLACK = 1;
+export const postFloor = (y) => (y > PAVING_Y + POST_FLOOR_SLACK ? PAVING_Y : y);
 /**
  * Doorway guards: each hall's two doorways stand `offset` from its axis; a guard stands
  * `flank` to each side of a doorway, at `z` in the portico (between its column rows).
@@ -34,7 +42,7 @@ const DOOR_GUARDS = [
   { x: PLAN.apadana.x, offset: 10, flank: 6.5, z: -99 },
   { x: PLAN.hundred.x, offset: 10, flank: 5.6, z: -67.6 },
 ];
-const FLOOR_POSTS = [
+const DOOR_AND_THRONE_POSTS = [
   ...DOOR_GUARDS.flatMap((g) => [-1, 1].flatMap((s) => [-1, 1].map((f) => [g.x + s * g.offset + f * g.flank, g.z, NORTH]))),
   // At each throne: two behind the dais, two before it
   ...THRONES.flatMap(({ x, z, guards: g }) => [-1, 1].flatMap((s) => [
@@ -50,7 +58,7 @@ const PATROLS = [
 const WALL_TOP = TERRACE.topY + FORT_WALL_H;
 const PATROL_SPEED = 0.9;
 const CADENCE = 4.4;
-const COLORS = { [PERSIAN]: [0x8f2f26, 0xb98c34, 0x6a2a5a], [MEDE]: [0x1f4e79, 0x2f5f55, 0x5a5a3a] };
+const COLORS = { [PERSIAN]: [0x8f2f26, 0xd8c49a, 0x6a2a5a], [MEDE]: [0x1f4e79, 0x2f5f55, 0x5a5a3a] };
 const SCALE = 0.98;
 /** Place every guard; returns update() that walks the patrols. */
 export function buildGuards(scene, floorAt) {
@@ -58,13 +66,16 @@ export function buildGuards(scene, floorAt) {
   group.name = 'guards';
   group.userData.walkThrough = true;
   scene.add(group);
-  const posts = [...POSTS, ...FLOOR_POSTS.map(([x, z, r]) => [x, floorAt(x, z), z, r])];
+  const posts = [
+    ...POSTS.map(([x, z, r]) => [x, postFloor(floorAt(x, z)), z, r]),
+    ...DOOR_AND_THRONE_POSTS.map(([x, z, r]) => [x, floorAt(x, z), z, r]),
+  ];
   const count = posts.length + PATROLS.length;
   const crowd = createGuardCrowd(group, count);
   const kit = createGuardGear(group, count);
   const d = new THREE.Object3D();
   const c = new THREE.Color();
-  // Persians and Medes alternate along each file; only Medes carry the wicker shield
+  // Persians and Medes alternate along each file; only Medes carry the shield and akinakes
   const place = (i, x, y, z, rot, cycle) => {
     const kind = i % 2 ? MEDE : PERSIAN;
     d.position.set(x, y, z);
@@ -83,8 +94,7 @@ export function buildGuards(scene, floorAt) {
       const t = (elapsed * PATROL_SPEED + p.phase * span) % (2 * span);
       const out = t < span;
       const x = out ? p.x0 + t : p.x1 - (t - span);
-      const bob = Math.abs(Math.sin(elapsed * CADENCE)) * 0.018;
-      place(posts.length + k, x, WALL_TOP + bob, p.z, out ? EAST : WEST, elapsed * CADENCE);
+      place(posts.length + k, x, WALL_TOP, p.z, out ? EAST : WEST, elapsed * CADENCE);
     });
     crowd.commit();
     kit.commit();
