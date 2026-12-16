@@ -111,6 +111,7 @@ The geometry audit finds nothing floating. Its 11 "past platform" flags are all 
 - **Tripylon (2):** the parapet of its north stair, and its relief face.
 - **Tachara (1):** the parapet of its south stair (z 40).
 - **Hadish (2):** the parapets of its two balcony stairs (x −20.1 and 44).
+- **Rechecked at `68394cd`:** the Apadana north stair and the Hadish balcony stair seen from the side; each railing stands on its stair wall or landing block. All walks (both thrones, Treasury west hall, archive chamber, Apadana guardroom with its benches, storerooms) rerun and pass.
 
 ## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)
 
