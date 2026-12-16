@@ -3,6 +3,7 @@ import { createMaterials } from './materials.js';
 import { createSky } from './sky.js';
 import { buildTerrain } from './terrain.js';
 import { addVegetation } from './vegetation.js';
+import { buildRiver } from './nature/river.js';
 import { buildTerrace } from './terrace.js';
 import { buildGate } from './buildings/gate.js';
 import { buildApadana } from './buildings/apadana.js';
@@ -26,6 +27,7 @@ export function createWorld(stage) {
   const sky = createSky(scene, stage.renderer);
 
   buildTerrain(scene);
+  buildRiver(scene);
   addVegetation(scene);
   const tower = buildTerrace(scene, mats);
   void tower;

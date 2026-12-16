@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TERRACE, PLAN, TOMB_BLUFF } from '../config/constants.js';
 import { makeGroundTexture } from '../lib/textures.js';
-import { seededRng, smoothstep, clamp } from '../lib/math.js';
+import { smoothstep, clamp } from '../lib/math.js';
 
 function buildGround(scene) {
   const mat = new THREE.MeshStandardMaterial({
@@ -15,25 +15,6 @@ function buildGround(scene) {
   mesh.receiveShadow = true;
   scene.add(mesh);
 
-  // Pulvar river, a soft blue-green band west of the terrace
-  const riverPts = [
-    new THREE.Vector3(-640, 0.2, -620),
-    new THREE.Vector3(-560, 0.2, -300),
-    new THREE.Vector3(-590, 0.2, -40),
-    new THREE.Vector3(-520, 0.2, 220),
-    new THREE.Vector3(-470, 0.2, 520),
-    new THREE.Vector3(-500, 0.2, 760),
-  ];
-  const curve = new THREE.CatmullRomCurve3(riverPts);
-  const tube = new THREE.TubeGeometry(curve, 90, 22, 5, false);
-  const river = new THREE.Mesh(
-    tube,
-    new THREE.MeshStandardMaterial({ color: 0x4f7f8f, roughness: 0.24, metalness: 0.18 })
-  );
-  river.scale.y = 0.018;
-  river.position.y = 0.1;
-  river.receiveShadow = false;
-  scene.add(river);
 }
 
 function tombBluff(x, z) {
