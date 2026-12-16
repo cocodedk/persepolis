@@ -62,7 +62,7 @@ export function buildPalaceH(scene, mats) {
     { x1: cx - 8.8, z1: cz + 8.8, x2: cx + 8.8, z2: cz + 8.8, y: roofBottom + 0.65 },
     { x1: cx - 8.8, z1: cz - 8.8, x2: cx - 8.8, z2: cz + 8.8, y: roofBottom + 0.65 },
     { x1: cx + 8.8, z1: cz - 8.8, x2: cx + 8.8, z2: cz + 8.8, y: roofBottom + 0.65 },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.62 }).userData.roof = true;
+  ], mats.stoneTrim, { spacing: 2.2, scale: 0.62, inset: true }).userData.roof = true;
   // South stair: two flights rise toward a central landing
   const rise = floorY - plazaY;
   const run = 4.5;

@@ -94,7 +94,7 @@ export function buildTreasury(scene, mats) {
     { x1: 34, z1: 188, x2: 138, z2: 188, y: roofBottom + 0.8 },
     { x1: 34, z1: 144, x2: 34, z2: 188, y: roofBottom + 0.8 },
     { x1: 138, z1: 144, x2: 138, z2: 188, y: roofBottom + 0.8 },
-  ], mats.stoneTrim, { spacing: 2.8, scale: 0.7 });
+  ], mats.stoneTrim, { spacing: 2.8, scale: 0.7, inset: true });
   merlons.userData.roof = true;
 
   return g;

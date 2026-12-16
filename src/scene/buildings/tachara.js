@@ -137,7 +137,7 @@ export function buildTachara(scene, mats) {
     { x1: -79.1, z1: 34.0, x2: -60.9, z2: 34.0, y: roofTop },
     { x1: -79.1, z1: 10.8, x2: -79.1, z2: 34.0, y: roofTop },
     { x1: -60.9, z1: 10.8, x2: -60.9, z2: 34.0, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.7 });
+  ], mats.stoneTrim, { spacing: 2.2, scale: 0.7, inset: true });
   merlons.userData.roof = true;
 
   // Southern double-reversed stairway

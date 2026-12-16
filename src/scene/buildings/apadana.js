@@ -145,7 +145,7 @@ export function buildApadana(scene, mats) {
     { x1: -114, z1: -26, x2: -26, z2: -26, y: roofTop },
     { x1: -114, z1: -110, x2: -114, z2: -26, y: roofTop },
     { x1: -26, z1: -110, x2: -26, z2: -26, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.6, scale: 0.78 });
+  ], mats.stoneTrim, { spacing: 2.6, scale: 0.78, inset: true });
   roofMerlons.userData.roof = true;
 
   buildApadanaStairs(g, mats, floorY);

@@ -92,7 +92,7 @@ export function buildHarem(scene, mats) {
     { x1: hx - 9.8, z1: 168.5, x2: hx + 9.8, z2: 168.5, y: floorY + colH + 0.65 },
     { x1: hx - 9.8, z1: 139.5, x2: hx - 9.8, z2: 168.5, y: floorY + colH + 0.65 },
     { x1: hx + 9.8, z1: 139.5, x2: hx + 9.8, z2: 168.5, y: floorY + colH + 0.65 },
-  ], mats.stoneTrim, { spacing: 2.4, scale: 0.64 }).userData.roof = true;
+  ], mats.stoneTrim, { spacing: 2.4, scale: 0.64, inset: true }).userData.roof = true;
   addDoorway(g, {
     x: hx, y: floorY, z: hz + hd + 1.0, width: 6, height: 6, rotY: 0,
     mats, door: 'ajar', depth: 0.6,

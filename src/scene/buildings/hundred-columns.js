@@ -153,7 +153,7 @@ export function buildHundredColumns(scene, mats) {
     { x1: cx - 38, z1: 18, x2: cx + 38, z2: 18, y: roofTop },
     { x1: cx - 38, z1: -80, x2: cx - 38, z2: 18, y: roofTop },
     { x1: cx + 38, z1: -80, x2: cx + 38, z2: 18, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.5, scale: 0.78 });
+  ], mats.stoneTrim, { spacing: 2.5, scale: 0.78, inset: true });
   merlons.userData.roof = true;
 
   // Small roof over the south vestibule (cutaway-able)

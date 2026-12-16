@@ -120,7 +120,7 @@ export function buildTripylon(scene, mats) {
     { x1: cx - 9.75, z1: cz + 10.9, x2: cx + 9.75, z2: cz + 10.9, y: roofTop },
     { x1: cx - 9.75, z1: cz - 18.1, x2: cx - 9.75, z2: cz + 10.9, y: roofTop },
     { x1: cx + 9.75, z1: cz - 18.1, x2: cx + 9.75, z2: cz + 10.9, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.68 });
+  ], mats.stoneTrim, { spacing: 2.2, scale: 0.68, inset: true });
   merlons.userData.roof = true;
 
   return g;

@@ -136,7 +136,7 @@ export function buildGate(scene, mats) {
     { x1: x0 - 0.6, z1: z1 + 0.6, x2: x1 + 0.6, z2: z1 + 0.6, y: roofTop },
     { x1: x0 - 0.6, z1: z0 - 0.6, x2: x0 - 0.6, z2: z1 + 0.6, y: roofTop },
     { x1: x1 + 0.6, z1: z0 - 0.6, x2: x1 + 0.6, z2: z1 + 0.6, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.4, scale: 0.82 });
+  ], mats.stoneTrim, { spacing: 2.4, scale: 0.82, inset: true });
   roofMerlons.userData.roof = true;
 
   return g;

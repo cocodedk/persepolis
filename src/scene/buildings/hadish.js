@@ -145,7 +145,7 @@ export function buildHadish(scene, mats) {
     { x1: cx - 13.5, z1: 79, x2: cx + 13.5, z2: 79, y: roofTop },
     { x1: cx - 13.5, z1: 36, x2: cx - 13.5, z2: 79, y: roofTop },
     { x1: cx + 13.5, z1: 36, x2: cx + 13.5, z2: 79, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.4, scale: 0.72 });
+  ], mats.stoneTrim, { spacing: 2.4, scale: 0.72, inset: true });
   merlons.userData.roof = true;
 
   // Western and eastern double-reversed stairways

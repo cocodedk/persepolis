@@ -42,13 +42,16 @@ export function addCyl(parent, rTop, rBot, h, mat, x, y, z, seg = 10) {
   return m;
 }
 
+/** Merlon depth across its row (metres, before scaling). */
+const MERLON_D = 0.55;
+
 function merlonGeometry() {
   const parts = [];
-  const b1 = new THREE.BoxGeometry(1.5, 1.05, 0.55);
+  const b1 = new THREE.BoxGeometry(1.5, 1.05, MERLON_D);
   b1.translate(0, 0.525, 0);
-  const b2 = new THREE.BoxGeometry(1.0, 0.55, 0.55);
+  const b2 = new THREE.BoxGeometry(1.0, 0.55, MERLON_D);
   b2.translate(0, 1.05 + 0.275, 0);
-  const b3 = new THREE.BoxGeometry(0.5, 0.3, 0.55);
+  const b3 = new THREE.BoxGeometry(0.5, 0.3, MERLON_D);
   b3.translate(0, 1.6 + 0.15, 0);
   parts.push(b1, b2, b3);
   return mergeGeometries(parts, false);
@@ -56,12 +59,18 @@ function merlonGeometry() {
 
 let merlonGeoCache = null;
 
-/** Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y,y2?}; y2 slopes the row. */
+/**
+ * Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y,y2?}; y2 slopes the row.
+ * `inset: true` is for a ring traced along a roof's outer edge: each merlon moves inward by
+ * half its depth, so it stands on the roof instead of hanging over the edge.
+ */
 export function addCrenellations(parent, segments, mat, opts = {}) {
   const spacing = opts.spacing ?? 2.35;
   const scale = opts.scale ?? 0.9;
   const matrices = [];
   const dummy = new THREE.Object3D();
+  const ends = segments.flatMap((s) => [[s.x1, s.z1], [s.x2, s.z2]]);
+  const mid = ends.reduce((a, [x, z]) => [a[0] + x / ends.length, a[1] + z / ends.length], [0, 0]);
   for (const seg of segments) {
     const dx = seg.x2 - seg.x1;
     const dz = seg.z2 - seg.z1;
@@ -69,10 +78,15 @@ export function addCrenellations(parent, segments, mat, opts = {}) {
     if (len < 0.5) continue;
     const count = Math.max(1, Math.floor(len / spacing));
     const angle = Math.atan2(-dz, dx);
+    // Unit normal of the row, turned toward the ring's middle.
+    let nx = -dz / len;
+    let nz = dx / len;
+    if (nx * (mid[0] - seg.x1) + nz * (mid[1] - seg.z1) < 0) [nx, nz] = [-nx, -nz];
+    const shift = opts.inset ? (MERLON_D * scale) / 2 : 0;
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count;
       const y = seg.y + ((seg.y2 ?? seg.y) - seg.y) * t;
-      dummy.position.set(seg.x1 + dx * t, y, seg.z1 + dz * t);
+      dummy.position.set(seg.x1 + dx * t + nx * shift, y, seg.z1 + dz * t + nz * shift);
       dummy.rotation.set(0, angle, 0);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
