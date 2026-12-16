@@ -5,6 +5,7 @@ import {
   addCrenellations, addFlight, reliefPanel,
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
+import { addHollowBlock } from '../elements/hollow.js';
 
 // Iranica: hall 15.46 x 15.46 m (taken as the room inside the walls), podium 2.60 m,
 // four hall columns, a two-column north portico, a double-reversed north stair whose
@@ -18,6 +19,15 @@ const JAMB_RELIEF_H = 5;
 const STAIR = { run: 7, width: 6, steps: 24, foot: 13, landing: 6 };
 const PARAPET = { h: 0.9, t: 0.5 };
 const MERLONS = { spacing: 2.2, scale: 0.68 };
+/**
+ * Iranica: the east entrance is a corridor between a guardroom (south) and an
+ * anteroom (north), linked by a narrow stair. The platform ends 3 m short of the
+ * Hall of 100 Columns, so both rooms are narrow and the stair runs north in the gap.
+ */
+const PLATFORM_HALF_W = 13;
+const EAST_DOOR_W = 4.2;
+const SIDE_ROOM = { d: 5.5, h: 5, door: { width: 1.6, height: 3 } };
+const EAST_STAIR = { width: 2.5, run: 6, steps: 16, gap: 3 };
 
 export function buildTripylon(scene, mats) {
   const g = new THREE.Group();
@@ -36,7 +46,7 @@ export function buildTripylon(scene, mats) {
 
   // Podium wraps the hall and north portico only, leaving clear courts to the
   // Hundred Column Hall (east) and the Hadish (south).
-  addPlatform(g, { x: cx, z: cz - 3.5, w: 26, d: 28, topY: floorY, baseY, mat: mats.stone, tile: 5 });
+  addPlatform(g, { x: cx, z: cz - 3.5, w: 2 * PLATFORM_HALF_W, d: 28, topY: floorY, baseY, mat: mats.stone, tile: 5 });
 
   const xw = cx - half;
   const xe = cx + half;
@@ -57,7 +67,7 @@ export function buildTripylon(scene, mats) {
   addWallWithOpenings(g, {
     axis: 'z', fixed: xe, from: zn - wallT / 2, to: zs + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: 4.2, height: 6.4 }],
+    openings: [{ center: cz, width: EAST_DOOR_W, height: 6.4 }],
   });
   addBox(g, wallT, wallH, half * 2 + wallT, mats.plaster, xw, floorY + wallH / 2, cz, 4);
 
@@ -142,5 +152,27 @@ export function buildTripylon(scene, mats) {
   ], mats.stoneTrim, { ...MERLONS, inset: true });
   merlons.userData.roof = true;
 
+  buildEastEntrance(g, mats, { cx, cz, floorY, plazaY, from: xe + wallT / 2 });
   return g;
+}
+
+/** Corridor from the east doorway to the platform edge, its two flanking rooms, and the narrow stair. */
+function buildEastEntrance(g, mats, { cx, cz, floorY, plazaY, from }) {
+  const to = cx + PLATFORM_HALF_W;
+  const w = to - from;
+  const mid = (from + to) / 2;
+  const cw = EAST_DOOR_W / 2;
+  for (const s of [-1, 1]) {
+    addHollowBlock(g, {
+      x: mid, z: cz + s * (cw + SIDE_ROOM.d / 2), w, d: SIDE_ROOM.d, h: SIDE_ROOM.h, baseY: floorY, mat: mats.plaster,
+      doors: [{ face: s < 0 ? 'maxZ' : 'minZ', at: mid, ...SIDE_ROOM.door }],
+    });
+  }
+  const rise = floorY - plazaY;
+  const sx = to + EAST_STAIR.gap / 2;
+  addBox(g, EAST_STAIR.gap, rise, EAST_DOOR_W, mats.stone, sx, plazaY + rise / 2, cz, 4);
+  addFlight(g, {
+    length: EAST_STAIR.run, width: EAST_STAIR.width, height: rise, steps: EAST_STAIR.steps, mat: mats.stone,
+    origin: [sx, plazaY, cz - cw - EAST_STAIR.run], rotY: -Math.PI / 2,
+  });
 }
