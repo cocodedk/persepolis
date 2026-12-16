@@ -30,7 +30,8 @@ export const PLAN = {
   // Army Street's 92 m run (Iranica) from the Gate podium (x -97.5) ends at its west face.
   unfinishedGate: { x: 2.5, z: -152 },
   tombNorth: { x: 176, z: -12 },
-  tombSouth: { x: 176, z: 132 },
+  // Iranica: Artaxerxes II's tomb overlooks the terrace's south-east corner.
+  tombSouth: { x: 176, z: 195 },
 };
 
 /**
