@@ -81,6 +81,26 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Corners:** the hill line's inner face now meets the terrace corner (its offset is half the wall's thickness); seen from above at the north-east and south-east corners.
 - **Review:** oc-review of `21f1398..HEAD`; fixed in their own commit: buried street, road rule off the road, feet sliding against legs, doubled corner tower, wind bending tufts at random, second patrol without its offset. A re-review of the fixes (`752ed18..8b6aec9`) found one more: the well shaft sank under its shelf; fixed and seen open. Its listed bare numbers are named where they carry meaning (offsets, clearances, the street's start, the birds' bob and bank, cloud puffs, reeds); the points of shape outlines (jar profile, tree and frond curves, throne trims) stay as shape data.
 
+### Buildings against Iranica's figures (checked in the code at `0f69182`)
+
+- **Gate of All Lands:** Iranica: "a four-columned square hall (measuring 612 sq. m)"; "A stone bench 52 cm high and 52 cm wide". Drawn 25 × 25 m outside (625 m², 2% over) with four columns and the 0.52 m bench (`gate.js`). Matches.
+- **Apadana:** Iranica: "a height of nearly 22 m, and stood on a podium 3 m higher"; "a main square hall (60 x 60 m) with thirty-six columns"; "Its columns soared to a height of 19.50 meters"; stairs "Each is 81.67 m long, divided into three parts". Drawn with a 3 m podium, a 60 m hall, 36 + 3 × 12 columns of 19.5 m, `STAIR_LEN` 81.67 in three parts; the top is 22.9 m above the floor. Matches.
+- **Hall of 100 Columns:** Iranica: "a square hall measuring 68.50 x 68.50 m., and provided with ten rows of ten columns, each nearly 14 m high". Drawn `HALF` 34.25 (68.5 m), 10 × 10 columns, `COLUMN_H` 14. Matches.
+- **Tripylon:** Iranica: "a platform 2.60 m. higher than the level of the Apadāna courtyard. Its main hall (measuring 15.46 x 15.46 m) had three doorways, four columns". Drawn `PODIUM_H` 2.6, `HALL_INNER` 15.46, three doorways, four columns. Matches.
+- **Tachara:** Iranica: "a platform 2.20-3.00 m. higher"; "measures 40 x 30 m"; "a main hall with twelve columns". Drawn on a 2.5 m platform 42 × 32 m (the 40 × 30 m building with a 1 m margin), twelve hall columns. Matches.
+- **Hadish:** Iranica: "twice the size of the Tačara and stood on a platform ... 18 m. higher than the level of the plain. It had a thirty-six" column hall. Drawn 48 × 62 m (2.2 times the Tachara's platform), floor 18 m above the plain, 36-column hall. Matches.
+- **Harem:** Iranica: "The two flanking pillars of the northern portico are the largest monoliths at Persepolis (each is 8.20 m long, 1.20 m wide". Drawn `MONOLITH` 8.2 × 1.2. Matches.
+- **Palace H:** Iranica: "alternately smaller and larger crenellations"; "Only its western and southern battlements remain". Drawn with alternating battlements (`palace-h.js`). Matches; its size is estimated.
+- **Royal tombs:** façades follow the Tachara's, as Iranica says the tomb of Darius copies it. Matches; their size is estimated.
+
+### Audit flags at `cde70a7`
+
+The geometry audit finds nothing floating. Its 11 "past platform" flags are all stair railings standing on their own flights or landings, outside the building's platform box the audit measures against:
+- **Apadana (6):** the balustrades and posts on the north stair's top landing (z −121.3) and the east stair's (x −12.9).
+- **Tripylon (2):** the parapet of its north stair, and its relief face.
+- **Tachara (1):** the parapet of its south stair (z 40).
+- **Hadish (2):** the parapets of its two balcony stairs (x −20.1 and 44).
+
 ## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)
 
 - **Fortification** (`src/scene/fortification.js`): the mud-brick line on the terrace's south and east and over the Royal Hill (hill line x 300, estimated), stepping with `hillHeight`, spearhead slots. Decided: "towers standing 5 m high" is read as 5 m above the 7 m wall. The 320 m eastern street and the two Northeast Fortification archive chambers are in `src/scene/fortification-rooms.js`.
