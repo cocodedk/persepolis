@@ -59,13 +59,16 @@ Checked against Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-pers
   - **Treasury and archive:** tablets in the Treasury and the archive chambers. Added.
   - **Rugs:** in the Tachara, Hadish, Tripylon, Harem hall and Palace H. Added; estimated.
   - **Gate:** benches and the usher's stand. Kept.
-  - **Still empty:** the side and storage rooms. Open.
+  - **Apadana south range:** Iranica's "storage and guardrooms on the south" now hold storage jars, and guardroom benches with a spear rack (`src/scene/interior/rooms.js`). Added; floors checked at 15.0 m, walked into.
+  - **Still empty:** the other buildings' small side rooms, for which Iranica names no contents. Open.
 - **People:**
   - **Delegations:** Persian ushers lead Median delegates carrying gifts. Changed.
   - **Guards:** Persians and Medes with spears, quivers and shields, at the posts, the thrones and on the wall. Changed.
 - **Nature:**
   - **Trees, river, grass, clouds, birds, hill:** redrawn. Changed.
-  - **Not reviewed by eye:** the field texture, the far ridges, and the sky and sun.
+  - **Sun:** Nowruz at latitude 29.9° N gives the sun 60° high at noon, rising due east at 6 and setting due west at 18; `src/lib/sun.js` gives about 61°, from east at 6 to west at 18. Kept.
+  - **Fields and far ridges:** Persepolis lies 57 km north-east of Shiraz in the plain of Marvdasht (Iranica), shown as cultivated fields ringed by far ranges. Kept; the field pattern is an estimate.
+  - **Sky colours:** an artistic choice, not a source claim. Kept.
   - **Banners, road, apron and garden beds:** checked for overlaps only. Kept.
 
 ## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)

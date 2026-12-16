@@ -5,6 +5,7 @@ import { buildThroneSet } from './throne.js';
 import { mergeStaticGroup } from '../optimize.js';
 import { makeRugTexture } from './rug-texture.js';
 import { CHAMBER_CENTRES } from '../fortification-rooms.js';
+import { furnishSideRooms, jarGeometry } from './rooms.js';
 
 /**
  * Furniture inside the halls. Thrones: the Apadana's audience and the Hundred Columns'
@@ -92,11 +93,7 @@ function treasury(group, floorAt) {
   const d = new THREE.Object3D();
 
   const j = JARS;
-  const jar = new THREE.LatheGeometry(
-    [[0.12, 0], [j.r, 0.25], [j.r * 1.05, 0.55], [j.r * 0.7, 0.9], [0.14, 1.0], [0.16, j.h]].map(([a, b]) => new THREE.Vector2(a, b)),
-    10,
-  );
-  const jars = new THREE.InstancedMesh(jar, new THREE.MeshStandardMaterial({ color: j.color, roughness: 0.9 }), j.rows.length * j.z.length * j.per);
+  const jars = new THREE.InstancedMesh(jarGeometry(j.r, j.h), new THREE.MeshStandardMaterial({ color: j.color, roughness: 0.9 }), j.rows.length * j.z.length * j.per);
   let n = 0;
   for (const dx of j.rows) {
     for (const dz of j.z) {
@@ -128,6 +125,7 @@ export function furnishInteriors(scene, mats) {
     group.add(set);
   }
   treasury(group, floorAt);
+  furnishSideRooms(group, floorAt, mats);
   const rng = seededRng(29);
   for (const c of CHAMBER_CENTRES) tabletHeap(group, floorAt, c.x, c.z, ARCHIVE_HEAP, rng);
   const rugMat = new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 1 });
