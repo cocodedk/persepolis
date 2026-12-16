@@ -93,6 +93,17 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Palace H:** Iranica: "alternately smaller and larger crenellations"; "Only its western and southern battlements remain". Drawn with alternating battlements (`palace-h.js`). Matches; its size is estimated.
 - **Royal tombs:** façades follow the Tachara's, as Iranica says the tomb of Darius copies it. Matches; their size is estimated.
 
+### Furnishings against Iranica's text
+
+Iranica gives no sizes for furnishings, so every size below is an estimate. What each one is, and where it stands, follows the text:
+- **Throne sets (Apadana, Hundred Columns):** Iranica: "the king sat upon the throne under the royal canopy"; "Above the canopy hovers the symbol of the Royal Glory, holding a ring"; "before the king stand a pair of incense burners". Drawn as a throne on a dais under a canopy, the winged Royal Glory with its ring above, and two burners in front. Matches.
+- **Throne guards:** Iranica: the throne scene shows "a “Mede” holding a highly ornamented battle-ax and a quiver, and two “Persian” guards"; "lance-bearers". Drawn as Persian and Median guards with spears, quivers and shields, two behind the dais and two before it. Matches.
+- **Treasury tablets:** Iranica: "an archive consisting of 750 small Elamite clay tablets was found left heaped up in a western columned hall". Drawn as `TABLETS.count` 750 in a heap in the west hall. Matches.
+- **Archive chambers' tablets:** Iranica: "in two chambers of the Northeast Fortification ... the Persepolis Archive". Drawn as a heap in each of two chambers. Matches.
+- **Apadana storage and guardrooms:** Iranica: "a series of storage and guardrooms on the south". Jars in the storerooms, benches and a spear rack in the guardroom. Iranica names the rooms but not what was in them; the jars, benches and rack are my reading of "storage" and "guard".
+- **Treasury jars and the rugs:** Iranica names neither. They are my additions, kept as furnishings of a treasury and of royal halls; say if they should go.
+- **Walks:** the guardroom, storeroom and throne walks in the checks above were rerun at `8b6aec9`, after the benches, rack and jars were placed (they were added in `45ebbcb`).
+
 ### Audit flags at `cde70a7`
 
 The geometry audit finds nothing floating. Its 11 "past platform" flags are all stair railings standing on their own flights or landings, outside the building's platform box the audit measures against:
