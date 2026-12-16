@@ -12,6 +12,8 @@ import { createColumnField, range } from '../elements/column.js';
 const OUTER = { x0: 18, x1: 138, z0: 122, z1: 194 };
 const WALL = { t: 3.5, h: 9 };
 const PODIUM = { h: 1, margin: 2 };
+/** The platform's east edge, where the eastern street begins. */
+export const TREASURY_PLATFORM_EAST = OUTER.x1 + PODIUM.margin;
 const NE_DOOR = { x: 124, width: 6, height: 7 };
 /** Iranica: square (not bell-shaped) column bases. */
 const SQUARE = 'square';

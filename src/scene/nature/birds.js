@@ -12,6 +12,10 @@ const FLOCKS = [
 /** How far a wing swings up and down while flapping, in radians. */
 const WING_SWING = 0.7;
 const STRETCH = 1.25;
+/** Birds rise and fall on their orbit, bank into the turn, and hold their wings this high while gliding. */
+const BOB = { rate: 0.7, height: 4 };
+const BANK = 0.35;
+const GLIDE_WING = 0.15;
 /** A flock's height range is measured above the highest ground under each orbit; swallows keep above the roofs (about 37 m). */
 const ORBIT_SAMPLES = 32;
 
@@ -79,16 +83,16 @@ export function buildBirds(scene) {
         const a = b.phase + elapsed * b.speed * b.dir;
         const x = spec.centre[0] + Math.cos(a) * b.radius;
         const z = spec.centre[2] + Math.sin(a) * b.radius * STRETCH;
-        const y = b.height + Math.sin(elapsed * 0.7 + b.phase) * 4;
+        const y = b.height + Math.sin(elapsed * BOB.rate + b.phase) * BOB.height;
         const heading = Math.atan2(-Math.sin(a) * b.dir, Math.cos(a) * STRETCH * b.dir);
         d.position.set(x, y, z);
-        d.rotation.set(0, heading, -0.35 * b.dir);
+        d.rotation.set(0, heading, -BANK * b.dir);
         d.scale.setScalar(spec.size);
         d.updateMatrix();
         body.setMatrixAt(i, d.matrix);
         // Beat, then glide for part of each cycle
         const cycle = (elapsed * spec.flap + b.phase * 3) % (Math.PI * 2);
-        const beat = cycle < Math.PI * 2 * (1 - spec.glide) ? Math.sin(cycle / (1 - spec.glide)) : 0.15;
+        const beat = cycle < Math.PI * 2 * (1 - spec.glide) ? Math.sin(cycle / (1 - spec.glide)) : GLIDE_WING;
         for (const [m, s] of [[left, 1], [right, -1]]) {
           wing.matrix.makeRotationZ(s * beat * WING_SWING);
           wing.matrix.premultiply(d.matrix);

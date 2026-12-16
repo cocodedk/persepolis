@@ -10,6 +10,8 @@ const AREA = { x0: -560, x1: 145, z0: -420, z1: 420 };
 const FALLOFF = 150;
 const FLOOR_DENSITY = 0.25;
 const ROAD_CLEAR = 1;
+/** Grass grows this far into the river's banks. */
+const RIVER_GRASS_REACH = 4;
 const BLADE = { w: 0.22, h: 0.9 };
 const BLADES = 5;
 const WIND = { speed: 1.6, sway: 0.18, scale: 0.05 };
@@ -73,7 +75,7 @@ export function buildGrass(scene) {
     const b = TERRACE_BOX;
     const dist = Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
     if (rng() > Math.max(FLOOR_DENSITY, 1 - dist / FALLOFF)) continue;
-    if (Math.abs(x - riverX(z)) < RIVER_HALF_W - 4) continue;
+    if (Math.abs(x - riverX(z)) < RIVER_HALF_W - RIVER_GRASS_REACH) continue;
     d.position.set(x, 0, z);
     d.rotation.set(0, rng() * Math.PI * 2, 0);
     d.scale.setScalar(0.7 + rng() * 0.9);

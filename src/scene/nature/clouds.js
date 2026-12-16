@@ -8,7 +8,8 @@ import { seededRng } from '../../lib/math.js';
  * terrace; the ring turns slowly (sizes, heights and speed estimated).
  */
 const CLOUDS = 34;
-const PUFFS = { min: 4, max: 8 };
+/** Puffs per cloud, their radius range, spacing, and scatter in height and depth. */
+const PUFFS = { min: 4, max: 8, r: 18, rSpread: 22, gap: 22, jitter: 10, rise: 8, depth: 30, flatten: 0.55 };
 const RING = { rMin: 1100, rMax: 2100, yMin: 240, yMax: 460 };
 /** Turn rate of the ring, radians per second. */
 const DRIFT = 0.002;
@@ -19,9 +20,9 @@ function cloudGeometry(rng) {
   const parts = [];
   const n = PUFFS.min + Math.floor(rng() * (PUFFS.max - PUFFS.min));
   for (let i = 0; i < n; i++) {
-    const r = 18 + rng() * 22;
+    const r = PUFFS.r + rng() * PUFFS.rSpread;
     const g = new THREE.IcosahedronGeometry(r, 1);
-    g.scale(1, 0.55, 1).translate((i - n / 2) * 22 + rng() * 10, rng() * 8, (rng() - 0.5) * 30);
+    g.scale(1, PUFFS.flatten, 1).translate((i - n / 2) * PUFFS.gap + rng() * PUFFS.jitter, rng() * PUFFS.rise, (rng() - 0.5) * PUFFS.depth);
     parts.push(g);
   }
   return parts;
