@@ -10,6 +10,8 @@ import { createColumnField, range } from '../elements/column.js';
 // entrance at the north-east corner; square bases; red floors. The north extension's
 // depth (12 m, to 120 x 72 m) is an estimate.
 const OUTER = { x0: 18, x1: 138, z0: 122, z1: 194 };
+/** The low wall between the two treasure halls and its three passages (estimates). */
+const DIVIDER = { t: 1.4, h: 7.2, passage: { width: 3.2, height: 4.6 } };
 const WALL = { t: 3.5, h: 9 };
 const PODIUM = { h: 1, margin: 2 };
 const NE_DOOR = { x: 124, width: 6, height: 7 };
@@ -93,10 +95,11 @@ export function buildTreasury(scene, mats) {
 
   // Low dividing wall between the two treasure halls, with three passages
   const innerD = d - 2 * t - 8;
-  addBox(g, 1.4, 7.2, innerD, mats.plaster, HALLS.divideX, floorY + 3.6, cz, 4);
-  for (const dz of [-innerD / 4, 0, innerD / 4]) {
-    addBox(g, 1.52, 4.6, 3.2, mats.dark, HALLS.divideX, floorY + 2.3, cz + dz, 2, { castShadow: false });
-  }
+  addWallWithOpenings(g, {
+    axis: 'z', fixed: HALLS.divideX, from: cz - innerD / 2, to: cz + innerD / 2,
+    thickness: DIVIDER.t, height: DIVIDER.h, baseY: floorY, mat: mats.plaster,
+    openings: [-innerD / 4, 0, innerD / 4].map((dz) => ({ center: cz + dz, ...DIVIDER.passage })),
+  });
 
   // Roof inside the outer wall, with beams (cutaway-able)
   const roofBottom = floorY + COLUMN_H;
