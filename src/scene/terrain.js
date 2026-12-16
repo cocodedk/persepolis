@@ -157,12 +157,15 @@ function buildFarRidges(scene) {
   buildRidgeRing(scene, 1800, 108, 118, '#989eae', 4.1, 2.2);
 }
 
+/** The processional road across the plain: centre, length, width and its turn from the x axis. */
+export const ROAD = { x: -276, z: -238, len: 250, w: 13, angle: 0.64 };
+
 function buildRoad(scene) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xb99f78, roughness: 1 });
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(250, 13), mat);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD.len, ROAD.w), mat);
   road.rotation.x = -Math.PI / 2;
-  road.rotation.z = 0.64;
-  road.position.set(-276, 0.05, -238);
+  road.rotation.z = ROAD.angle;
+  road.position.set(ROAD.x, 0.05, ROAD.z);
   road.receiveShadow = true;
   scene.add(road);
   // approach apron to the stairway

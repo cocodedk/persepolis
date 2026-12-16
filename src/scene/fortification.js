@@ -14,10 +14,10 @@ import { mergeStaticGroup } from './optimize.js';
  * the line runs on the hill.
  */
 /**
- * The wall is 4.5 m thick and its towers no deeper, so the street between the
- * buildings and the eastern wall keeps Iranica's 7.5 m beside the Treasury.
+ * The wall is 3 m thick and its towers no deeper, so the street between the buildings
+ * and the eastern wall keeps Iranica's 7.5-10 m beside the Treasury (its wall at x 138).
  */
-const FORT = { wallH: 7, towerRise: 5, wallT: 4.5, towerW: 8, towerStep: 45 };
+const FORT = { wallH: 7, towerRise: 5, wallT: 3, towerW: 8, towerStep: 45 };
 export const FORT_WALL_T = FORT.wallT;
 export const FORT_WALL_H = FORT.wallH;
 /** The hill line leaves the terrace's corners this far north and south, and turns south along HILL_X. */
@@ -64,7 +64,7 @@ export function buildFortification(parent, mats) {
   const towerH = FORT.wallH + FORT.towerRise;
   const merlons = [];
   const slots = [];
-  const placed = new Set();
+  const placed = [];
   // Footings go down to the real ground; the wall's crest never drops below the terrace,
   // so where the hill line crosses the moat and the valley edge it stands as a dam
   const ground = (r, x, z) => (r.terrace ? TERRACE.topY : hillHeight(x, z));
@@ -108,9 +108,8 @@ export function buildFortification(parent, mats) {
       const sx = alongX ? FORT.towerW : FORT.wallT;
       const sz = alongX ? FORT.wallT : FORT.towerW;
       // Where two runs meet, one corner tower serves both
-      const key = `${Math.round(tx)},${Math.round(tz)}`;
-      if (placed.has(key)) continue;
-      placed.add(key);
+      if (placed.some(([px, pz]) => Math.hypot(px - tx, pz - tz) < FORT.towerW)) continue;
+      placed.push([tx, tz]);
       const foot = r.terrace ? 0 : FOOTING;
       const by = ground(r, tx, tz) - foot;
       const ty = crest(r, tx, tz) + towerH;

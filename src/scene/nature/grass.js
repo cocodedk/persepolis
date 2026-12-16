@@ -9,7 +9,7 @@ const AREA = { x0: -560, x1: 145, z0: -420, z1: 420 };
 /** Grass is thickest at the terrace's foot, thinning to FLOOR_DENSITY by FALLOFF metres out. */
 const FALLOFF = 150;
 const FLOOR_DENSITY = 0.25;
-const ROAD_CLEAR = 8;
+const ROAD_CLEAR = 1;
 const BLADE = { w: 0.22, h: 0.9 };
 const BLADES = 5;
 const WIND = { speed: 1.6, sway: 0.18, scale: 0.05 };
@@ -48,7 +48,9 @@ function windMaterial(time) {
         `#include <begin_vertex>
         vec4 wp = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         float gust = sin(uTime * ${WIND.speed.toFixed(2)} + (wp.x + wp.z) * ${WIND.scale.toFixed(2)});
-        transformed.x += gust * ${WIND.sway.toFixed(2)} * position.y;`,
+        // The wind blows along world +x: turn that into the tuft's own frame
+        vec3 windLocal = normalize(transpose(mat3(instanceMatrix)) * vec3(1.0, 0.0, 0.0));
+        transformed.xz += windLocal.xz * gust * ${WIND.sway.toFixed(2)} * position.y;`,
       );
   };
   return mat;

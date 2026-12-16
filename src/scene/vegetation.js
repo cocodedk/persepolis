@@ -8,7 +8,7 @@ import { builtOn } from './nature/ground-rules.js';
 
 /** Plain trees keep this far from the river's banks and from the processional road. */
 const RIVER_CLEAR = 6;
-const ROAD_CLEAR = 28;
+const ROAD_CLEAR = 20;
 /** The plain west of the terrace's eastern edge; the hill begins beyond it. */
 const PLAIN = { x0: -520, x1: 130, z0: -470, z1: 490 };
 const COUNTS = { cypress: 130, palm: 40, riverPlanes: 46 };

@@ -43,11 +43,11 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Great Stairway:** double-reversed, 63 + 48 steps, 6.70 m long, 0.38 m tread (`great-stairway/config.js`). Matches Iranica; kept. The rise is 12 m ÷ 111 = 0.108 m against Iranica's 10 cm, because the 12 m terrace height is also sourced.
 - **Original south stair and foundation block:** about 14 m, blocked; the block is 7.20 × 2.50 m. Changed earlier.
 - **Fortification:**
-  - Mud-brick, a 7 m curtain, 4.5 m thick, with towers 5 m above it, a passage and spearhead slots, along the top of the Royal Hill. Changed.
-  - The hill line dams the moat where it leaves the terrace corners. The moat's outlet to the plain is not drawn.
+  - Mud-brick, a 7 m curtain, 3 m thick (estimated), with towers 5 m above it, a passage and spearhead slots, along the top of the Royal Hill. Changed.
+  - The hill line crosses the moat where it leaves the terrace corners; a culvert through the wall at each end lets the moat drain to the plain, as Iranica says (culvert size estimated).
   - **Decided:** "towers standing 5 m high" is read as 5 m above the wall.
   - **Decided:** the "triple wall" is Iranica's reading from the south (retaining wall, the Hadish and Treasury walls, the fortification). It needs no new object.
-- **Eastern street:** 320 m long and 7.5 m wide, Iranica's narrower figure. Added.
+- **Eastern street:** 320 m long, paved from the Treasury platform to the wall: 9 m from the Treasury's wall, 7 m from its platform, inside Iranica's 7.5-10 m. Added.
 - **Northeast Fortification chambers:** two rooms, each with a heap of tablets. Added; their size is estimated.
 - **Moat:** behind the eastern wall. Kept.
 - **Well:** 4.70 m square, 26 m deep, cut into a rock shelf on the hill above the moat. Added; its place is estimated, since Iranica gives none.
@@ -75,7 +75,9 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
   - **Plain and far ridges:** the Marvdasht plain (Iranica) as fields ringed by ranges. Kept; the field pattern is an estimate.
   - **Sky colours:** an artistic choice. Kept.
   - **Banners, road, apron, garden beds:** checked for overlaps. Kept.
-- **Review:** this round was not sent to oc-review, and the frame's draw-call count was not measured.
+- **Frame cost** (`752ed18`, measured with `renderer.info`): about 360 draw calls and 620k triangles in the overview, 212 calls inside the Apadana.
+- **Walks with the furniture loaded:** into the Apadana guardroom and along it, through the storerooms, up to both thrones, into the Treasury west hall and an archive chamber. All pass.
+- **Review:** oc-review of `21f1398..HEAD`; fixed in their own commit: buried street, road rule off the road, feet sliding against legs, doubled corner tower, wind bending tufts at random, second patrol without its offset. Bare numbers it listed in the nature and interior files are left as they are.
 
 ## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)
 
