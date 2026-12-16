@@ -1,18 +1,20 @@
 import * as THREE from 'three';
 import { seededRng } from '../../lib/math.js';
 import { riverX, RIVER_HALF_W } from './river.js';
+import { builtOn, TERRACE_BOX } from './ground-rules.js';
 
 /** Grass tufts on the plain around the terrace's foot and along the river, swaying in the wind. */
 const TUFTS = 9000;
 const AREA = { x0: -560, x1: 145, z0: -420, z1: 420 };
-const TERRACE_BOX = { x0: -152, x1: 152, z0: -229, z1: 229 };
-const APRON = { x0: -250, x1: -162, z0: -208, z1: -96 };
+/** Grass is thickest at the terrace's foot, thinning to FLOOR_DENSITY by FALLOFF metres out. */
+const FALLOFF = 150;
+const FLOOR_DENSITY = 0.25;
+const ROAD_CLEAR = 8;
 const BLADE = { w: 0.22, h: 0.9 };
 const BLADES = 5;
 const WIND = { speed: 1.6, sway: 0.18, scale: 0.05 };
 const HUE = { base: 0.16, spread: 0.07 };
 
-const inBox = (b, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
 
 /** A tuft: several thin blades leaning outward round the centre, tips lighter than roots. */
 function tuftGeometry() {
@@ -62,12 +64,13 @@ export function buildGrass(scene) {
   const d = new THREE.Object3D();
   const c = new THREE.Color();
   let n = 0;
-  for (let guard = 0; n < TUFTS && guard < TUFTS * 4; guard++) {
-    // Denser near the terrace: square the random offset toward its foot
-    const u = rng() ** 1.6;
-    const x = AREA.x1 - u * (AREA.x1 - AREA.x0);
+  for (let guard = 0; n < TUFTS && guard < TUFTS * 8; guard++) {
+    const x = AREA.x0 + rng() * (AREA.x1 - AREA.x0);
     const z = AREA.z0 + rng() * (AREA.z1 - AREA.z0);
-    if (inBox(TERRACE_BOX, x, z) || inBox(APRON, x, z)) continue;
+    if (builtOn(x, z, ROAD_CLEAR)) continue;
+    const b = TERRACE_BOX;
+    const dist = Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
+    if (rng() > Math.max(FLOOR_DENSITY, 1 - dist / FALLOFF)) continue;
     if (Math.abs(x - riverX(z)) < RIVER_HALF_W - 4) continue;
     d.position.set(x, 0, z);
     d.rotation.set(0, rng() * Math.PI * 2, 0);

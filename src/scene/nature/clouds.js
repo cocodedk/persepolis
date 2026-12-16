@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { seededRng } from '../../lib/math.js';
 
 /**
@@ -42,8 +43,8 @@ export function buildClouds(scene) {
   group.name = 'clouds';
   group.userData.walkThrough = true;
   for (let i = 0; i < CLOUDS; i++) {
-    const cloud = new THREE.Group();
-    for (const g of cloudGeometry(rng)) cloud.add(new THREE.Mesh(g, mat));
+    // One mesh per cloud keeps the draw calls down
+    const cloud = new THREE.Mesh(mergeGeometries(cloudGeometry(rng)), mat);
     const a = rng() * Math.PI * 2;
     const r = RING.rMin + rng() * (RING.rMax - RING.rMin);
     cloud.position.set(Math.cos(a) * r, RING.yMin + rng() * (RING.yMax - RING.yMin), Math.sin(a) * r);

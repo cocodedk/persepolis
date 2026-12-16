@@ -4,14 +4,13 @@ import { TERRACE } from '../config/constants.js';
 import { hillHeight } from './terrain.js';
 import { cypressGeometry, planeGeometry, palmGeometry } from './nature/tree-shapes.js';
 import { riverX, RIVER_HALF_W } from './nature/river.js';
+import { builtOn } from './nature/ground-rules.js';
 
-/** Plain trees keep this far from the river's banks and off the stair apron and the processional road. */
+/** Plain trees keep this far from the river's banks and from the processional road. */
 const RIVER_CLEAR = 6;
-const APRON = { x0: -250, x1: -162, z0: -208, z1: -96 };
 const ROAD_CLEAR = 28;
 /** The plain west of the terrace's eastern edge; the hill begins beyond it. */
 const PLAIN = { x0: -520, x1: 130, z0: -470, z1: 490 };
-const TERRACE_BOX = { x0: -170, x1: 140, z0: -242, z1: 242 };
 const COUNTS = { cypress: 130, palm: 40, riverPlanes: 46 };
 /** The river's plane trees run this far past the plain at each end. */
 const RIVER_REACH = 200;
@@ -21,10 +20,8 @@ const BED_COLOR = 0x5f7548;
 const BED_H = 0.35;
 
 const groundY = (x, z) => (x > TERRACE.halfWidth ? hillHeight(x, z) : 0);
-const inBox = (b, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
-const onRoad = (x, z) => Math.abs(z + 232 - 0.72 * (x + 254)) < ROAD_CLEAR && x > -330 && x < -140;
 const inRiver = (x, z) => Math.abs(x - riverX(z)) < RIVER_HALF_W + RIVER_CLEAR;
-const clear = (x, z) => !inBox(TERRACE_BOX, x, z) && !inBox(APRON, x, z) && !onRoad(x, z) && !inRiver(x, z);
+const clear = (x, z) => !builtOn(x, z, ROAD_CLEAR) && !inRiver(x, z);
 
 /** Trees on the terrace: avenues by the Gate and Apadana, the gardens of the southern courts. */
 const TERRACE_CYPRESS = [

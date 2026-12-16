@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PLAN } from '../../config/constants.js';
 import { seededRng } from '../../lib/math.js';
 import { buildThroneSet } from './throne.js';
+import { mergeStaticGroup } from '../optimize.js';
 import { makeRugTexture } from './rug-texture.js';
 
 /**
@@ -13,7 +14,7 @@ import { makeRugTexture } from './rug-texture.js';
  * chosen between the column rows.
  */
 const FACING_NORTH = Math.PI;
-const THRONES = [
+export const THRONES = [
   { x: PLAN.apadana.x, z: PLAN.apadana.z + 20 },
   { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6 },
 ];
@@ -21,9 +22,12 @@ const TREASURY_WEST_HALL = { x: 52, z: PLAN.treasury.z };
 const TABLETS = { count: 750, w: 0.07, h: 0.03, d: 0.05, spread: 1.4, color: 0x9a7a58 };
 /** Storage jars in lines between the hall's column rows. */
 const JARS = { rows: [-6.2, 6.2], z: [-15, -9, -3, 3, 9, 15], per: 5, gap: 0.8, r: 0.32, h: 1.1, color: 0x9c6a44 };
+/** The halls' centres sit this far from their PLAN anchors (tachara.js hallCz 20, hadish.js hallCz 60). */
+const TACHARA_HALL_DZ = 2;
+const HADISH_HALL_DZ = -2;
 const RUGS = [
-  { x: PLAN.tachara.x, z: PLAN.tachara.z, w: 2.8, d: 10 },
-  { x: PLAN.hadish.x, z: PLAN.hadish.z, w: 3, d: 14 },
+  { x: PLAN.tachara.x, z: PLAN.tachara.z + TACHARA_HALL_DZ, w: 2.8, d: 10 },
+  { x: PLAN.hadish.x, z: PLAN.hadish.z + HADISH_HALL_DZ, w: 3, d: 14 },
 ];
 const RUG_T = 0.03;
 /** Floors are found by casting down from below the roofs. */
@@ -35,7 +39,7 @@ function underRoof(obj) {
   return false;
 }
 
-function floorFinder(scene) {
+export function floorFinder(scene) {
   scene.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
   const down = new THREE.Vector3(0, -1, 0);
@@ -98,6 +102,8 @@ export function furnishInteriors(scene, mats) {
   const floorAt = floorFinder(scene);
   for (const t of THRONES) {
     const set = buildThroneSet(mats);
+    // Merge while the set is still untransformed: the merge bakes world matrices
+    mergeStaticGroup(set);
     set.position.set(t.x, floorAt(t.x, t.z), t.z);
     set.rotation.y = FACING_NORTH;
     group.add(set);

@@ -1,16 +1,29 @@
 import * as THREE from 'three';
+import { hillHeight } from '../terrain.js';
 
 /**
  * Birds with beating wings: swallows skimming low over the plain and the terrace, and
  * kites wheeling high over the Royal Hill on the updraught (flocks and paths estimated).
  */
 const FLOCKS = [
-  { name: 'kites', count: 6, centre: [230, 0, 20], radius: [50, 110], height: [75, 110], speed: 0.09, flap: 2.2, glide: 0.75, size: 1.6, color: 0x4a3a2a },
-  { name: 'swallows', count: 18, centre: [-60, 0, -40], radius: [40, 160], height: [18, 40], speed: 0.35, flap: 14, glide: 0.2, size: 0.45, color: 0x1e2230 },
+  { name: 'kites', count: 6, centre: [260, 0, 20], radius: [40, 90], height: [30, 60], speed: 0.09, flap: 2.2, glide: 0.75, size: 1.6, color: 0x4a3a2a },
+  { name: 'swallows', count: 18, centre: [-60, 0, -40], radius: [40, 160], height: [44, 60], speed: 0.35, flap: 14, glide: 0.2, size: 0.45, color: 0x1e2230 },
 ];
 /** How far a wing swings up and down while flapping, in radians. */
 const WING_SWING = 0.7;
 const STRETCH = 1.25;
+/** A flock's height range is measured above the highest ground under each orbit; swallows keep above the roofs (about 37 m). */
+const ORBIT_SAMPLES = 32;
+
+/** The highest ground under a circling bird's orbit. */
+function orbitGround(centre, radius) {
+  let top = 0;
+  for (let k = 0; k < ORBIT_SAMPLES; k++) {
+    const a = (k / ORBIT_SAMPLES) * Math.PI * 2;
+    top = Math.max(top, hillHeight(centre[0] + Math.cos(a) * radius, centre[2] + Math.sin(a) * radius * STRETCH));
+  }
+  return top;
+}
 
 function bodyGeometry() {
   return new THREE.ConeGeometry(0.16, 1.1, 5).rotateX(Math.PI / 2);
@@ -37,11 +50,15 @@ function flock(spec, group) {
     const t = i / spec.count;
     birds.push({
       radius: spec.radius[0] + ((i * 7) % spec.count) / spec.count * (spec.radius[1] - spec.radius[0]),
-      height: spec.height[0] + ((i * 5) % spec.count) / spec.count * (spec.height[1] - spec.height[0]),
+      height: 0,
       phase: t * Math.PI * 2,
       dir: i % 3 === 0 ? -1 : 1,
       speed: spec.speed * (0.8 + ((i * 3) % 5) * 0.1),
     });
+  }
+  for (const [i, b] of birds.entries()) {
+    const lift = spec.height[0] + ((i * 5) % spec.count) / spec.count * (spec.height[1] - spec.height[0]);
+    b.height = orbitGround(spec.centre, b.radius) + lift;
   }
   return { spec, meshes, birds };
 }
