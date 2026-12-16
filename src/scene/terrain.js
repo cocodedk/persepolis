@@ -158,7 +158,7 @@ function buildFarRidges(scene) {
 }
 
 /** The processional road across the plain: centre, length, width and its turn from the x axis. */
-export const ROAD = { x: -276, z: -238, len: 250, w: 13, angle: 0.64 };
+export const ROAD = { x: -276, z: -238, len: 250, w: 13, angle: -0.64 };
 
 function buildRoad(scene) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xb99f78, roughness: 1 });
