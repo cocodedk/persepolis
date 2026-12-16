@@ -39,31 +39,32 @@ measures (Gate, Hundred Columns), the Tachara's height above the Apadana, the 26
 
 Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.txt`. Every reading choice below is decided; none waits on anyone.
 
-- **Terrace platform:** 300 × 455 m, retaining walls 12 m on the north and west with stepped crenellations. Kept.
-- **Great Stairway:** double-reversed, 63 + 48 steps, 6.70 m long, 0.38 m tread (`great-stairway/config.js`). Matches Iranica; kept. The rise is 12 m ÷ 111 = 0.108 m against Iranica's 10 cm, because the 12 m terrace height is also sourced.
-- **Original south stair and foundation block:** about 14 m, blocked; the block is 7.20 × 2.50 m. Changed earlier.
+- **Terrace platform:** 300 × 455 m, retaining walls 12 m on the north and west with stepped crenellations. Iranica: "some 300 x 455 m"; "rose some 12 m above the ground, and had a battlement of multi-stepped crenellations". Kept.
+- **Great Stairway:** double-reversed, 63 + 48 steps, 6.70 m long, 0.38 m tread (`great-stairway/config.js`). Iranica: "Each step is 6.70 m long, 10 cm high, and 38 cm wide." Kept. The rise is 12 m ÷ 111 = 0.108 m against Iranica's 10 cm, because the 12 m terrace height is also sourced.
+- **Original south stair and foundation block:** about 14 m, blocked; the block is 7.20 × 2.50 m. Iranica: "a staircase some 14 m long"; "a huge rectangular block measuring 7.20 x2.50 m". Changed earlier.
 - **Fortification:**
+  - Iranica: "a curtain wall some 7 m in height and provided at intervals with towers standing 5 m high and a passageway running through the entire line".
   - Mud-brick, a 7 m curtain, 3 m thick (estimated), with towers 5 m above it, a passage and spearhead slots, along the top of the Royal Hill. Changed.
   - The hill line crosses the moat where it leaves the terrace corners; a culvert through the wall at each end lets the moat drain to the plain, as Iranica says (culvert size estimated).
   - **Decided:** "towers standing 5 m high" is read as 5 m above the wall.
   - **Decided:** the "triple wall" is Iranica's reading from the south (retaining wall, the Hadish and Treasury walls, the fortification). It needs no new object.
-- **Eastern street:** 320 m long, paved from the Treasury platform to the wall: 9 m from the Treasury's wall, 7 m from its platform, inside Iranica's 7.5-10 m. Added.
-- **Northeast Fortification chambers:** two rooms, each with a heap of tablets. Added; their size is estimated.
-- **Moat:** behind the eastern wall. Kept.
-- **Well:** 4.70 m square, 26 m deep, cut into a rock shelf on the hill above the moat. Added; its place is estimated, since Iranica gives none.
+- **Eastern street:** Iranica: "A street 320 m long and 7.5-10 m wide separated the buildings on the Terrace from the eastern fortification". 320 m long; 9 m between the Treasury's wall and the fortification, paved from the Treasury's 2 m platform edge. Added.
+- **Northeast Fortification chambers:** Iranica: "in two chambers of the Northeast Fortification of a part of the Persepolis Archive". Two rooms, each with a heap of tablets. Added; their size is estimated.
+- **Moat:** Iranica: "a deep moat dug behind the eastern fortification wall and eventually into the plain". Behind the eastern wall, with culverts out at both ends. Kept.
+- **Well:** Iranica: "A well 26 m deep and measuring 4.70 x 4.70 m at the opening was cut into the rock of the hill". 4.70 m square, 26 m deep, cut into a rock shelf on the hill above the moat. Added; its place is estimated, since Iranica gives none.
 - **Gate of All Nations:** benches, the usher's stand, the east bulls, glazed panels. Changed earlier.
 - **Apadana:** walls, windows, towers, stairs, south range. Changed earlier.
   - Throne set and guards. Added.
-  - Storage jars and a guardroom with benches and a spear rack in the south range. Added.
+  - Storage jars and a guardroom with benches and a spear rack in the south range. Iranica: "a series of storage and guardrooms on the south". Added.
 - **Tripylon:** stair head, hall, east corridor and stair. Changed earlier. A rug. Added.
 - **Hall of 100 Columns:** portico bulls, vestibules, annexes, windows and niches. Changed earlier.
   - Throne set, scaled to its 6.4 m bay, and guards. Added.
 - **Tachara:** doors, side rooms, windows, plinths, floor. Changed earlier. A rug. Added.
 - **Hadish:** doors, windows, apartments, towers, balcony stairs. Changed earlier. A rug. Added.
 - **Palace H:** battlements with horns, reliefs. Changed earlier. A rug. Added.
-- **Treasury:** 120 × 72 m. Changed earlier. The tablet heap and jars in the west hall. Added.
+- **Treasury:** 120 × 72 m. Iranica: "a treasury along a west-east long axis (120 x 60 m), but he later enlarged it northwards"; the 72 m is the enlarged depth. Changed earlier. The tablet heap and jars in the west hall. Added.
 - **Harem:** portico, monolith pillars, apartments. Changed earlier. A rug in the hall. Added.
-- **Unfinished Gate:** at the end of the 92 m Army Street. Changed earlier.
+- **Unfinished Gate:** at the end of Army Street, 92 m by 9.70 m (`ARMY_STREET`). Iranica: "a passageway 92 m long and 9.70 m wide (called “Army Street”), which led to the “Unfinished Gate”". Changed earlier.
 - **Royal tombs:** Artaxerxes III's overlooks the Hundred Columns; Artaxerxes II's overlooks the south-east corner. Façades follow the Tachara's, as Iranica says. Kept.
 - **Other side rooms:** **decided** left empty, because Iranica names no contents for them.
 - **People:**
@@ -74,7 +75,7 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
   - **Sun:** Nowruz at latitude 29.9° N gives the sun 60° high at noon, rising due east at 6 and setting due west at 18. `src/lib/sun.js` gives about 61°, from east at 6 to west at 18. Kept.
   - **Plain and far ridges:** the Marvdasht plain (Iranica) as fields ringed by ranges. Kept; the field pattern is an estimate.
   - **Sky colours:** an artistic choice. Kept.
-  - **Banners, road, apron, garden beds:** checked for overlaps. Kept.
+  - **Banners, road, apron, garden beds:** checked for overlaps; the road was turned so it leads into the stairway apron (seen from above). Changed.
 - **Frame cost** (`752ed18`, measured with `renderer.info`): about 360 draw calls and 620k triangles in the overview, 212 calls inside the Apadana.
 - **Walks with the furniture loaded** (rerun at the review-fix commit): into the Apadana guardroom and along it, through the storerooms, up to both thrones (Hundred Columns dais at 0.8), into the Treasury west hall and an archive chamber. All pass.
 - **Corners:** the hill line's inner face now meets the terrace corner (its offset is half the wall's thickness); seen from above at the north-east and south-east corners.
