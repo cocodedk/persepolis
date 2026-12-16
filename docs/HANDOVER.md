@@ -35,12 +35,45 @@ checked against it; what changed and which sizes are estimates is listed in the 
 measures (Gate, Hundred Columns), the Tachara's height above the Apadana, the 26 m well
 (Iranica gives no place for it), and the Tachara's sixth (north-west) doorway.
 
+## Object inventory (2026-12-16): each object, its check, and the result
+
+Checked against Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.txt`.
+
+- **Terrace platform:** 300 × 455 m, retaining walls 12 m on the north and west with stepped crenellations. Kept.
+- **Great Stairway:** a double-reversed stair at the north-west corner. Kept.
+- **Original south stair and foundation block:** about 14 m, blocked; the block is 7.20 × 2.50 m. Changed earlier this session.
+- **Fortification:**
+  - Mud-brick, a 7 m curtain with towers, a passage and spearhead slots, running along the top of the Royal Hill. Changed.
+  - The hill line now dams the moat at the corners. Changed.
+  - Open: whether the towers are 5 m tall or 5 m above the wall.
+  - Open: the "triple wall" seen from the south.
+- **Eastern street:** 320 m long, drawn 7 m wide instead of Iranica's 7.5–10 m because the Treasury leaves no more room. Added.
+- **Northeast Fortification chambers:** two rooms holding tablet heaps. Added.
+- **Moat and well:**
+  - The moat runs behind the eastern wall. Kept.
+  - The 26 m well: Iranica gives no place for it. Open.
+- **Gate, Apadana, Tripylon, Hundred Columns, Tachara, Hadish, Palace H, Treasury, Harem, Unfinished Gate, tombs:** the review of every building against its Iranica entry is listed in the PR. Changed where it differed.
+  - The tombs: Artaxerxes III's overlooks the Hundred Columns and Artaxerxes II's the south-east corner. Kept.
+- **Interiors:**
+  - **Thrones:** a throne set and its guards in the Apadana and the Hundred Columns. Added.
+  - **Treasury and archive:** tablets in the Treasury and the archive chambers. Added.
+  - **Rugs:** in the Tachara, Hadish, Tripylon, Harem hall and Palace H. Added; estimated.
+  - **Gate:** benches and the usher's stand. Kept.
+  - **Still empty:** the side and storage rooms. Open.
+- **People:**
+  - **Delegations:** Persian ushers lead Median delegates carrying gifts. Changed.
+  - **Guards:** Persians and Medes with spears, quivers and shields, at the posts, the thrones and on the wall. Changed.
+- **Nature:**
+  - **Trees, river, grass, clouds, birds, hill:** redrawn. Changed.
+  - **Not reviewed by eye:** the field texture, the far ridges, and the sky and sun.
+  - **Banners, road, apron and garden beds:** checked for overlaps only. Kept.
+
 ## Fortification, setting, interiors and guards (`21f1398`…`24e7c24`)
 
-- **Fortification** (`src/scene/fortification.js`): the mud-brick line on the terrace's south and east and over the Royal Hill (hill line x 300, estimated), stepping with `hillHeight`, spearhead slots. Open: Iranica's "towers standing 5 m high" is built as 5 m above the 7 m wall. Iranica also names a 320 m street between the buildings and the eastern wall, and two tablet chambers in the Northeast Fortification; neither is modelled.
+- **Fortification** (`src/scene/fortification.js`): the mud-brick line on the terrace's south and east and over the Royal Hill (hill line x 300, estimated), stepping with `hillHeight`, spearhead slots. Open: Iranica's "towers standing 5 m high" is built as 5 m above the 7 m wall. The 320 m eastern street and the two Northeast Fortification archive chambers are in `src/scene/fortification-rooms.js`.
 - **Nature** (`src/scene/nature/`): tree shapes, the river (its course is shared through `riverX`), wind-blown grass, a ring of clouds, flapping birds kept above roofs and hill, and the hill's rocks and scrub; `ground-rules.js` keeps plants off the terrace, stairs, apron and road.
 - **People** (`src/scene/people/`): `figure.js` dresses Persians and Medes as on the reliefs; `guards.js` places the guard posts, throne guards and the wall patrol.
-- **Interiors** (`src/scene/interior/`): thrones with canopy, Royal Glory and incense burners in the Apadana and Hundred Columns; the Treasury's tablet heap and jars; rugs. Floors are found by raycast (`floorFinder`). Not furnished: the Tripylon, Harem, Palace H and the side rooms.
+- **Interiors** (`src/scene/interior/`): thrones with canopy, Royal Glory and incense burners in the Apadana and Hundred Columns; the Treasury's tablet heap and jars; rugs. Floors are found by raycast (`floorFinder`). Not furnished: the side and storage rooms.
 
 ## Walk mode (commits `70ea630`, `2ebd4dc`)
 
