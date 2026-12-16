@@ -94,6 +94,9 @@ export const FLIGHT = {
   labelsY: 13,
   tourStepMs: 1750,
   introDuration: 2.4,
+  /** Seconds to fly back to the overview after waking or leaving walk mode. */
+  wakeS: 2.2,
+  returnS: 1.6,
 };
 
 export const SOURCE_NOTE =

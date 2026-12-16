@@ -31,12 +31,7 @@ export function createWalkMode({ stage, canvas, onChange }) {
       hidden.push(o);
       return;
     }
-    if (o.isMesh) {
-      // A bounding box lets each ray reject the mesh before testing triangles.
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-      solids.push(o);
-    }
+    if (o.isMesh) solids.push(o);
     for (const c of o.children) collect(c, solids);
   }
 
@@ -53,7 +48,7 @@ export function createWalkMode({ stage, canvas, onChange }) {
     camera.updateProjectionMatrix();
     const solids = [];
     collect(scene, solids);
-    walker.enter(solids, WALK.start);
+    walker.enter(solids);
     lockPointer();
     onChange(true);
   }
@@ -102,7 +97,6 @@ export function createWalkMode({ stage, canvas, onChange }) {
 
   return {
     exit,
-    toggle: () => (active ? exit() : enter()),
     set: (walking) => (walking ? enter() : exit()),
     update,
     walk: (metres, turnDeg) => ({ ...walker.walkFor(metres, turnDeg), ...walker.pose }),

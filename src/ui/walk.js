@@ -14,7 +14,7 @@ export function createWalker(camera) {
   const origin = new THREE.Vector3();
   const dir = new THREE.Vector3();
   let all = [];
-  let spheres = [];
+  let boxes = [];
   let solids = [];
   let yaw = 0;
   let pitch = 0;
@@ -28,7 +28,6 @@ export function createWalker(camera) {
 
   function hitsWall(dx, dz) {
     const len = Math.hypot(dx, dz);
-    if (len === 0) return false;
     dir.set(dx / len, 0, dz / len);
     ray.far = len + WALK.radius;
     for (const h of WALK.bodyRays) {
@@ -50,7 +49,7 @@ export function createWalker(camera) {
   /** One sub-step with wall sliding: the full step, else each axis alone. Returns metres moved. */
   function move(dx, dz) {
     // Ray only against meshes whose bounds reach the walker.
-    solids = all.filter((_, i) => spheres[i].distanceToPoint(feet) < WALK.nearMargin);
+    solids = all.filter((_, i) => boxes[i].distanceToPoint(feet) < WALK.nearMargin);
     const x0 = feet.x;
     const z0 = feet.z;
     if (!tryStep(dx, dz) && !(dx && tryStep(dx, 0)) && dz) tryStep(0, dz);
@@ -83,13 +82,12 @@ export function createWalker(camera) {
   }
 
   return {
-    enter(meshes, start) {
+    /** Start walking among `meshes`; `start` defaults to the foot of the Great Stairway. */
+    enter(meshes, start = WALK.start) {
       all = meshes;
-      spheres = meshes.map((m) => {
-        if (m.isInstancedMesh) m.computeBoundingSphere();
-        const s = (m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere).clone();
-        return s.applyMatrix4(m.matrixWorld);
-      });
+      // A geometry bounding box lets each ray reject a mesh before testing triangles.
+      for (const m of meshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      boxes = meshes.map((m) => new THREE.Box3().setFromObject(m));
       solids = meshes;
       yaw = start.yaw;
       pitch = 0;
@@ -105,8 +103,10 @@ export function createWalker(camera) {
     },
     /** forward/right are -1..1 intents for this frame. */
     update(dt, forward, right, run) {
-      if (!forward && !right) return;
-      stride(forward, right, (run ? WALK.runSpeed : WALK.speed) * dt);
+      const len = Math.hypot(forward, right);
+      if (!len) return;
+      // Normalised so a diagonal is no faster than a straight walk.
+      stride(forward / len, right / len, (run ? WALK.runSpeed : WALK.speed) * dt);
       syncCamera();
     },
     /** Turn by `turnDeg`, then walk `metres` (negative walks back); for the walk tool. */

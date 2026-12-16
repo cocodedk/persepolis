@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createStage } from './scene/setup.js';
 import { createWorld } from './scene/world.js';
 import { MONUMENTS, MONUMENT_BY_ID } from './config/monuments.js';
-import { CAMERA, MAX_FRAME_DT, MAX_MOVE_DT } from './config/constants.js';
+import { CAMERA, FLIGHT, MAX_FRAME_DT, MAX_MOVE_DT } from './config/constants.js';
 import { HOUR_RANGE } from './lib/sun.js';
 import { clamp } from './lib/math.js';
 import { createHud } from './ui/hud.js';
@@ -50,14 +50,14 @@ const walkMode = createWalkMode({
     if (on) {
       flyer.cancel();
       closeInfo();
-    } else flyer.flyTo(overviewPreset, 1.6);
+    } else flyer.flyTo(overviewPreset, FLIGHT.returnS);
   },
 });
 
 function dismissOnWake() {
   if (!intro || intro.dismissed) return;
   intro.hide();
-  flyer.flyTo(overviewPreset, reduced ? 0.01 : 2.2);
+  flyer.flyTo(overviewPreset, FLIGHT.wakeS);
 }
 
 function selectMonument(id, { fly = true, fromTour = false } = {}) {
@@ -122,8 +122,8 @@ hud = createHud({
   onToggleLabels: () => setLabels(!state.labels),
   onToggleRoofs: () => setRoofs(!state.roofs),
   // Leaving walk mode already flies back to the overview.
-  onReset: () => (walkMode.active ? walkMode.exit() : flyer.flyTo(overviewPreset, 1.6)),
-  onToggleWalk: () => walkMode.toggle(),
+  onReset: () => (walkMode.active ? walkMode.exit() : flyer.flyTo(overviewPreset, FLIGHT.returnS)),
+  onToggleWalk: () => walkMode.set(!walkMode.active),
   onCloseInfo: closeInfo,
   onPrev: () => {
     dismissOnWake();
@@ -138,7 +138,7 @@ hud = createHud({
 });
 
 intro = createIntro(() => {
-  flyer.flyTo(overviewPreset, reduced ? 0.01 : 2.2);
+  flyer.flyTo(overviewPreset, FLIGHT.wakeS);
 });
 
 applyHour(state.hour);
