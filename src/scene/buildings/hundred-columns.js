@@ -114,12 +114,12 @@ export function buildHundredColumns(scene, mats) {
   addGlazeBand(g, xe + wallT / 2 + 0.08, gy, cz, 60, 1.6, 0.14, Math.PI / 2, mats, 2.4);
 
   // Colossal bulls flanking the northern portico
-  // Iranica: the portico's flanking pillars carry bull foreparts projecting north.
+  // Iranica: the portico's flanking pillars carry bull foreparts (protomes) projecting north.
   // The pillars continue the side walls to just past the front column row.
   const pillarFront = PORTICO_FRONT_Z - PILLAR_LEAD;
   for (const x of [xw, xe]) {
     addBox(g, wallT, wallH, zn - pillarFront, mats.plaster, x, floorY + wallH / 2, (zn + pillarFront) / 2, 4);
-    addLamassu(g, mats, { x, y: floorY, z: pillarFront + BULL_SET_IN, rotY: Math.PI, scale: 1.0 });
+    addLamassu(g, mats, { x, y: floorY, z: pillarFront + BULL_SET_IN, rotY: Math.PI, kind: 'protome' });
   }
 
   // Northern approach stair with sculpted side panels
