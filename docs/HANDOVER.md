@@ -10,7 +10,7 @@ Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
 
 1. **Done 2026-12-16:** the 13 former false doorways now open into rooms (Babak: "let
    the area become accessible"): the blocks behind them are four-wall `addHollowBlock`s,
-   and the Hadish corner towers moved to the apartments' outer corners. All 56 doorways
+   and the Hadish corner towers moved to the apartments' outer corners. All 54 doorways
    and 17 flights are walked by `tests/walkable.test.mjs` (about 1 s).
 2. **oc-review of `0650bae..6664857` was still running** when the session stopped
    (deepseek-v4.1-flash#max). If its log `/tmp/oc-review-0650bae..6664857.*.log` is gone,
