@@ -81,9 +81,9 @@ function buildHill(scene) {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const low = new THREE.Color('#7d6959');
-  const mid = new THREE.Color('#987d68');
-  const high = new THREE.Color('#b3947b');
+  const low = new THREE.Color('#857766');
+  const mid = new THREE.Color('#9a8e7e');
+  const high = new THREE.Color('#b4ab9c');
   const scrub = new THREE.Color('#6b7250');
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
@@ -97,8 +97,9 @@ function buildHill(scene) {
     tmp.copy(low).lerp(mid, smoothstep(0.04, 0.42, t)).lerp(high, smoothstep(0.42, 0.85, t));
     const n = Math.sin(x * 0.11 + z * 0.13) * 0.5 + 0.5;
     if (h < 27 && x < 235) tmp.lerp(scrub, 0.3 + n * 0.32);
-    const band = 0.5 + 0.5 * Math.sin(h * 0.5 + x * 0.012 + z * 0.02);
-    tmp.multiplyScalar(0.86 + band * 0.17 + (n > 0.58 ? 0.04 : 0));
+    // Limestone beds: thin bands that follow the height, broken by the ridge noise
+    const band = 0.5 + 0.5 * Math.sin(h * 0.9 + x * 0.012 + z * 0.02);
+    tmp.multiplyScalar(0.84 + band * 0.2 + (n > 0.58 ? 0.04 : 0));
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
     colors[i * 3 + 2] = tmp.b;

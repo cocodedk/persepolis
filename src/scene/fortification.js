@@ -15,8 +15,8 @@ import { mergeStaticGroup } from './optimize.js';
  */
 const FORT = { wallH: 7, towerRise: 5, wallT: 5, towerW: 8, towerStep: 45 };
 /** The hill line leaves the terrace's corners this far north and south, and turns south along HILL_X. */
-const HILL_OFFSET = 3;
-const HILL_X = 300;
+export const HILL_OFFSET = 3;
+export const HILL_X = 300;
 /** Hill walls step with the ground in runs this long, footed this deep. */
 const HILL_STEP = 6;
 const FOOTING = 3;
