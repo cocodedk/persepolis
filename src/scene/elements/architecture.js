@@ -109,6 +109,7 @@ export function flightGeometry(length, width, height, steps) {
 export function addFlight(parent, { length, width, height, steps, mat, origin, rotY = 0 }) {
   const geo = flightGeometry(length, width, height, steps);
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'flight';
   mesh.position.set(origin[0], origin[1], origin[2]);
   mesh.rotation.y = rotY;
   mesh.castShadow = true;
@@ -158,6 +159,7 @@ export function addDoorway(parent, opts) {
     door = 'open', cornice = true, depth = 0.9, dark = true, blind = false,
   } = opts;
   const g = new THREE.Group();
+  g.name = blind ? 'doorway-blind' : 'doorway';
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   const jamb = 0.95 * depth;
