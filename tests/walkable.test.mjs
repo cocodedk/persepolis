@@ -50,7 +50,7 @@ const site = await buildSite();
 
 test('every real doorway can be walked through from one side or the other', () => {
   const { doors, walker, solids } = site;
-  assert.equal(doors.length, 54);
+  assert.equal(doors.length, 53);
   const blocked = [];
   for (const d of doors) {
     const p = d.getWorldPosition(new THREE.Vector3());
@@ -69,7 +69,7 @@ test('every real doorway can be walked through from one side or the other', () =
 
 test('every stair flight can be climbed to its top', () => {
   const { flights, walker, solids } = site;
-  assert.equal(flights.length, 17);
+  assert.equal(flights.length, 19);
   const blocked = [];
   for (const f of flights) {
     const box = new THREE.Box3().setFromBufferAttribute(f.geometry.attributes.position);

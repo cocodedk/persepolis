@@ -2,13 +2,12 @@ import * as THREE from 'three';
 import { PLAN, TERRACE } from '../../config/constants.js';
 import {
   addBox, addPlatform, addWallWithOpenings, addDoorway, addGlazeBand,
-  addCrenellations, addFlight, reliefPanel,
+  addCrenellations, reliefPanel,
 } from '../elements/architecture.js';
 import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, range } from '../elements/column.js';
-
-/** Parapet under the merlons on the west and east stair landings. */
-const LANDING_PARAPET_H = 0.7;
+import { addNiche } from '../elements/niche.js';
+import { buildHadishStairs } from './hadish-stairs.js';
 
 /** Floor 18 m above the plain on the terrace's bedrock high point (Iranica): 12 m terrace + 6 m. */
 const PODIUM_H = 6;
@@ -21,6 +20,21 @@ const PODIUM_H = 6;
 const TOWER_W = 6;
 const TOWER_CAP_W = 6.4;
 const DOOR_SHIFT = 1.6;
+
+// Iranica: one doorway south to the balcony, a pair north to the portico, two more to
+// the apartments; nineteen windows and four niches; each apartment a four-columned
+// hall; two plain stairs beside the balcony down to the Harem. Sizes are estimates.
+const COLUMN_H = 10;
+const NORTH_DOOR = { offset: 4, width: 3.2, height: 7 };
+const SOUTH_DOOR = { width: 2.6, height: 6.4 };
+const OPENING = { width: 1.2, height: 3, sill: 2.2 };
+const WINDOWS = {
+  north: [-9.5, -7.3, -1.6, 0, 1.6, 7.3, 9.5],
+  south: [-9.7, -8, -6.1, -4.2, -2.3, 2.3, 4.2, 6.1, 8, 9.7],
+  side: [9],
+};
+const SIDE_NICHES = [-9, -5];
+const APARTMENT_COLS = { dx: 1.8, dz: 3.4, h: 6.8 };
 
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
@@ -35,8 +49,8 @@ export function buildHadish(scene, mats) {
   const hallCz = 60;
   const half = 11.5;
   const wallT = 2.4;
-  const wallH = 9.5;
-  const colH = 10;
+  const wallH = COLUMN_H;
+  const colH = COLUMN_H;
 
   const platW = 48;
   addPlatform(g, { x: cx, z: cz, w: platW, d: 62, topY: floorY, baseY, mat: mats.stone, tile: 6 });
@@ -51,31 +65,37 @@ export function buildHadish(scene, mats) {
     axis: 'x', fixed: zn, from: xw - wallT / 2, to: xe + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
-      { center: cx - 5, width: 3.2, height: 7 },
-      { center: cx + 5, width: 3.2, height: 7 },
+      ...[-1, 1].map((s) => ({ center: cx + s * NORTH_DOOR.offset, ...NORTH_DOOR })),
+      ...WINDOWS.north.map((o) => ({ center: cx + o, ...OPENING })),
     ],
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: zs, from: xw - wallT / 2, to: xe + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
     openings: [
-      { center: cx - 5, width: 2.6, height: 6.4 },
-      { center: cx + 5, width: 2.6, height: 6.4 },
+      { center: cx, ...SOUTH_DOOR },
+      ...WINDOWS.south.map((o) => ({ center: cx + o, ...OPENING })),
     ],
   });
   for (const [fixed, side] of [[xw, -1], [xe, 1]]) {
     addWallWithOpenings(g, {
       axis: 'z', fixed, from: zn - wallT / 2, to: zs + wallT / 2,
       thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
-      openings: [{ center: hallCz, width: 3.0, height: 6.8 }],
+      openings: [{ center: hallCz, width: 3.0, height: 6.8 }, ...WINDOWS.side.map((o) => ({ center: hallCz + o, ...OPENING }))],
     });
     addDoorway(g, {
       x: fixed + side * (wallT / 2 + 0.05), y: floorY, z: hallCz, width: 3.0, height: 6.8,
       rotY: side * Math.PI / 2, mats, door: 'gold', depth: 0.55,
     });
+    for (const o of SIDE_NICHES) {
+      addNiche(g, mats, {
+        x: fixed - side * wallT / 2, y: floorY + OPENING.sill, z: hallCz + o,
+        along: 'z', width: OPENING.width, height: OPENING.height,
+      });
+    }
   }
 
-  // 36-column hall, 12-column north portico and 4 balcony columns
+  // 36-column hall and 12-column north portico
   const hallPts = [];
   for (const z of range(hallCz, 6, 3.8)) {
     for (const x of range(cx, 6, 3.8)) hallPts.push([x, floorY, z]);
@@ -84,7 +104,6 @@ export function buildHadish(scene, mats) {
   for (const z of [42.5, 46.5]) {
     for (const x of range(cx, 6, 4)) porticoPts.push([x, floorY, z]);
   }
-  for (const x of [3, 9, 15, 21]) hallPts.push([x, floorY, 77.6]);
   createColumnField(g, {
     points: [...hallPts, ...porticoPts],
     height: colH,
@@ -94,16 +113,17 @@ export function buildHadish(scene, mats) {
   });
 
   // Doorways and glazed friezes
-  for (const dx of [-5, 5]) {
+  // North leaves stand open, clear of the portico columns either side
+  for (const s of [-1, 1]) {
     addDoorway(g, {
-      x: cx + dx, y: floorY, z: zn - wallT / 2 - 0.05, width: 3.2, height: 7,
-      rotY: Math.PI, mats, door: 'ajar', depth: 0.55,
-    });
-    addDoorway(g, {
-      x: cx + dx, y: floorY, z: zs + wallT / 2 + 0.05, width: 2.6, height: 6.4,
-      rotY: 0, mats, door: 'open', depth: 0.5, cornice: false,
+      x: cx + s * NORTH_DOOR.offset, y: floorY, z: zn - wallT / 2 - 0.05,
+      width: NORTH_DOOR.width, height: NORTH_DOOR.height, rotY: Math.PI, mats, door: 'open', depth: 0.55,
     });
   }
+  addDoorway(g, {
+    x: cx, y: floorY, z: zs + wallT / 2 + 0.05, ...SOUTH_DOOR,
+    rotY: 0, mats, door: 'open', depth: 0.5, cornice: false,
+  });
   const gy = floorY + 8.5;
   addGlazeBand(g, cx, gy, zn - wallT / 2 - 0.07, 20, 1.3, 0.14, 0, mats, 2.2);
   addGlazeBand(g, cx, gy, zs + wallT / 2 + 0.07, 20, 1.3, 0.14, 0, mats, 2.2);
@@ -122,6 +142,11 @@ export function buildHadish(scene, mats) {
       ],
     });
     addBox(g, 9.4, 0.5, 29.4, mats.roof, ax, floorY + 7.45, 61, 4).userData.roof = true;
+    const c = APARTMENT_COLS;
+    createColumnField(g, {
+      points: [[ax - c.dx, floorY, 61 - c.dz], [ax + c.dx, floorY, 61 - c.dz], [ax - c.dx, floorY, 61 + c.dz], [ax + c.dx, floorY, 61 + c.dz]],
+      height: c.h, mats, shaftMat: mats.columnWoodRed, capScale: 0.55,
+    });
     addGlazeBand(g, ax, floorY + 5.9, 46.44, 8, 1.1, 0.14, Math.PI, mats, 2);
     addDoorway(g, {
       x: doorX, y: floorY, z: 46.42, width: 2.4, height: 4.8,
@@ -156,28 +181,7 @@ export function buildHadish(scene, mats) {
   ], mats.stoneTrim, { spacing: 2.4, scale: 0.72, inset: true });
   merlons.userData.roof = true;
 
-  // Western and eastern double-reversed stairways
-  const rise = floorY - plazaY;
-  for (const side of [-1, 1]) {
-    const sx = side < 0 ? -16 : 40;
-    const outerX = sx + side * 4.05;
-    addFlight(g, { length: 10, width: 8, height: rise, steps: 36, mat: mats.stone, origin: [sx, plazaY, 45], rotY: -Math.PI / 2 });
-    addFlight(g, { length: 10, width: 8, height: rise, steps: 36, mat: mats.stone, origin: [sx, plazaY, 75], rotY: Math.PI / 2 });
-    addBox(g, 8, rise, 10, mats.stone, sx, plazaY + rise / 2, 60, 4);
-    if (side < 0) {
-      reliefPanel(g, { x: outerX, y: plazaY, z: 45 }, { x: outerX, y: floorY, z: 55 }, 2.0, mats.relief_guards);
-      reliefPanel(g, { x: outerX, y: plazaY, z: 75 }, { x: outerX, y: floorY, z: 65 }, 2.0, mats.relief_guards);
-      reliefPanel(g, { x: outerX, y: plazaY, z: 55 }, { x: outerX, y: plazaY, z: 65 }, 2.0, mats.relief_delegations);
-    } else {
-      reliefPanel(g, { x: outerX, y: plazaY, z: 45 }, { x: outerX, y: floorY, z: 55 }, 2.0, mats.relief_guards);
-      reliefPanel(g, { x: outerX, y: plazaY, z: 75 }, { x: outerX, y: floorY, z: 65 }, 2.0, mats.relief_guards);
-      reliefPanel(g, { x: outerX, y: plazaY, z: 55 }, { x: outerX, y: plazaY, z: 65 }, 2.0, mats.relief_delegations);
-    }
-    addBox(g, 0.45, LANDING_PARAPET_H, 10, mats.stoneTrim, outerX, floorY + LANDING_PARAPET_H / 2, 60, 4);
-    addCrenellations(g, [
-      { x1: outerX, z1: 55, x2: outerX, z2: 65, y: floorY + LANDING_PARAPET_H },
-    ], mats.stoneTrim, { spacing: 2.2, scale: 0.64 });
-  }
+  buildHadishStairs(g, mats, { cz, baseY, plazaY, floorY });
 
   return g;
 }
