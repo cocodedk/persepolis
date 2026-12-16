@@ -23,7 +23,7 @@ const SIDE_DOOR = { width: 2.4, height: 5.6 };
 const OUTER_DOOR = { z: 27, width: 2.4, height: 4.8 };
 
 /** The main hall's centre line (z), also used to lay its rug. */
-export const TACHARA_HALL_Z = 20;
+const TACHARA_HALL_Z = 20;
 
 export function buildTachara(scene, mats) {
   const g = new THREE.Group();

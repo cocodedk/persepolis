@@ -56,14 +56,14 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Apadana:** walls, windows, towers, stairs, south range. Changed earlier.
   - Throne set and guards. Added.
   - Storage jars and a guardroom with benches and a spear rack in the south range. Iranica: "a series of storage and guardrooms on the south". Added.
-- **Tripylon:** stair head, hall, east corridor and stair. Changed earlier. A rug. Added.
+- **Tripylon:** stair head, hall, east corridor and stair. Changed earlier.
 - **Hall of 100 Columns:** portico bulls, vestibules, annexes, windows and niches. Changed earlier.
   - Throne set, scaled to its 6.4 m bay, and guards. Added.
-- **Tachara:** doors, side rooms, windows, plinths, floor. Changed earlier. A rug. Added.
-- **Hadish:** doors, windows, apartments, towers, balcony stairs. Changed earlier. A rug. Added.
-- **Palace H:** battlements with horns, reliefs. Changed earlier. A rug. Added.
-- **Treasury:** 120 × 72 m. Iranica: "a treasury along a west-east long axis (120 x 60 m), but he later enlarged it northwards"; the 72 m is the enlarged depth. Changed earlier. The tablet heap and jars in the west hall. Added.
-- **Harem:** portico, monolith pillars, apartments. Changed earlier. A rug in the hall. Added.
+- **Tachara:** doors, side rooms, windows, plinths, floor. Changed earlier.
+- **Hadish:** doors, windows, apartments, towers, balcony stairs. Changed earlier.
+- **Palace H:** battlements with horns, reliefs. Changed earlier.
+- **Treasury:** 120 × 72 m. Iranica: "a treasury along a west-east long axis (120 x 60 m), but he later enlarged it northwards"; the 72 m is the enlarged depth. Changed earlier. The 750-tablet heap in the west hall. Added.
+- **Harem:** portico, monolith pillars, apartments. Changed earlier.
 - **Unfinished Gate:** at the end of Army Street, 92 m by 9.70 m (`ARMY_STREET`). Iranica: "a passageway 92 m long and 9.70 m wide (called “Army Street”), which led to the “Unfinished Gate”". Changed earlier.
 - **Royal tombs:** Artaxerxes III's overlooks the Hundred Columns; Artaxerxes II's overlooks the south-east corner. Façades follow the Tachara's, as Iranica says. Kept.
 - **Other side rooms:** **decided** left empty, because Iranica names no contents for them.
@@ -101,7 +101,7 @@ Iranica gives no sizes for furnishings, so every size below is an estimate. What
 - **Treasury tablets:** Iranica: "an archive consisting of 750 small Elamite clay tablets was found left heaped up in a western columned hall". Drawn as `TABLETS.count` 750 in a heap in the west hall. Matches.
 - **Archive chambers' tablets:** Iranica: "in two chambers of the Northeast Fortification ... the Persepolis Archive". Drawn as a heap in each of two chambers. Matches.
 - **Apadana storage and guardrooms:** Iranica: "a series of storage and guardrooms on the south". Jars in the storerooms, benches and a spear rack in the guardroom. Iranica names the rooms but not what was in them; the jars, benches and rack are my reading of "storage" and "guard".
-- **Treasury jars and the rugs:** Iranica names neither. They are my additions, kept as furnishings of a treasury and of royal halls; say if they should go.
+- **Treasury jars and hall rugs:** removed (`if not sure remove`): Iranica names neither.
 - **Walks:** the guardroom, storeroom and throne walks in the checks above were rerun at `8b6aec9`, after the benches, rack and jars were placed (they were added in `45ebbcb`).
 
 ### Audit flags at `cde70a7`
@@ -117,7 +117,7 @@ The geometry audit finds nothing floating. Its 11 "past platform" flags are all 
 - **Fortification** (`src/scene/fortification.js`): the mud-brick line on the terrace's south and east and over the Royal Hill (hill line x 300, estimated), stepping with `hillHeight`, spearhead slots. Decided: "towers standing 5 m high" is read as 5 m above the 7 m wall. The 320 m eastern street and the two Northeast Fortification archive chambers are in `src/scene/fortification-rooms.js`.
 - **Nature** (`src/scene/nature/`): tree shapes, the river (its course is shared through `riverX`), wind-blown grass, a ring of clouds, flapping birds kept above roofs and hill, and the hill's rocks and scrub; `ground-rules.js` keeps plants off the terrace, stairs, apron and road.
 - **People** (`src/scene/people/`): `figure.js` dresses Persians and Medes as on the reliefs; `guards.js` places the guard posts, throne guards and the wall patrol.
-- **Interiors** (`src/scene/interior/`): thrones with canopy, Royal Glory and incense burners in the Apadana and Hundred Columns; the Treasury's tablet heap and jars; rugs. Floors are found by raycast (`floorFinder`). The Apadana's storage and guardrooms are furnished from `rooms.js`; other side rooms are left empty by decision.
+- **Interiors** (`src/scene/interior/`): thrones with canopy, Royal Glory and incense burners in the Apadana and Hundred Columns; the Treasury's tablet heap. Floors are found by raycast (`floorFinder`). The Apadana's storage and guardrooms are furnished from `rooms.js`; other side rooms are left empty by decision.
 
 ## Walk mode (commits `70ea630`, `2ebd4dc`)
 
