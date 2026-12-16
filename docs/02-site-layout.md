@@ -20,9 +20,9 @@ The code's source of truth is `PLAN` in `src/config/constants.js`; this table mi
 | ID | Monument | Centre (x, z) | Footprint (m) | Podium / floor Δ | Notes |
 |---|---|---|---|---|---|
 | `stairs` | Great Stairway | (−158, −152) | 15.1 × 71.9 (approach to −181) | 0 → 12.16 (12 m platform + 0.16 m paving) | Outside west wall at NW corner; four-flight double-reversed stairway (63 + 48 steps per route, 222 total) in `src/scene/great-stairway/`; shared upper landing opens through west rim z −161.7..−142.3; details in `05-great-stairway.md`. |
-| `gate` | Gate of All Nations | (−112, −152) | 29 × 29 podium (25 m hall) | +0.5 | 20 m east of the terrace edge, facing the stair landing; west door toward stairs, south to Apadana, east to Army Street; columns 16.5 m; lamassu W & E. |
+| `gate` | Gate of All Nations | (−112, −152) | 29 × 29 podium (25 m hall) | +0.5 | 20 m east of the terrace edge, facing the stair landing; west door toward stairs, south to Apadana, east to Army Street; columns 16.5 m; plain bulls at the west door, winged human-headed bulls at the east door. |
 | `apadana` | Apadana | (−70, −64) | 96 × 96 podium (incl. porticos/towers) | +3.0 | Main hall 60 × 60, 6×6 columns 19.5 m; N/W/E porticos 2×6; N & E monumental stairways 82 m with sloped crenellated parapets; four corner towers; roof ~22 m. |
-| `hundred-columns` | Hall of 100 Columns | (+62, −30) | 86 × 104 podium (70 × 70 hall + N portico) | +1.5 | 10×10 columns ~14 m, N portico 16 columns, N/S monumental doors, colossal bulls at N entry. |
+| `hundred-columns` | Hall of 100 Columns | (+62, −30) | 86 × 104 podium (70 × 70 hall + N portico) | +1.5 | 10×10 columns ~14 m, N portico 16 columns, N/S monumental doors, bull protomes at the N portico. |
 | `tripylon` | Tripylon (Central Palace) | (+3, +16) | 26 × 28 podium | +2.6 | Main hall 15.46 m square, 4 columns, N portico 2 columns, N double stair; clear of the Hundred Column Hall and Hadish podiums. |
 | `tachara` | Tachara (Palace of Darius) | (−70, +18) | 42 × 32 | +2.5 | Faces south, S portico, N rooms, 12 hall columns (3×4), S double stair, NW stair. |
 | `hadish` | Hadish (Palace of Xerxes) | (+12, +62) | 48 × 62 | +6.0 (floor 18 m above the plain) | Highest palace, on the bedrock high point; 36-column hall, S balcony, N portico, W & E stairs. |

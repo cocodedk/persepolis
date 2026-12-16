@@ -134,8 +134,9 @@ were behind bot challenges from this environment and could not be queried.
     provenance for the surviving Huma capital).
   - `lion` and `manbull` heads are rebuilt with the same rounded low-poly kit
     so the four Persepolis capital types stay stylistically coherent.
-- `src/scene/elements/lamassu.js` — lamassu rebuilt (7,040 tris, reused by all
-  six instances): rounded barrel body, deep chest/rump, four striding legs with
+- `src/scene/elements/lamassu.js` — lamassu rebuilt (7,040 tris; since #8 the
+  Gate's east door keeps it, while the Gate's west door has plain bulls and the
+  Hundred Columns portico bull protomes, built from the same kit): rounded barrel body, deep chest/rump, four striding legs with
   cloven hooves, curled tail with tuft, layered swept-back wings (main outline,
   raised coverts, four separate feather strips per wing), striding neck with
   collar and pendant rosette, human head with nose/brows/cheek curls, temple
