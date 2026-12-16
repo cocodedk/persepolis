@@ -3,6 +3,14 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { clamp } from '../../lib/math.js';
 
 const BASE_HEIGHT = 1.9;
+/** Lower-shaft radius the base geometry is drawn for (metres). */
+const BASE_SHAFT_R = 0.68;
+/**
+ * Column height ÷ lower-shaft diameter. Iranica gives the heights (Apadana 19.5 m);
+ * a 1.6 m Apadana diameter gives about 12, applied to every column.
+ */
+const SLENDERNESS = 12;
+const SHAFT_TAPER = 0.82;
 let baseGeo = null;
 let bullCapitalProto = null;
 
@@ -67,11 +75,14 @@ export function createColumnField(parent, {
     bullCapitalProto.computeVertexNormals();
   }
   const capH = clamp(height * 0.115, 1.25, 2.35) * capScale;
-  const shaftH = Math.max(1.2, height - BASE_HEIGHT - capH);
+  const shaftR = height / SLENDERNESS / 2;
+  const baseK = shaftR / BASE_SHAFT_R;
+  const baseH = BASE_HEIGHT * baseK;
+  const shaftH = Math.max(1.2, height - baseH - capH);
   const k = capH / 2.2;
 
   const baseMesh = new THREE.InstancedMesh(baseGeo, baseMat || mats.stoneLight, points.length);
-  const shaftGeo = new THREE.CylinderGeometry(0.56, 0.68, shaftH, 10, 1, false);
+  const shaftGeo = new THREE.CylinderGeometry(shaftR * SHAFT_TAPER, shaftR, shaftH, 10, 1, false);
   shaftGeo.translate(0, shaftH / 2, 0);
   const shaftMesh = new THREE.InstancedMesh(shaftGeo, shaftMat || mats.columnStone, points.length);
   const capMesh = new THREE.InstancedMesh(bullCapitalProto, capitalMat || mats.capital, points.length);
@@ -82,15 +93,16 @@ export function createColumnField(parent, {
     const [x, y, z] = p;
     dummy.position.set(x, y, z);
     dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(1, 1, 1);
+    dummy.scale.setScalar(baseK);
     dummy.updateMatrix();
     baseMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(x, y + BASE_HEIGHT, z);
+    dummy.position.set(x, y + baseH, z);
+    dummy.scale.setScalar(1);
     dummy.updateMatrix();
     shaftMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(x, y + BASE_HEIGHT + shaftH, z);
+    dummy.position.set(x, y + baseH + shaftH, z);
     dummy.scale.set(k, k, k);
     dummy.updateMatrix();
     capMesh.setMatrixAt(i, dummy.matrix);
@@ -102,7 +114,7 @@ export function createColumnField(parent, {
     m.receiveShadow = true;
     parent.add(m);
   }
-  return { baseMesh, shaftMesh, capMesh, capTop: BASE_HEIGHT + shaftH + capH };
+  return { baseMesh, shaftMesh, capMesh, capTop: baseH + shaftH + capH };
 }
 
 /** Grid of x positions × z positions, each at y. */
