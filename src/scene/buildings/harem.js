@@ -9,6 +9,20 @@ import { createColumnField, range } from '../elements/column.js';
 /** Iranica: square (not bell-shaped) column bases. */
 const SQUARE = 'square';
 
+// Iranica: the main hall (twelve columns) is entered from the south and opens north
+// onto a portico flanked by the two largest monoliths of Persepolis (8.20 x 1.20 m),
+// with four stone windows in its north wall; the apartments are identical units either
+// side of a long corridor, each a four-columned hall. Sizes not given are estimates.
+const HALL = { x: 2, z: 158, half: 9, wallT: 1.8, wallH: 7.8 };
+const PORTICO_ROWS = [145.5, 141.5];
+const MONOLITH = { w: 1.2, l: 8.2 };
+const NORTH_WINDOWS = [-7.2, -4.5, 4.5, 7.2];
+const WINDOW = { width: 1.2, height: 3, sill: 2 };
+const DOOR = { width: 6, height: 6 };
+const WING = { x: -6, z: 180, w: 56, d: 16, h: 6, units: [-22, -11, 0, 11, 22] };
+const CORRIDOR = { w: 3, wallT: 0.6, door: { width: 1.6, height: 3.4 } };
+const UNIT_COLS = { dx: 2.5, dz: 1.2, h: 5.4 };
+
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 6;
@@ -54,20 +68,16 @@ export function buildHarem(scene, mats) {
     { x1: -41, z1: 191.5, x2: 25, z2: 191.5, y: floorY + wh },
   ], mats.stoneTrim, { spacing: 2.8, scale: 0.66 });
 
-  // Main pavilion: hall 3 x 4 columns, south portico 2 x 4 columns
-  const hx = 2;
-  const hz = 150;
-  const hw = 9;
-  const hd = 9;
+  // Main hall: 3 x 4 columns, entered from the south; north portico 2 x 4 columns
+  const { x: hx, z: hz, half: hw, half: hd } = HALL;
+  const wall = { thickness: HALL.wallT, height: HALL.wallH, baseY: floorY, mat: mats.plaster };
   addWallWithOpenings(g, {
-    axis: 'x', fixed: hz - hd, from: hx - hw - 0.9, to: hx + hw + 0.9, thickness: 1.8,
-    height: 7.8, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: hx, width: 4, height: 6 }],
+    ...wall, axis: 'x', fixed: hz - hd, from: hx - hw - 0.9, to: hx + hw + 0.9,
+    openings: [{ center: hx, ...DOOR }, ...NORTH_WINDOWS.map((o) => ({ center: hx + o, ...WINDOW }))],
   });
   addWallWithOpenings(g, {
-    axis: 'x', fixed: hz + hd, from: hx - hw - 0.9, to: hx + hw + 0.9, thickness: 1.8,
-    height: 7.8, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: hx, width: 6, height: 6 }],
+    ...wall, axis: 'x', fixed: hz + hd, from: hx - hw - 0.9, to: hx + hw + 0.9,
+    openings: [{ center: hx, ...DOOR }],
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: hx - hw, from: hz - hd - 0.9, to: hz + hd + 0.9, thickness: 1.8,
@@ -83,7 +93,7 @@ export function buildHarem(scene, mats) {
   for (const z of range(hz, 3, 5)) {
     for (const x of range(hx, 4, 4)) pts.push([x, floorY, z]);
   }
-  for (const z of [161.5, 165.5]) {
+  for (const z of PORTICO_ROWS) {
     for (const x of range(hx, 4, 4)) pts.push([x, floorY, z]);
   }
   createColumnField(g, {
@@ -96,24 +106,30 @@ export function buildHarem(scene, mats) {
     { x1: hx - 9.8, z1: 139.5, x2: hx - 9.8, z2: 168.5, y: floorY + colH + 0.65 },
     { x1: hx + 9.8, z1: 139.5, x2: hx + 9.8, z2: 168.5, y: floorY + colH + 0.65 },
   ], mats.stoneTrim, { spacing: 2.4, scale: 0.64, inset: true }).userData.roof = true;
-  addDoorway(g, {
-    x: hx, y: floorY, z: hz + hd + 1.0, width: 6, height: 6, rotY: 0,
-    mats, door: 'ajar', depth: 0.6,
-  });
+  addDoorway(g, { x: hx, y: floorY, z: hz + hd + 1.0, ...DOOR, rotY: 0, mats, door: 'ajar', depth: 0.6 });
+  addDoorway(g, { x: hx, y: floorY, z: hz - hd - 1.0, ...DOOR, rotY: Math.PI, mats, door: 'open', depth: 0.6 });
+  // The portico's two great monolith pillars continue the hall's side walls
+  for (const s of [-1, 1]) {
+    addBox(g, MONOLITH.w, colH, MONOLITH.l, mats.stone, hx + s * hw, floorY + colH / 2, hz - hd - HALL.wallT / 2 - MONOLITH.l / 2, 4);
+  }
   addDoorway(g, {
     x: hx - hw - 1.0, y: floorY, z: hz, width: 3, height: 5.2, rotY: -Math.PI / 2,
     mats, door: 'open', depth: 0.5, cornice: false,
   });
   addGlazeBand(g, hx, floorY + 6.7, hz + hd + 0.98, 17, 1.2, 0.14, 0, mats, 2.2);
 
-  // South residential wing with apartments off a corridor
-  const swx = -6;
-  const swz = 180;
+  // South residential wing: apartments either side of a long corridor
+  const swx = WING.x;
+  const swz = WING.z;
   addHollowBlock(g, {
-    x: swx, z: swz, w: 56, d: 16, h: 6, baseY: floorY, mat: mats.plaster,
-    doors: [-22, -11, 0, 11, 22].map((dx) => ({ face: 'minZ', at: swx + dx, width: 3, height: 4.6 })),
+    x: swx, z: swz, w: WING.w, d: WING.d, h: WING.h, baseY: floorY, mat: mats.plaster,
+    doors: [
+      ...WING.units.map((dx) => ({ face: 'minZ', at: swx + dx, width: 3, height: 4.6 })),
+      { face: 'minX', at: swz, width: CORRIDOR.w - 0.6, height: CORRIDOR.door.height },
+    ],
   });
-  addBox(g, 56.6, 0.55, 16.5, mats.roof, swx, floorY + 6.28, swz, 4).userData.roof = true;
+  addBox(g, WING.w + 0.6, 0.55, WING.d + 0.5, mats.roof, swx, floorY + WING.h + 0.28, swz, 4).userData.roof = true;
+  buildApartments(g, mats, floorY);
   addGlazeBand(g, swx, floorY + 4.9, 171.93, 48, 1.0, 0.14, Math.PI, mats, 2);
   for (const dx of [-22, -11, 0, 11, 22]) {
     addDoorway(g, {
@@ -142,4 +158,33 @@ export function buildHarem(scene, mats) {
   });
 
   return g;
+}
+
+/** Corridor walls with a door into each unit, partitions between units, four columns each. */
+function buildApartments(g, mats, floorY) {
+  const inner = WING.w / 2 - 0.9;
+  const bandIn = WING.d / 2 - 0.9;
+  const cw = CORRIDOR.w / 2;
+  const doors = WING.units.map((dx) => ({ center: WING.x + dx, ...CORRIDOR.door }));
+  const cols = [];
+  for (const s of [-1, 1]) {
+    addWallWithOpenings(g, {
+      axis: 'x', fixed: WING.z + s * cw, from: WING.x - inner, to: WING.x + inner,
+      thickness: CORRIDOR.wallT, height: WING.h, baseY: floorY, mat: mats.plaster, openings: doors,
+    });
+    const bandZ = WING.z + s * (cw + bandIn) / 2;
+    const bandD = bandIn - cw - CORRIDOR.wallT / 2;
+    for (let k = 0; k < WING.units.length - 1; k++) {
+      const px = WING.x + (WING.units[k] + WING.units[k + 1]) / 2;
+      addBox(g, CORRIDOR.wallT, WING.h, bandD, mats.plaster, px, floorY + WING.h / 2, bandZ, 4);
+    }
+    for (const dx of WING.units) {
+      for (const ox of [-UNIT_COLS.dx, UNIT_COLS.dx]) {
+        for (const oz of [-UNIT_COLS.dz, UNIT_COLS.dz]) cols.push([WING.x + dx + ox, floorY, bandZ + oz]);
+      }
+    }
+  }
+  createColumnField(g, {
+    points: cols, height: UNIT_COLS.h, mats, shaftMat: mats.columnWoodTeal, capScale: 0.4, base: SQUARE,
+  });
 }
