@@ -151,8 +151,8 @@ const MONUMENT_LIST = [
     oldPersian: 'Khazāna',
     builtBy: 'Darius I, enlarged by Xerxes I',
     date: 'c. 515–480 BCE',
-    anchor: [86, 26, 166],
-    camera: { target: [92, 17, 158], position: [20, 30, 96] },
+    anchor: [78, 26, 158],
+    camera: { target: [84, 17, 150], position: [12, 30, 88] },
     summary:
       'A fortress-like storehouse filling the south-east corner of the terrace, where the wealth of the empire was kept under a single entrance and thick mud-brick walls.',
     facts: [
@@ -172,8 +172,8 @@ const MONUMENT_LIST = [
     oldPersian: 'Residential Pavilion',
     builtBy: 'Xerxes I (attribution)',
     date: 'c. 480 BCE',
-    anchor: [-8, 24, 164],
-    camera: { target: [-8, 20, 164], position: [-118, 62, 292] },
+    anchor: [-20, 24, 164],
+    camera: { target: [-20, 20, 164], position: [-130, 62, 292] },
     summary:
       'A quiet residential complex of courtyards, columned halls and apartments behind a thick protective wall, immediately west of the Treasury.',
     facts: [

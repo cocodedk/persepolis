@@ -75,7 +75,7 @@ test('every stair flight can be climbed to its top', () => {
     const box = new THREE.Box3().setFromBufferAttribute(f.geometry.attributes.position);
     const r = f.rotation.y;
     const dir = [Math.cos(r), -Math.sin(r)];
-    const o = f.position;
+    const o = f.getWorldPosition(new THREE.Vector3());
     walker.enter(solids, { x: o.x - dir[0] * 1.5, y: o.y + 0.3, z: o.z - dir[1] * 1.5, yaw: Math.atan2(-dir[0], -dir[1]) });
     walker.walkFor(box.max.x + 3, 0);
     // Paving beside a flight sits up to 0.2 m above its foot.

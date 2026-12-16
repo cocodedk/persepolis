@@ -5,98 +5,116 @@ import {
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
 
+// Iranica: Darius built the treasury along a west–east axis, 120 x 60 m, later enlarged
+// northward twice into a fortress-like block with a thick mud-brick wall and a single
+// entrance at the north-east corner; square bases; red floors. The north extension's
+// depth (12 m, to 120 x 72 m) is an estimate.
+const OUTER = { x0: 18, x1: 138, z0: 122, z1: 194 };
+const WALL = { t: 3.5, h: 9 };
+const PODIUM = { h: 1, margin: 2 };
+const NE_DOOR = { x: 124, width: 6, height: 7 };
 /** Iranica: square (not bell-shaped) column bases. */
 const SQUARE = 'square';
-
+const COLUMN_H = 8.6;
+/** Two store halls: west (teal) and east (ochre) of a low dividing wall. */
+const HALLS = {
+  west: { x: 52, cols: 6, stepX: 6.2, rows: 4, stepZ: 12 },
+  east: { x: 106, cols: 6, stepX: 7, rows: 5, stepZ: 9 },
+  divideX: 78,
+};
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 8;
 const ENTRY_STEPS = 5;
+/** Wall-top merlons stand this far in from the outer face. */
+const MERLON_EDGE = 0.4;
+const GLAZE = { y: 7.2, h: 1.4, t: 0.14, tile: 2.4 };
 
 export function buildTreasury(scene, mats) {
   const g = new THREE.Group();
   g.name = 'treasury';
   g.userData.monumentId = 'treasury';
   scene.add(g);
-  const cx = PLAN.treasury.x; // 86
-  const cz = PLAN.treasury.z; // 166
+  const { x0, x1, z0, z1 } = OUTER;
+  const { x: cx, z: cz } = PLAN.treasury;
+  const w = x1 - x0;
+  const d = z1 - z0;
+  const t = WALL.t;
   const baseY = TERRACE.topY;
-  const floorY = baseY + 1;
-  const wallH = 9;
-  const t = 3.5;
+  const floorY = baseY + PODIUM.h;
 
-  const platD = 60;
-  addPlatform(g, { x: cx, z: cz, w: 116, d: platD, topY: floorY, baseY, mat: mats.stone, tile: 6 });
-  addBox(g, 100, 0.05, 46, mats.floorRed, cx, floorY + 0.03, cz, 4, { castShadow: false });
+  const platD = d + 2 * PODIUM.margin;
+  addPlatform(g, { x: cx, z: cz, w: w + 2 * PODIUM.margin, d: platD, topY: floorY, baseY, mat: mats.stone, tile: 6 });
+  addBox(g, w - 2 * t, 0.05, d - 2 * t, mats.floorRed, cx, floorY + 0.03, cz, 4, { castShadow: false });
 
   // Fortress-like outer wall with a single north-east entrance
   addWallWithOpenings(g, {
-    axis: 'x', fixed: 139.75, from: 30, to: 142, thickness: t, height: wallH,
+    axis: 'x', fixed: z0 + t / 2, from: x0, to: x1, thickness: t, height: WALL.h,
     baseY: floorY, mat: mats.plaster,
-    openings: [{ center: 126, width: 6, height: 7 }],
+    openings: [{ center: NE_DOOR.x, width: NE_DOOR.width, height: NE_DOOR.height }],
   });
-  addBox(g, 112, wallH, t, mats.plaster, cx, floorY + wallH / 2, 192.25, 4);
-  addBox(g, t, wallH, 56, mats.plaster, 31.75, floorY + wallH / 2, cz, 4);
-  addBox(g, t, wallH, 56, mats.plaster, 140.25, floorY + wallH / 2, cz, 4);
+  addBox(g, w, WALL.h, t, mats.plaster, cx, floorY + WALL.h / 2, z1 - t / 2, 4);
+  addBox(g, t, WALL.h, d - 2 * t, mats.plaster, x0 + t / 2, floorY + WALL.h / 2, cz, 4);
+  addBox(g, t, WALL.h, d - 2 * t, mats.plaster, x1 - t / 2, floorY + WALL.h / 2, cz, 4);
   addDoorway(g, {
-    x: 126, y: floorY, z: 137.92, width: 6, height: 7, rotY: Math.PI,
+    x: NE_DOOR.x, y: floorY, z: z0 - 0.08, width: NE_DOOR.width, height: NE_DOOR.height, rotY: Math.PI,
     mats, door: 'ajar', depth: 0.7,
   });
   // Entrance steps up the platform's north edge
   addFlight(g, {
     length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
-    origin: [126, baseY, cz - platD / 2 - ENTRY_RUN], rotY: -Math.PI / 2,
+    origin: [NE_DOOR.x, baseY, cz - platD / 2 - ENTRY_RUN], rotY: -Math.PI / 2,
   });
-  const wallTop = floorY + wallH;
+  const wallTop = floorY + WALL.h;
+  const e = MERLON_EDGE;
   addCrenellations(g, [
-    { x1: 31, z1: 138.4, x2: 141, z2: 138.4, y: wallTop },
-    { x1: 31, z1: 193.6, x2: 141, z2: 193.6, y: wallTop },
-    { x1: 30.4, z1: 138.4, x2: 30.4, z2: 193.6, y: wallTop },
-    { x1: 141.6, z1: 138.4, x2: 141.6, z2: 193.6, y: wallTop },
+    { x1: x0 + 1, z1: z0 + e, x2: x1 - 1, z2: z0 + e, y: wallTop },
+    { x1: x0 + 1, z1: z1 - e, x2: x1 - 1, z2: z1 - e, y: wallTop },
+    { x1: x0 + e, z1: z0 + e, x2: x0 + e, z2: z1 - e, y: wallTop },
+    { x1: x1 - e, z1: z0 + e, x2: x1 - e, z2: z1 - e, y: wallTop },
   ], mats.stoneTrim, { spacing: 2.6, scale: 0.8 });
 
   // Glazed frieze bands on the exterior
-  const gy = floorY + 7.2;
-  addGlazeBand(g, cx, gy, 138.07, 104, 1.4, 0.14, 0, mats, 2.4);
-  addGlazeBand(g, cx, gy, 193.93, 104, 1.4, 0.14, Math.PI, mats, 2.4);
-  addGlazeBand(g, 30.07, gy, cz, 50, 1.4, 0.14, -Math.PI / 2, mats, 2.4);
-  addGlazeBand(g, 141.93, gy, cz, 50, 1.4, 0.14, Math.PI / 2, mats, 2.4);
+  const gy = floorY + GLAZE.y;
+  const band = (x, z, len, rot) => addGlazeBand(g, x, gy, z, len, GLAZE.h, GLAZE.t, rot, mats, GLAZE.tile);
+  band(cx, z0 - 0.07, w - 8, 0);
+  band(cx, z1 + 0.07, w - 8, Math.PI);
+  band(x0 - 0.07, cz, d - 6, -Math.PI / 2);
+  band(x1 + 0.07, cz, d - 6, Math.PI / 2);
 
   // Interior columned store halls (painted wooden shafts)
-  const colH = 8.6;
-  const ptsTeal = [];
-  for (const z of range(166, 3, 12)) {
-    for (const x of range(60, 6, 6.2)) ptsTeal.push([x, floorY, z]);
-  }
-  createColumnField(g, {
-    points: ptsTeal, height: colH, mats, shaftMat: mats.columnWoodTeal, capScale: 0.6, base: SQUARE,
-  });
-  const ptsOchre = [];
-  for (const z of range(166, 4, 9)) {
-    for (const x of range(109, 6, 7)) ptsOchre.push([x, floorY, z]);
-  }
-  createColumnField(g, {
-    points: ptsOchre, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.6, base: SQUARE,
-  });
-
-  // Low dividing wall between the two treasure halls
-  addBox(g, 1.4, 7.2, 42, mats.plaster, 82, floorY + 3.6, 166, 4);
-  for (const dz of [-11, 0, 11]) {
-    addBox(g, 1.52, 4.6, 3.2, mats.dark, 82, floorY + 2.3, 166 + dz, 2, { castShadow: false });
+  for (const [hall, shaftMat] of [[HALLS.west, mats.columnWoodTeal], [HALLS.east, mats.columnWoodOchre]]) {
+    const pts = [];
+    for (const z of range(cz, hall.rows, hall.stepZ)) {
+      for (const x of range(hall.x, hall.cols, hall.stepX)) pts.push([x, floorY, z]);
+    }
+    createColumnField(g, { points: pts, height: COLUMN_H, mats, shaftMat, capScale: 0.6, base: SQUARE });
   }
 
-  // Roof with beams (cutaway-able)
-  const roofBottom = floorY + colH;
-  const roof = addBox(g, 104, 0.8, 44, mats.roof, cx, roofBottom + 0.4, cz, 4);
-  roof.userData.roof = true;
-  for (const [w, d, x, z] of [[104, 0.5, cx, 144], [104, 0.5, cx, 188], [0.5, 44, 35, cz], [0.5, 44, 137, cz]]) {
-    addBox(g, w, 0.5, d, mats.cedar, x, roofBottom - 0.12, z, 3).userData.roof = true;
+  // Low dividing wall between the two treasure halls, with three passages
+  const innerD = d - 2 * t - 8;
+  addBox(g, 1.4, 7.2, innerD, mats.plaster, HALLS.divideX, floorY + 3.6, cz, 4);
+  for (const dz of [-innerD / 4, 0, innerD / 4]) {
+    addBox(g, 1.52, 4.6, 3.2, mats.dark, HALLS.divideX, floorY + 2.3, cz + dz, 2, { castShadow: false });
+  }
+
+  // Roof inside the outer wall, with beams (cutaway-able)
+  const roofBottom = floorY + COLUMN_H;
+  const rx0 = x0 + t + 0.5;
+  const rx1 = x1 - t - 0.5;
+  const rz0 = z0 + t + 2.5;
+  const rz1 = z1 - t - 2.5;
+  const rw = rx1 - rx0;
+  const rd = rz1 - rz0;
+  addBox(g, rw, 0.8, rd, mats.roof, cx, roofBottom + 0.4, cz, 4).userData.roof = true;
+  for (const [bw, bd, x, z] of [[rw, 0.5, cx, rz0], [rw, 0.5, cx, rz1], [0.5, rd, rx0 + 1, cz], [0.5, rd, rx1 - 1, cz]]) {
+    addBox(g, bw, 0.5, bd, mats.cedar, x, roofBottom - 0.12, z, 3).userData.roof = true;
   }
   const merlons = addCrenellations(g, [
-    { x1: 34, z1: 144, x2: 138, z2: 144, y: roofBottom + 0.8 },
-    { x1: 34, z1: 188, x2: 138, z2: 188, y: roofBottom + 0.8 },
-    { x1: 34, z1: 144, x2: 34, z2: 188, y: roofBottom + 0.8 },
-    { x1: 138, z1: 144, x2: 138, z2: 188, y: roofBottom + 0.8 },
+    { x1: rx0, z1: rz0, x2: rx1, z2: rz0, y: roofBottom + 0.8 },
+    { x1: rx0, z1: rz1, x2: rx1, z2: rz1, y: roofBottom + 0.8 },
+    { x1: rx0, z1: rz0, x2: rx0, z2: rz1, y: roofBottom + 0.8 },
+    { x1: rx1, z1: rz0, x2: rx1, z2: rz1, y: roofBottom + 0.8 },
   ], mats.stoneTrim, { spacing: 2.8, scale: 0.7, inset: true });
   merlons.userData.roof = true;
 

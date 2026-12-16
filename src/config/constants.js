@@ -25,8 +25,9 @@ export const PLAN = {
   tachara: { x: -70, z: 18 },
   palaceH: { x: -58, z: 54 },
   hadish: { x: 12, z: 62 },
-  treasury: { x: 86, z: 166 },
-  harem: { x: -8, z: 164 },
+  treasury: { x: 78, z: 158 },
+  // The Harem sits 12 m further west than first drawn, clear of the Treasury's 120 m width.
+  harem: { x: -20, z: 164 },
   // Army Street's 92 m run (Iranica) from the Gate podium (x -97.5) ends at its west face.
   unfinishedGate: { x: 2.5, z: -152 },
   tombNorth: { x: 176, z: -12 },

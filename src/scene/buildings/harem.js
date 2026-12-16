@@ -23,6 +23,8 @@ const WING = { x: -6, z: 180, w: 56, d: 16, h: 6, units: [-22, -11, 0, 11, 22] }
 const CORRIDOR = { w: 3, wallT: 0.6, door: { width: 1.6, height: 3.4 } };
 const UNIT_COLS = { dx: 2.5, dz: 1.2, h: 5.4 };
 
+const HAREM_DRAWN_X = -8;
+
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 6;
@@ -33,7 +35,9 @@ export function buildHarem(scene, mats) {
   g.name = 'harem';
   g.userData.monumentId = 'harem';
   scene.add(g);
-  const cx = PLAN.harem.x; // -8
+  // Drawn around HAREM_DRAWN_X; the group carries it to PLAN.harem.x.
+  g.position.x = PLAN.harem.x - HAREM_DRAWN_X;
+  const cx = HAREM_DRAWN_X;
   const cz = PLAN.harem.z; // 164
   const baseY = TERRACE.topY;
   const floorY = baseY + 0.8;
