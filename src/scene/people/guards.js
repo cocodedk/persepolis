@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PLAN, TERRACE } from '../../config/constants.js';
-import { createCrowd, PERSIAN, MEDE } from './figure.js';
+import { createGuardCrowd, PERSIAN, MEDE } from './guard-figure.js';
+import { createGuardGear } from './guard-gear.js';
 import { THRONES } from '../interior/furnish.js';
 import { FORT_WALL_H } from '../fortification.js';
 
@@ -50,34 +51,7 @@ const WALL_TOP = TERRACE.topY + FORT_WALL_H;
 const PATROL_SPEED = 0.9;
 const CADENCE = 4.4;
 const COLORS = { [PERSIAN]: [0x8f2f26, 0xb98c34, 0x6a2a5a], [MEDE]: [0x1f4e79, 0x2f5f55, 0x5a5a3a] };
-const SCALE = 1.04;
-const SPEAR = { len: 2.9, r: 0.028, side: 0.42, ahead: 0.12, blade: 0.26, ball: 0.07 };
-const QUIVER = { r: 0.09, h: 0.75, back: -0.24, y: 1.2, tilt: 0.3 };
-const SHIELD = { w: 0.7, h: 1.05, t: 0.05, side: -0.4, ahead: 0.2, y: 0.95 };
-const WOOD = 0x5e4229;
-const GOLD = 0xc9a24a;
-const WICKER = 0x9c7a46;
-const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
-
-function gear(group, count) {
-  const mk = (geo, color, extra = {}) => {
-    const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra }), count);
-    m.castShadow = true;
-    m.frustumCulled = false;
-    group.add(m);
-    return m;
-  };
-  const s = SPEAR;
-  return [
-    mk(new THREE.CylinderGeometry(s.r, s.r, s.len, 5).translate(s.side, s.len / 2, s.ahead), WOOD),
-    mk(new THREE.ConeGeometry(s.r * 2.4, s.blade, 6).translate(s.side, s.len + s.blade / 2, s.ahead), GOLD, { metalness: 0.5 }),
-    // Gold ball at the butt, as the spearmen carry on the reliefs
-    mk(new THREE.SphereGeometry(s.ball, 8, 6).translate(s.side, s.ball, s.ahead), GOLD, { metalness: 0.5 }),
-    mk(new THREE.CylinderGeometry(QUIVER.r, QUIVER.r * 0.8, QUIVER.h, 8).rotateZ(QUIVER.tilt).translate(0.1, QUIVER.y, QUIVER.back), GOLD, { metalness: 0.3 }),
-    mk(new THREE.BoxGeometry(SHIELD.w, SHIELD.h, SHIELD.t).translate(SHIELD.side, SHIELD.y, SHIELD.ahead), WICKER),
-  ];
-}
-
+const SCALE = 0.98;
 /** Place every guard; returns update() that walks the patrols. */
 export function buildGuards(scene, floorAt) {
   const group = new THREE.Group();
@@ -86,8 +60,8 @@ export function buildGuards(scene, floorAt) {
   scene.add(group);
   const posts = [...POSTS, ...FLOOR_POSTS.map(([x, z, r]) => [x, floorAt(x, z), z, r])];
   const count = posts.length + PATROLS.length;
-  const crowd = createCrowd(group, count);
-  const kit = gear(group, count);
+  const crowd = createGuardCrowd(group, count);
+  const kit = createGuardGear(group, count);
   const d = new THREE.Object3D();
   const c = new THREE.Color();
   // Persians and Medes alternate along each file; only Medes carry the wicker shield
@@ -99,7 +73,7 @@ export function buildGuards(scene, floorAt) {
     d.updateMatrix();
     const palette = COLORS[kind];
     crowd.set(i, d.matrix, kind, cycle, c.setHex(palette[i % palette.length]));
-    kit.forEach((m, k) => m.setMatrixAt(i, k === kit.length - 1 && kind === PERSIAN ? HIDDEN : d.matrix));
+    kit.set(i, d.matrix, kind);
   };
   posts.forEach(([x, y, z, r], i) => place(i, x, y, z, r, 0));
 
@@ -112,7 +86,7 @@ export function buildGuards(scene, floorAt) {
       place(posts.length + k, x, WALL_TOP, p.z, out ? EAST : WEST, elapsed * CADENCE);
     });
     crowd.commit();
-    for (const m of kit) m.instanceMatrix.needsUpdate = true;
+    kit.commit();
   }
   update(0);
   return { group, update };
