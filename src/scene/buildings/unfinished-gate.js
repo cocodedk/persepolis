@@ -32,6 +32,8 @@ export function buildUnfinishedGate(scene, mats) {
   createColumnField(g, {
     points: colZ.map((z) => [colX, topY + 0.16, z]),
     height: WALL_H + 1.5, mats, shaftMat: mats.columnStone, capScale: 1, capital: 'huma',
+    // heads along the façade, in profile to Army Street and clear of the wall top
+    rotY: Math.PI / 2,
   });
 
   // Army Street: paved way from the Gate of All Nations' east door to here

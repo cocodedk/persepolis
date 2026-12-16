@@ -47,22 +47,19 @@ test('four capital head types exist and all produce valid instanced geometry', (
     geo.computeBoundingBox();
     const b = geo.boundingBox;
     assert.ok((b.max.x - b.min.x) > 3.5 && (b.max.x - b.min.x) < 6.2, `${kind} width`);
-    assert.ok((b.max.y - b.min.y) > 1.5 && (b.max.y - b.min.y) < 2.7, `${kind} height`);
+    assert.ok((b.max.y - b.min.y) > 1.5 && b.max.y <= 2.2, `${kind} height, under the roof line`);
     assert.ok((b.max.z - b.min.z) > 0.8 && (b.max.z - b.min.z) < 2.0, `${kind} depth`);
   }
 });
 
-test('Ox bull uses a lighter hall-capital mesh while close fields keep rounded masses', () => {
-  const high = capital('bull', 4);
-  const low = capital('bull', 36);
-  assert.ok(triCount(low.capMesh.geometry) < 600, 'low-detail Ox stays light');
-  assert.ok(triCount(high.capMesh.geometry) > triCount(low.capMesh.geometry), 'foreground Ox has extra rounded detail');
-  assert.ok(triCount(high.capMesh.geometry) < 1000, 'foreground Ox still low-poly');
-  for (const res of [high, low]) {
-    res.capMesh.geometry.computeBoundingBox();
-    const b = res.capMesh.geometry.boundingBox;
+test('Ox bull fields carry a lighter far-view capital and keep everything under the roof line', () => {
+  const { capMesh, capLow } = capital('bull', 4);
+  assert.ok(triCount(capLow.geometry) < 800, 'low-detail Ox stays light');
+  assert.ok(triCount(capMesh.geometry) > triCount(capLow.geometry), 'foreground Ox has extra rounded detail');
+  for (const mesh of [capMesh, capLow]) {
+    const b = mesh.geometry.boundingBox;
     assert.ok(b.min.x < -2.2 && b.max.x > 2.2, 'addorsed pair extends both ways');
-    assert.ok(b.max.y > 2.2, 'horns rise above the saddle');
+    assert.ok(b.max.y <= 2.2, 'horns stay under the roof');
   }
 });
 

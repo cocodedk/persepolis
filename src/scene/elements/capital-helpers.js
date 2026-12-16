@@ -41,24 +41,28 @@ export function bone(a, b, r0, r1, seg = 5) {
   return g;
 }
 
-/** A rosette on a side face: ring of petals with a raised centre. */
-export function rosette(add, x, y, z, r = 0.16) {
-  add(new THREE.TorusGeometry(r, r * 0.28, 3, 6), x, y, z);
-  add(ball(r * 0.46, 1, 1, 0.6, 4), x, y, z);
-}
-
-/** Folded/outstretched forelegs with hooves (`hoof`) or clawed paws (`paw`). */
-export function forelegs(add, s, style) {
-  for (const z of [-0.32, 0.32]) {
-    add(bone([s * 1.9, 0.98, z], [s * 2.3, 0.52, z * 1.06], 0.2, 0.16, 4), 0, 0, 0);
-    add(bone([s * 2.3, 0.52, z * 1.06], [s * 2.58, 0.32, z * 1.12], 0.16, 0.13, 4), 0, 0, 0);
+const LEG_Z = 0.32;
+/** Facets at or below which forelegs drop their knee and hoof balls (far view). */
+const LOW_SEG = 4;
+/**
+ * Forelegs kneel with the forearm folded back under the chest: `hoof` ends in a
+ * hoof, `paw` in a clawed paw whose claws point back along the belly.
+ */
+export function forelegs(add, s, style, seg = 6) {
+  for (const z of [-LEG_Z, LEG_Z]) {
     if (style === 'hoof') {
-      add(ball(0.16, 1.0, 0.74, 1.12, 5), s * 2.7, 0.28, z * 1.12);
-      add(box(0.1, 0.035, 0.05), s * 2.84, 0.26, z * 1.12);
+      add(bone([s * 1.85, 0.95, z], [s * 2.25, 0.55, z * 1.05], 0.17, 0.14, seg), 0, 0, 0);
+      add(bone([s * 2.25, 0.55, z * 1.05], [s * 1.85, 0.44, z * 1.08], 0.13, 0.11, seg), 0, 0, 0);
+      if (seg <= LOW_SEG) continue;
+      add(ball(0.15, 1, 1, 1, seg), s * 2.25, 0.55, z * 1.05);
+      add(ball(0.13, 1.1, 0.7, 1, seg), s * 1.78, 0.44, z * 1.08);
     } else {
-      add(ball(0.165, 1.15, 0.76, 1.0, 5), s * 2.66, 0.29, z * 1.1);
+      add(bone([s * 1.9, 0.98, z], [s * 2.25, 0.58, z * 1.04], 0.2, 0.16, seg), 0, 0, 0);
+      add(ball(0.165, 1, 1, 1, seg), s * 2.25, 0.58, z * 1.04);
+      add(bone([s * 2.25, 0.58, z * 1.04], [s * 1.95, 0.46, z * 1.06], 0.16, 0.13, seg), 0, 0, 0);
+      add(ball(0.165, 1.15, 0.76, 1.0, seg), s * 1.9, 0.44, z * 1.06);
       for (const d of [-0.085, 0, 0.085]) {
-        add(cone(0.05, 0.11, 4), s * 2.84, 0.24, z * 1.1 + d, 0, 0, -s * Math.PI / 2);
+        add(cone(0.05, 0.11, 4), s * 1.74, 0.4, z * 1.06 + d, 0, 0, s * Math.PI / 2);
       }
     }
   }

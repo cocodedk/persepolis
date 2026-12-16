@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { clamp } from '../../lib/math.js';
-import { HEADS } from './capital-heads.js';
+import { buildCapital, CAP_PROTO_H, SEAT_R } from './capital.js';
 
 /** Lower-shaft radius the base geometry is drawn for (metres). */
 const BASE_SHAFT_R = 0.68;
@@ -46,73 +46,79 @@ function buildSquareBase() {
   return mergeGeometries([a, b], false);
 }
 
-/** Addorsed-animal Persian capital in local space: height ~2.3, width ~5.7; `head` picks the foreparts. */
-function buildCapital(head, low = false) {
-  const parts = [];
-  const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(x, y, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
-      new THREE.Vector3(1, 1, 1)
-    );
-    g.applyMatrix4(m);
-    parts.push(g);
-  };
-  // saddle: column seat, concealed waist block and top bearing for the beams
-  add(new THREE.BoxGeometry(1.1, 0.55, 1.15), 0, 0.3, 0);
-  add(new THREE.BoxGeometry(1.8, 0.46, 1.3), 0, 1.55, 0);
-  add(new THREE.BoxGeometry(2.5, 0.3, 1.55), 0, 1.9, 0);
-  add(new THREE.BoxGeometry(2.2, 0.16, 1.6), 0, 2.06, 0);
-  if (head === 'bull') {
-    // low-poly Ox capitals are carried by the shaped profiles and a shared core
-    add(new THREE.BoxGeometry(2.95, 0.95, 1.12), 0, 1.05, 0);
+/** Bull fields switch to the low capital this far (m) beyond the field's own radius. */
+const LOW_DETAIL_DISTANCE = 30;
+/** Bull fields with more columns than this (the halls) always use the low capital. */
+const LOW_ONLY_FIELD = 20;
+/** Fraction of SEAT_R the shaft top may fill, so the seat always overhangs it. */
+const SEAT_FIT = 0.94;
+
+function capitalProto(head, low) {
+  const key = low ? `${head}:low` : head;
+  capitalProtos[key] ??= buildCapital(head, low);
+  return capitalProtos[key];
+}
+
+/**
+ * Turn a capital a quarter turn when a neighbour along its head-to-head axis (x)
+ * is closer than its length and the z side is clearer.
+ */
+function turnsCapital(points, i, len, depth) {
+  const [x, , z] = points[i];
+  let gapX = Infinity;
+  let gapZ = Infinity;
+  for (const [px, , pz] of points) {
+    const dx = Math.abs(px - x);
+    const dz = Math.abs(pz - z);
+    if (dz < depth && dx > 0) gapX = Math.min(gapX, dx);
+    if (dx < depth && dz > 0) gapZ = Math.min(gapZ, dz);
   }
-  for (const s of [-1, 1]) {
-    if (head !== 'bull') {
-      // rounded barrel body and chest behind the head protome
-      const body = new THREE.SphereGeometry(1, 9, 6).scale(0.88, 0.62, 0.62);
-      add(body, s * 1.16, 1.03, 0);
-      const chest = new THREE.SphereGeometry(1, 9, 6).scale(0.52, 0.76, 0.58);
-      add(chest, s * 1.86, 1.22, 0);
-      add(new THREE.BoxGeometry(1.4, 0.32, 1.2), s * 1.2, 0.42, 0);
-    }
-    HEADS[head](add, s, low);
-  }
-  return mergeGeometries(parts, false);
+  return gapX < len && gapZ > gapX;
 }
 
 /**
  * Instance a field of Persian columns.
- * points: [[x, y, z], ...] where y is the floor/base bottom.
+ * points: [[x, y, z], ...] where y is the floor/base bottom. `rotY` turns every
+ * capital; left unset, each capital turns only to clear a close neighbour.
+ * Small bull fields carry a low-detail capital that a THREE.LOD shows from afar;
+ * hall-sized bull fields use only the low-detail capital.
  */
 export function createColumnField(parent, {
-  points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1, base = 'bell', capital = 'bull',
+  points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1, base = 'bell', capital = 'bull', rotY,
 }) {
   if (!points || points.length === 0) return null;
   baseGeos[base] ??= BASES[base].build();
   const baseGeo = baseGeos[base];
-  const low = capital === 'bull' && points.length > 20;
-  const protoKey = low ? `${capital}:low` : capital;
-  if (!capitalProtos[protoKey]) {
-    capitalProtos[protoKey] = buildCapital(capital, low);
-    capitalProtos[protoKey].computeVertexNormals();
-  }
-  const capH = clamp(height * 0.115, 1.25, 2.35) * capScale;
+  const lowOnly = capital === 'bull' && points.length > LOW_ONLY_FIELD;
+  const proto = capitalProto(capital, lowOnly);
   const shaftR = height / SLENDERNESS / 2;
   const baseK = shaftR / BASE_SHAFT_R;
   const baseH = BASES[base].h * baseK;
+  const k = Math.max(clamp(height * 0.115, 1.25, 2.35) * capScale / CAP_PROTO_H,
+    (shaftR * SHAFT_TAPER) / (SEAT_R * SEAT_FIT));
+  const capH = CAP_PROTO_H * k;
   const shaftH = Math.max(1.2, height - baseH - capH);
-  const k = capH / 2.2;
 
   const baseMesh = new THREE.InstancedMesh(baseGeo, baseMat || mats.stoneLight, points.length);
   const shaftGeo = new THREE.CylinderGeometry(shaftR * SHAFT_TAPER, shaftR, shaftH, 10, 1, false);
   shaftGeo.translate(0, shaftH / 2, 0);
   const shaftMesh = new THREE.InstancedMesh(shaftGeo, shaftMat || mats.columnStone, points.length);
-  const capMesh = new THREE.InstancedMesh(capitalProtos[protoKey], capitalMat || mats.capital, points.length);
+  const capMat = capitalMat || mats.capital;
+  const capMesh = new THREE.InstancedMesh(proto, capMat, points.length);
+  const capLow = capital === 'bull' && !lowOnly
+    ? new THREE.InstancedMesh(capitalProto(capital, true), capMat, points.length) : null;
+  // a LOD measures distance from its own position: centre it on the field
+  const centre = new THREE.Vector3();
+  if (capLow) {
+    for (const [x, y, z] of points) centre.add(new THREE.Vector3(x, y, z));
+    centre.divideScalar(points.length);
+  }
 
+  const { min, max } = proto.boundingBox;
+  const len = (max.x - min.x) * k;
+  const depth = (max.z - min.z) * k;
   const dummy = new THREE.Object3D();
-  const q = new THREE.Quaternion();
+  let radius = 0;
   points.forEach((p, i) => {
     const [x, y, z] = p;
     dummy.position.set(x, y, z);
@@ -126,19 +132,29 @@ export function createColumnField(parent, {
     dummy.updateMatrix();
     shaftMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(x, y + baseH + shaftH, z);
-    dummy.scale.set(k, k, k);
+    dummy.position.set(x, y + baseH + shaftH, z).sub(centre);
+    radius = Math.max(radius, dummy.position.length());
+    dummy.rotation.y = rotY ?? (turnsCapital(points, i, len, depth) ? Math.PI / 2 : 0);
+    dummy.scale.setScalar(k);
     dummy.updateMatrix();
     capMesh.setMatrixAt(i, dummy.matrix);
+    capLow?.setMatrixAt(i, dummy.matrix);
   });
-  q.identity();
-  for (const m of [baseMesh, shaftMesh, capMesh]) {
+  const meshes = [baseMesh, shaftMesh, capMesh, capLow].filter(Boolean);
+  for (const m of meshes) {
     m.instanceMatrix.needsUpdate = true;
     m.castShadow = true;
     m.receiveShadow = true;
-    parent.add(m);
   }
-  return { baseMesh, shaftMesh, capMesh, capTop: baseH + shaftH + capH };
+  parent.add(baseMesh, shaftMesh);
+  if (capLow) {
+    const lod = new THREE.LOD();
+    lod.position.copy(centre);
+    lod.addLevel(capMesh, 0);
+    lod.addLevel(capLow, radius + LOW_DETAIL_DISTANCE);
+    parent.add(lod);
+  } else parent.add(capMesh);
+  return { baseMesh, shaftMesh, capMesh, capLow, capTop: baseH + shaftH + capH };
 }
 
 /** Grid of x positions × z positions, each at y. */
