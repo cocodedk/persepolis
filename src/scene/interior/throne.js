@@ -46,13 +46,16 @@ function glory(parent, mats, y, z) {
  * A throne set facing +z in local space, with the dais's foot at y = 0; place and turn
  * the returned group to face the hall's entrance.
  */
-export function buildThroneSet(mats) {
+export function buildThroneSet(mats, size = 1) {
   const g = new THREE.Group();
   g.name = 'throne';
+  const dais = new THREE.Group();
+  dais.scale.set(size, 1, size);
+  g.add(dais);
   for (let i = 0; i < DAIS.steps; i++) {
     const w = DAIS.w - i * 2 * DAIS.inset;
     const d = DAIS.d - i * 2 * DAIS.inset;
-    addBox(g, w, DAIS.step, d, mats.stoneDark, 0, DAIS.step * (i + 0.5), 0, 4);
+    addBox(dais, w, DAIS.step, d, mats.stoneDark, 0, DAIS.step * (i + 0.5), 0, 4);
   }
   const top = DAIS.step * DAIS.steps;
   const back = -SEAT.d / 2;
@@ -77,18 +80,18 @@ export function buildThroneSet(mats) {
   const gap = CANOPY.faceGap;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      addBox(g, CANOPY.post, CANOPY.h, CANOPY.post, mats.goldBright, sx * cx, top + CANOPY.h / 2, sz * cz + cb, 1);
+      addBox(dais, CANOPY.post, CANOPY.h, CANOPY.post, mats.goldBright, sx * cx, top + CANOPY.h / 2, sz * cz + cb, 1);
     }
   }
   const fy = top + CANOPY.h - CANOPY.frieze / 2;
-  addBox(g, CANOPY.w + 0.2, CANOPY.frieze, 0.08, mats.glaze, 0, fy, cz + cb + gap, 1);
-  addBox(g, CANOPY.w + 0.2, CANOPY.frieze, 0.08, mats.glaze, 0, fy, -cz + cb - gap, 1);
-  addBox(g, 0.08, CANOPY.frieze, CANOPY.d + 0.2, mats.glaze, cx + gap, fy, cb, 1);
-  addBox(g, 0.08, CANOPY.frieze, CANOPY.d + 0.2, mats.glaze, -cx - gap, fy, cb, 1);
-  addBox(g, CANOPY.w + 0.2, CANOPY.cloth, CANOPY.d + 0.2, mats.banner, 0, top + CANOPY.h + CANOPY.cloth / 2, cb, 1);
-  glory(g, mats, top + CANOPY.h + GLORY.rise, cz + cb);
+  addBox(dais, CANOPY.w + 0.2, CANOPY.frieze, 0.08, mats.glaze, 0, fy, cz + cb + gap, 1);
+  addBox(dais, CANOPY.w + 0.2, CANOPY.frieze, 0.08, mats.glaze, 0, fy, -cz + cb - gap, 1);
+  addBox(dais, 0.08, CANOPY.frieze, CANOPY.d + 0.2, mats.glaze, cx + gap, fy, cb, 1);
+  addBox(dais, 0.08, CANOPY.frieze, CANOPY.d + 0.2, mats.glaze, -cx - gap, fy, cb, 1);
+  addBox(dais, CANOPY.w + 0.2, CANOPY.cloth, CANOPY.d + 0.2, mats.banner, 0, top + CANOPY.h + CANOPY.cloth / 2, cb, 1);
+  glory(g, mats, top + CANOPY.h + GLORY.rise, (cz + cb) * size);
 
   // Incense burners stand on the hall floor before the dais
-  for (const s of [-1, 1]) incenseBurner(g, mats, s * BURNER.apart, BURNER.ahead);
+  for (const s of [-1, 1]) incenseBurner(g, mats, s * BURNER.apart, BURNER.ahead * size);
   return g;
 }

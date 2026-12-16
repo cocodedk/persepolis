@@ -3,6 +3,7 @@ import { seededRng } from '../../lib/math.js';
 import { PLAN, TERRACE } from '../../config/constants.js';
 import { hillHeight } from '../terrain.js';
 import { HILL_X, HILL_OFFSET } from '../fortification.js';
+import { WELL } from '../well.js';
 
 /**
  * The Royal Hill (Kuh-e Rahmat) is bare limestone: boulders and outcrops, with low
@@ -19,8 +20,10 @@ const SHRUB = { r: 0.9, hue: [0.2, 0.28], light: [0.2, 0.3] };
 /** Shrubs keep to the lower, damper slopes. */
 const SHRUB_MAX_Y = 70;
 
+/** Keep clear of the well's rock shelf too. */
+const WELL_CLEAR = 8;
 const tombs = [PLAN.tombNorth, PLAN.tombSouth];
-const nearTomb = (x, z) => tombs.some((t) => Math.hypot(x - t.x, z - t.z) < TOMB_CLEAR);
+const nearTomb = (x, z) => tombs.some((t) => Math.hypot(x - t.x, z - t.z) < TOMB_CLEAR) || Math.hypot(x - WELL.x, z - WELL.z) < WELL_CLEAR;
 const edge = TERRACE.halfDepth + HILL_OFFSET;
 const nearWall = (x, z) =>
   (Math.abs(x - HILL_X) < WALL_CLEAR && Math.abs(z) < edge + WALL_CLEAR)

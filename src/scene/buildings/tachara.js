@@ -22,6 +22,9 @@ const CHAMBER = { w: 11.45, d: 13, h: 6.8 };
 const SIDE_DOOR = { width: 2.4, height: 5.6 };
 const OUTER_DOOR = { z: 27, width: 2.4, height: 4.8 };
 
+/** The main hall's centre line (z), also used to lay its rug. */
+export const TACHARA_HALL_Z = 20;
+
 export function buildTachara(scene, mats) {
   const g = new THREE.Group();
   g.name = 'tachara';
@@ -32,7 +35,7 @@ export function buildTachara(scene, mats) {
   const baseY = TERRACE.topY;
   const floorY = baseY + 2.5;
   const plazaY = baseY + 0.16;
-  const hallCz = 20;
+  const hallCz = TACHARA_HALL_Z;
   const half = 7.75;
   const wallT = 1.6;
   const wallH = 8.8;

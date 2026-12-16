@@ -8,6 +8,7 @@ import { buildGrass } from './nature/grass.js';
 import { buildClouds } from './nature/clouds.js';
 import { buildBirds } from './nature/birds.js';
 import { buildHillCover } from './nature/hill-cover.js';
+import { buildWell } from './well.js';
 import { buildTerrace } from './terrace.js';
 import { buildGate } from './buildings/gate.js';
 import { buildApadana } from './buildings/apadana.js';
@@ -33,6 +34,7 @@ export function createWorld(stage) {
 
   buildTerrain(scene);
   buildHillCover(scene);
+  buildWell(scene, mats);
   buildRiver(scene);
   addVegetation(scene);
   const grass = buildGrass(scene);

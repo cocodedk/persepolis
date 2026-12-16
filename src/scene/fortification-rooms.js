@@ -7,9 +7,9 @@ import { FORT_WALL_T } from './fortification.js';
  * Iranica: "A street 320 m long and 7.5-10 m wide separated the buildings on the Terrace
  * from the eastern fortification", and "two chambers of the Northeast Fortification"
  * held some 30,000 clay tablets. The street runs north from the south wall; it is drawn
- * 7 m wide, all the room the Treasury leaves. The chambers' size is estimated.
+ * 7.5 m wide, the narrower figure. The chambers' size is estimated.
  */
-const STREET = { len: 320, w: 7, t: 0.04 };
+const STREET = { len: 320, w: 7.5, t: 0.04 };
 const CHAMBER = { w: 6, d: 10, h: 5, gap: 1 };
 const DOOR = { width: 1.6, height: 2.4 };
 /** The chambers stand this far south of the terrace's north edge, clear of the first east tower. */

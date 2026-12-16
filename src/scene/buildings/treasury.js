@@ -17,7 +17,7 @@ const NE_DOOR = { x: 124, width: 6, height: 7 };
 const SQUARE = 'square';
 const COLUMN_H = 8.6;
 /** Two store halls: west (teal) and east (ochre) of a low dividing wall. */
-const HALLS = {
+export const HALLS = {
   west: { x: 52, cols: 6, stepX: 6.2, rows: 4, stepZ: 12 },
   east: { x: 106, cols: 6, stepX: 7, rows: 5, stepZ: 9 },
   divideX: 78,

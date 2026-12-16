@@ -13,7 +13,11 @@ import { mergeStaticGroup } from './optimize.js';
  * Estimates: wall thickness (room for the passage), tower size and spacing, and where
  * the line runs on the hill.
  */
-const FORT = { wallH: 7, towerRise: 5, wallT: 5, towerW: 8, towerStep: 45 };
+/**
+ * The wall is 4.5 m thick and its towers no deeper, so the street between the
+ * buildings and the eastern wall keeps Iranica's 7.5 m beside the Treasury.
+ */
+const FORT = { wallH: 7, towerRise: 5, wallT: 4.5, towerW: 8, towerStep: 45 };
 export const FORT_WALL_T = FORT.wallT;
 export const FORT_WALL_H = FORT.wallH;
 /** The hill line leaves the terrace's corners this far north and south, and turns south along HILL_X. */
@@ -99,8 +103,10 @@ export function buildFortification(parent, mats) {
     const towers = Math.max(1, Math.round(len / FORT.towerStep));
     for (let k = 0; k <= towers; k++) {
       const d = FORT.towerW / 2 + (k / towers) * (len - FORT.towerW);
-      const tx = r.x1 + ux * d + r.nx * (FORT.wallT / 2 - FORT.towerW / 2);
-      const tz = r.z1 + uz * d + r.nz * (FORT.wallT / 2 - FORT.towerW / 2);
+      const tx = r.x1 + ux * d;
+      const tz = r.z1 + uz * d;
+      const sx = alongX ? FORT.towerW : FORT.wallT;
+      const sz = alongX ? FORT.wallT : FORT.towerW;
       // Where two runs meet, one corner tower serves both
       const key = `${Math.round(tx)},${Math.round(tz)}`;
       if (placed.has(key)) continue;
@@ -108,17 +114,18 @@ export function buildFortification(parent, mats) {
       const foot = r.terrace ? 0 : FOOTING;
       const by = ground(r, tx, tz) - foot;
       const ty = crest(r, tx, tz) + towerH;
-      addBox(fort, FORT.towerW, ty - by, FORT.towerW, mats.mudbrick, tx, (by + ty) / 2, tz, 4);
-      const half = FORT.towerW / 2 - 0.4;
+      addBox(fort, sx, ty - by, sz, mats.mudbrick, tx, (by + ty) / 2, tz, 4);
+      const hx = sx / 2 - 0.4;
+      const hz = sz / 2 - 0.4;
       merlons.push(
-        { x1: tx - half, z1: tz - half, x2: tx + half, z2: tz - half, y: ty },
-        { x1: tx - half, z1: tz + half, x2: tx + half, z2: tz + half, y: ty },
-        { x1: tx - half, z1: tz - half, x2: tx - half, z2: tz + half, y: ty },
-        { x1: tx + half, z1: tz - half, x2: tx + half, z2: tz + half, y: ty },
+        { x1: tx - hx, z1: tz - hz, x2: tx + hx, z2: tz - hz, y: ty },
+        { x1: tx - hx, z1: tz + hz, x2: tx + hx, z2: tz + hz, y: ty },
+        { x1: tx - hx, z1: tz - hz, x2: tx - hx, z2: tz + hz, y: ty },
+        { x1: tx + hx, z1: tz - hz, x2: tx + hx, z2: tz + hz, y: ty },
       );
       for (const s of [-1, 1]) {
-        const ox = tx + r.nx * (FORT.towerW / 2 + 0.03) + (alongX ? s * 1.6 : 0);
-        const oz = tz + r.nz * (FORT.towerW / 2 + 0.03) + (alongX ? 0 : s * 1.6);
+        const ox = tx + r.nx * (sx / 2 + 0.03) + (alongX ? s * 1.6 : 0);
+        const oz = tz + r.nz * (sz / 2 + 0.03) + (alongX ? 0 : s * 1.6);
         slots.push({ x: ox, y: ty - SLOT.towerDrop - SLOT.h, z: oz, nx: r.nx, nz: r.nz });
       }
     }

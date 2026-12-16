@@ -25,11 +25,16 @@ const POSTS = [
   [2, 12.16, -8.4, NORTH], [14, 12.16, -8.4, NORTH],
 ];
 /** Posts whose floor is found in the scene: x, z, facing. */
+/**
+ * Doorway guards: each hall's two doorways stand `offset` from its axis; a guard stands
+ * `flank` to each side of a doorway, at `z` in the portico (between its column rows).
+ */
+const DOOR_GUARDS = [
+  { x: PLAN.apadana.x, offset: 10, flank: 6.5, z: -99 },
+  { x: PLAN.hundred.x, offset: 10, flank: 5.6, z: -67.6 },
+];
 const FLOOR_POSTS = [
-  // Flanking the Apadana's two north doorways, in the portico
-  ...[-1, 1].flatMap((s) => [-6.5, 6.5].map((o) => [PLAN.apadana.x + s * 10 + o, -99, NORTH])),
-  // Flanking the Hundred Columns' grand doorways
-  ...[-1, 1].flatMap((s) => [-5.6, 5.6].map((o) => [PLAN.hundred.x + s * 10 + o, -67.6, NORTH])),
+  ...DOOR_GUARDS.flatMap((g) => [-1, 1].flatMap((s) => [-1, 1].map((f) => [g.x + s * g.offset + f * g.flank, g.z, NORTH]))),
   // At each throne: two behind the dais, two before it
   ...THRONES.flatMap(({ x, z, guards: g }) => [-1, 1].flatMap((s) => [
     [x + s * g.besideBehind, z + g.behind, NORTH],

@@ -6,6 +6,10 @@ import { mergeStaticGroup } from '../optimize.js';
 import { makeRugTexture } from './rug-texture.js';
 import { CHAMBER_CENTRES } from '../fortification-rooms.js';
 import { furnishSideRooms, jarGeometry } from './rooms.js';
+import { TACHARA_HALL_Z } from '../buildings/tachara.js';
+import { HADISH_HALL_Z } from '../buildings/hadish.js';
+import { HAREM_HALL_CENTRE } from '../buildings/harem.js';
+import { HALLS as TREASURY_HALLS } from '../buildings/treasury.js';
 
 /**
  * Furniture inside the halls. Thrones: the Apadana's audience and the Hundred Columns'
@@ -20,28 +24,23 @@ const FACING_NORTH = Math.PI;
  * Each throne sits in the bay between the last two column rows before the south wall
  * (Apadana grid 10 m, Hundred Columns 6.4 m). Its guards: `beside` metres to each side,
  * `behind` and `before` metres along the hall; in the Hundred Columns they stand in the
- * neighbouring bays, clear of the columns.
+ * neighbouring bays, clear of the columns. `size` scales the dais and canopy to fit the bay.
  */
 export const THRONES = [
-  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20, guards: { besideBehind: 2.2, besideBefore: 3.3, behind: 2.8, before: 3 } },
-  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6, guards: { besideBehind: 6.4, besideBefore: 6.4, behind: 1.5, before: 1.5 } },
+  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20, size: 1, guards: { besideBehind: 2.2, besideBefore: 3.3, behind: 2.8, before: 3 } },
+  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6, size: 0.8, guards: { besideBehind: 6.4, besideBefore: 6.4, behind: 1.5, before: 1.5 } },
 ];
-const TREASURY_WEST_HALL = { x: 52, z: PLAN.treasury.z };
+const TREASURY_WEST_HALL = { x: TREASURY_HALLS.west.x, z: PLAN.treasury.z };
 /** The Northeast Fortification held some 30,000 tablets; each chamber shows a representative heap. */
 const ARCHIVE_HEAP = 1500;
 const TABLETS = { count: 750, w: 0.07, h: 0.03, d: 0.05, spread: 1.4, color: 0x9a7a58 };
 /** Storage jars in lines between the hall's column rows. */
 const JARS = { rows: [-6.2, 6.2], z: [-15, -9, -3, 3, 9, 15], per: 5, gap: 0.8, r: 0.32, h: 1.1, color: 0x9c6a44 };
-/** The halls' centres sit this far from their PLAN anchors (tachara.js hallCz 20, hadish.js hallCz 60). */
-const TACHARA_HALL_DZ = 2;
-/** The Harem's hall centre in the world (harem.js HALL, shifted with its group to PLAN.harem). */
-const HAREM_HALL = { x: -10, z: 158 };
-const HADISH_HALL_DZ = -2;
 const RUGS = [
-  { x: PLAN.tachara.x, z: PLAN.tachara.z + TACHARA_HALL_DZ, w: 2.8, d: 10 },
-  { x: PLAN.hadish.x, z: PLAN.hadish.z + HADISH_HALL_DZ, w: 3, d: 14 },
+  { x: PLAN.tachara.x, z: TACHARA_HALL_Z, w: 2.8, d: 10 },
+  { x: PLAN.hadish.x, z: HADISH_HALL_Z, w: 3, d: 14 },
   { x: PLAN.tripylon.x, z: PLAN.tripylon.z, w: 3, d: 6 },
-  { x: HAREM_HALL.x, z: HAREM_HALL.z, w: 3, d: 9 },
+  { x: HAREM_HALL_CENTRE.x, z: HAREM_HALL_CENTRE.z, w: 3, d: 9 },
   { x: PLAN.palaceH.x, z: PLAN.palaceH.z, w: 3, d: 8 },
 ];
 const RUG_T = 0.03;
@@ -117,7 +116,7 @@ export function furnishInteriors(scene, mats) {
   group.name = 'furnishings';
   const floorAt = floorFinder(scene);
   for (const t of THRONES) {
-    const set = buildThroneSet(mats);
+    const set = buildThroneSet(mats, t.size);
     // Merge while the set is still untransformed: the merge bakes world matrices
     mergeStaticGroup(set);
     set.position.set(t.x, floorAt(t.x, t.z), t.z);

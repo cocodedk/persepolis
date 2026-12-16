@@ -24,6 +24,8 @@ const CORRIDOR = { w: 3, wallT: 0.6, door: { width: 1.6, height: 3.4 } };
 const UNIT_COLS = { dx: 2.5, dz: 1.2, h: 5.4 };
 
 const HAREM_DRAWN_X = -8;
+/** The hall's centre in the world, after the group's shift to PLAN.harem.x. */
+export const HAREM_HALL_CENTRE = { x: HALL.x + PLAN.harem.x - HAREM_DRAWN_X, z: HALL.z };
 
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;

@@ -36,6 +36,9 @@ const WINDOWS = {
 const SIDE_NICHES = [-9, -5];
 const APARTMENT_COLS = { dx: 1.8, dz: 3.4, h: 6.8 };
 
+/** The main hall's centre line (z), also used to lay its rug. */
+export const HADISH_HALL_Z = 60;
+
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
   g.name = 'hadish';
@@ -46,7 +49,7 @@ export function buildHadish(scene, mats) {
   const baseY = TERRACE.topY;
   const floorY = baseY + PODIUM_H;
   const plazaY = baseY + 0.16;
-  const hallCz = 60;
+  const hallCz = HADISH_HALL_Z;
   const half = 11.5;
   const wallT = 2.4;
   const wallH = COLUMN_H;

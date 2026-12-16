@@ -35,6 +35,8 @@ const FACE_GAP = 0.08;
 const GLAZE = { y: 17.2, h: 1.7, t: 0.14, tile: 2.4 };
 const ROOF = { halfX: 44, north: 46, south: 38, t: 0.9 };
 const SOUTH_RANGE = { d: 10, h: 11, doors: [-16, 0, 16], door: { width: 3.4, height: 5.8 } };
+/** The south range's centre line and its doorways' x offsets, for furnishing its rooms. */
+export const APADANA_SOUTH_RANGE = { z: PLAN.apadana.z + HALL_HALF + WALL_T / 2 + SOUTH_RANGE.d / 2, d: SOUTH_RANGE.d };
 
 export function buildApadana(scene, mats) {
   const g = new THREE.Group();
