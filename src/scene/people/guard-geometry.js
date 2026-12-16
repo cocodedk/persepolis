@@ -67,34 +67,39 @@ const band = (r0, r1, h, y, zScale = 0.74) =>
   new THREE.CylinderGeometry(r0, r1, h, 20, 1, true).scale(1, 1, zScale).translate(0, y, 0);
 
 const ROBE = pleated([
-  { y: 0.075, r: 0.335, a: 0.05 }, { y: 0.28, r: 0.30, a: 0.048 },
-  { y: 0.56, r: 0.265, a: 0.035 }, { y: 0.86, r: 0.228, a: 0.018 },
-  { y: 1.00, r: 0.245, a: 0.008 }, { y: 1.22, r: 0.285, a: 0.003 },
+  { y: 0.075, r: 0.335, a: 0.064 }, { y: 0.28, r: 0.30, a: 0.06 },
+  { y: 0.56, r: 0.265, a: 0.045 }, { y: 0.86, r: 0.228, a: 0.024 },
+  { y: 1.00, r: 0.245, a: 0.01 }, { y: 1.22, r: 0.285, a: 0.004 },
   { y: 1.36, r: 0.255 }, { y: 1.405, r: 0.135 },
-], 12, 28, 0.72);
+], 14, 30, 0.72);
 const TUNIC = pleated([
-  { y: 0.64, r: 0.265, a: 0.035 }, { y: 0.78, r: 0.24, a: 0.03 },
-  { y: 0.91, r: 0.22, a: 0.015 }, { y: 1.04, r: 0.245, a: 0.01 },
-  { y: 1.22, r: 0.28, a: 0.004 }, { y: 1.36, r: 0.25 }, { y: 1.405, r: 0.135 },
-], 10, 26, 0.72);
+  { y: 0.64, r: 0.265, a: 0.046 }, { y: 0.78, r: 0.24, a: 0.04 },
+  { y: 0.91, r: 0.22, a: 0.02 }, { y: 1.04, r: 0.245, a: 0.012 },
+  { y: 1.22, r: 0.28, a: 0.005 }, { y: 1.36, r: 0.25 }, { y: 1.405, r: 0.135 },
+], 12, 28, 0.72);
 
 /** One arm grips the spear shaft; the other hangs at the side. */
 const SPEAR_WRIST = [0.415, 1.035, 0.115];
 const SIDE_WRIST = [-0.315, 0.83, 0.06];
 const SLEEVES = merge([
-  ball(0.255, 1.35, 0, 0.098), ball(-0.255, 1.35, 0, 0.098),
-  tube([0.255, 1.35, 0], [0.335, 1.10, 0.055], 0.098, 0.082),
-  tube([0.335, 1.10, 0.055], SPEAR_WRIST, 0.082, 0.066),
-  tube([-0.255, 1.35, 0], [-0.325, 1.09, 0.025], 0.098, 0.082),
-  tube([-0.325, 1.09, 0.025], SIDE_WRIST, 0.082, 0.066),
+  ball(0.245, 1.35, 0, 0.088), ball(-0.245, 1.35, 0, 0.088),
+  tube([0.245, 1.35, 0], [0.33, 1.105, 0.055], 0.09, 0.074),
+  tube([0.33, 1.105, 0.055], SPEAR_WRIST, 0.074, 0.06),
+  tube([-0.245, 1.35, 0], [-0.322, 1.095, 0.025], 0.09, 0.074),
+  tube([-0.322, 1.095, 0.025], SIDE_WRIST, 0.074, 0.06),
 ]);
 const SKIN_GEO = merge([
   new THREE.CylinderGeometry(0.075, 0.085, 0.16, 10).translate(0, 1.44, 0),
   ball(0, 1.61, 0.008, 0.115, 0.93, 1.12, 0.98),
   ball(-0.108, 1.60, 0, 0.032), ball(0.108, 1.60, 0, 0.032),
-  new THREE.ConeGeometry(0.026, 0.078, 6).rotateX(Math.PI / 2).translate(0, 1.61, 0.12),
-  ball(...SPEAR_WRIST, 0.062, 1, 1.05, 0.95),
-  ball(...SIDE_WRIST, 0.058, 0.95, 1.15, 0.9),
+  new THREE.ConeGeometry(0.028, 0.082, 6).rotateX(Math.PI / 2).translate(0, 1.61, 0.12),
+  ball(0.43, 1.033, 0.118, 0.054, 0.95, 1.05, 0.95),
+  ...[1.004, 1.032, 1.06].map((y) => tube([0.395, y, 0.148], [0.46, y, 0.148], 0.013, 0.011)),
+  tube([0.392, 1.068, 0.115], [0.43, 1.086, 0.15], 0.014, 0.011),
+  ball(-0.316, 0.803, 0.06, 0.05, 0.95, 1.32, 0.9),
+  ...[-0.021, -0.007, 0.007, 0.021].map((dx) =>
+    tube([-0.317 + dx * 0.7, 0.80, 0.06], [-0.317 + dx, 0.735, 0.078], 0.011, 0.0085)),
+  tube([-0.29, 0.825, 0.07], [-0.276, 0.79, 0.085], 0.013, 0.01),
 ]);
 const DARK = merge([
   ball(0, 1.625, -0.02, 0.122, 1.0, 1.06, 1.0),
@@ -113,10 +118,10 @@ const DARK = merge([
   ]),
 ]);
 const HAT_PERSIAN = pleated([
-  { y: 1.70, r: 0.132, a: 0.03 }, { y: 1.76, r: 0.14, a: 0.05 },
-  { y: 1.88, r: 0.152, a: 0.055 }, { y: 1.945, r: 0.13, a: 0.02 },
-  { y: 1.97, r: 0.055 },
-], 14, 20, 0.96);
+  { y: 1.70, r: 0.132, a: 0.025 }, { y: 1.76, r: 0.14, a: 0.055 },
+  { y: 1.84, r: 0.15, a: 0.072 }, { y: 1.92, r: 0.158, a: 0.078 },
+  { y: 1.962, r: 0.145, a: 0.04 }, { y: 1.98, r: 0.065 },
+], 16, 24, 0.96);
 const CAP_MEDE = merge([
   new THREE.SphereGeometry(0.14, 12, 7, 0, TAU, 0, Math.PI * 0.55).scale(1, 1.22, 1.05).translate(0, 1.69, 0),
   ball(0, 1.875, -0.01, 0.038),
@@ -124,12 +129,12 @@ const CAP_MEDE = merge([
 ]);
 
 const cuffs = [
-  tube([0.385, 1.06, 0.095], SPEAR_WRIST, 0.076, 0.07, true),
-  tube([-0.317, 0.855, 0.052], SIDE_WRIST, 0.074, 0.068, true),
+  tube([0.386, 1.06, 0.095], SPEAR_WRIST, 0.067, 0.061, true),
+  tube([-0.316, 0.856, 0.052], SIDE_WRIST, 0.065, 0.059, true),
 ];
 const TRIM_PERSIAN = merge([
   band(0.252, 0.258, 0.086, 0.915), band(0.342, 0.346, 0.06, 0.12),
-  band(0.145, 0.135, 0.05, 1.405, 0.82),
+  band(0.145, 0.135, 0.05, 1.405, 0.82), band(0.143, 0.137, 0.034, 1.724, 0.96),
   new THREE.BoxGeometry(0.07, 0.07, 0.035).translate(0, 0.905, 0.205),
   new THREE.BoxGeometry(0.045, 0.24, 0.025).rotateZ(0.08).translate(-0.04, 0.79, 0.195),
   new THREE.BoxGeometry(0.045, 0.21, 0.025).rotateZ(-0.08).translate(0.04, 0.8, 0.195),
@@ -141,14 +146,17 @@ const TRIM_MEDE = merge([
   new THREE.BoxGeometry(0.065, 0.065, 0.035).translate(0, 0.91, 0.185),
   ...cuffs,
 ]);
-const TROUSER_LEG = merge([
-  new THREE.CylinderGeometry(0.10, 0.082, 0.82, 10).scale(1, 1, 0.9).translate(0, -0.41, 0),
-  new THREE.CylinderGeometry(0.086, 0.08, 0.06, 10, 1, true).scale(1, 1, 0.9).translate(0, -0.77, 0),
-]);
+const TROUSER_LEG = pleated([
+  { y: -0.82, r: 0.068, a: 0.02 }, { y: -0.64, r: 0.08, a: 0.03 },
+  { y: -0.38, r: 0.094, a: 0.038 }, { y: -0.12, r: 0.10, a: 0.024 },
+  { y: 0, r: 0.06 },
+], 8, 16, 0.86);
 const FOOT = merge([
-  new THREE.BoxGeometry(0.115, 0.045, 0.26).translate(0, 0.0225, 0.055),
-  ball(0, 0.065, 0.145, 0.065, 1, 0.72, 1.35),
-  new THREE.CylinderGeometry(0.075, 0.08, 0.1, 10).translate(0, 0.09, -0.02),
+  new THREE.BoxGeometry(0.12, 0.04, 0.26).translate(0, 0.02, 0.055),
+  ball(0, 0.062, 0.145, 0.064, 1, 0.76, 1.38),
+  new THREE.BoxGeometry(0.112, 0.056, 0.13).translate(0, 0.062, 0.0),
+  new THREE.BoxGeometry(0.118, 0.016, 0.035).translate(0, 0.084, 0.055),
+  new THREE.CylinderGeometry(0.072, 0.08, 0.11, 10).translate(0, 0.095, -0.025),
 ]);
 
 const SKIN_COLOR = 0xb6805a;
@@ -164,7 +172,7 @@ const PARTS = [
   { key: 'sleeves', geo: SLEEVES, tinted: true, roughness: 0.78, kinds: [PERSIAN, MEDE] },
   { key: 'skin', geo: SKIN_GEO, color: SKIN_COLOR, roughness: 0.72, kinds: [PERSIAN, MEDE] },
   { key: 'dark', geo: DARK, color: HAIR, roughness: 0.82, kinds: [PERSIAN, MEDE] },
-  { key: 'hat', geo: HAT_PERSIAN, color: GOLD, roughness: 0.4, metalness: 0.45, kinds: [PERSIAN] },
+  { key: 'hat', geo: HAT_PERSIAN, color: 0xd2ad60, roughness: 0.5, metalness: 0.28, kinds: [PERSIAN] },
   { key: 'cap', geo: CAP_MEDE, color: FELT, roughness: 0.9, kinds: [MEDE] },
   { key: 'trimP', geo: TRIM_PERSIAN, color: GOLD, roughness: 0.5, metalness: 0.35, kinds: [PERSIAN] },
   { key: 'trimM', geo: TRIM_MEDE, color: GOLD, roughness: 0.5, metalness: 0.35, kinds: [MEDE] },

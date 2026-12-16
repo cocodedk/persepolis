@@ -77,24 +77,27 @@ test('guard crowd hides dress parts by kind and allocates instanced meshes', () 
 test('guard gear adds leaf-bladed spear, wicker quiver gear and Mede-only oval shield', () => {
   const group = new THREE.Group();
   const gear = createGuardGear(group, 2);
-  assert.equal(group.children.length, 4);
+  assert.equal(group.children.length, 5);
   for (const mesh of group.children) assert.ok(mesh.isInstancedMesh && mesh.count === 2);
   const m = new THREE.Matrix4();
   gear.set(0, m, PERSIAN);
   gear.set(1, m, MEDE);
   gear.commit();
-  const shieldMesh = group.children.at(-1);
-  const a = shieldMesh.instanceMatrix.array;
-  const hidden = new THREE.Matrix4().fromArray(a, 0);
-  const shown = new THREE.Matrix4().fromArray(a, 16);
-  assert.equal(Math.abs(hidden.determinant()), 0, 'Persians do not carry the wicker shield');
-  assert.ok(Math.abs(shown.determinant()) > 0.5, 'Medes carry the wicker shield');
-  for (let i = 0; i < a.length; i++) assert.ok(Number.isFinite(a[i]));
+  for (const shieldMesh of group.children.slice(-2)) {
+    const a = shieldMesh.instanceMatrix.array;
+    const hidden = new THREE.Matrix4().fromArray(a, 0);
+    const shown = new THREE.Matrix4().fromArray(a, 16);
+    assert.equal(Math.abs(hidden.determinant()), 0, 'Persians do not carry the wicker shield');
+    assert.ok(Math.abs(shown.determinant()) > 0.5, 'Medes carry the wicker shield');
+    for (let i = 0; i < a.length; i++) assert.ok(Number.isFinite(a[i]));
+  }
   const all = group.children.slice(0, 3).map((mesh) => extent(mesh.geometry));
   const top = Math.max(...all.map((e) => e.max[1]));
   assert.ok(top > 2.65 && top < 2.8, 'spear head above the figure');
-  const shieldBox = extent(shieldMesh.geometry);
-  assert.ok(shieldBox.size[0] > 0.4 && shieldBox.size[0] < 0.75);
-  assert.ok(shieldBox.size[1] > 0.65 && shieldBox.size[1] < 0.95);
-  assert.ok(shieldBox.size[2] > 0.1, 'boss and rim stand proud of the disc');
+  for (const mesh of group.children.slice(-2)) {
+    const box = extent(mesh.geometry);
+    assert.ok(box.size[0] > 0.4 && box.size[0] < 0.8);
+    assert.ok(box.size[1] > 0.6 && box.size[1] < 1.0);
+    assert.ok(box.size[2] > 0.05, 'boss, rim and ribs stand proud of the disc');
+  }
 });

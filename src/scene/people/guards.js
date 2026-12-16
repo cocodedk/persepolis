@@ -83,7 +83,8 @@ export function buildGuards(scene, floorAt) {
       const t = (elapsed * PATROL_SPEED + p.phase * span) % (2 * span);
       const out = t < span;
       const x = out ? p.x0 + t : p.x1 - (t - span);
-      place(posts.length + k, x, WALL_TOP, p.z, out ? EAST : WEST, elapsed * CADENCE);
+      const bob = Math.abs(Math.sin(elapsed * CADENCE)) * 0.018;
+      place(posts.length + k, x, WALL_TOP + bob, p.z, out ? EAST : WEST, elapsed * CADENCE);
     });
     crowd.commit();
     kit.commit();
