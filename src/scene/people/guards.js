@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { PLAN, TERRACE } from '../../config/constants.js';
 import { createCrowd, PERSIAN, MEDE } from './figure.js';
 import { THRONES } from '../interior/furnish.js';
+import { FORT_WALL_H } from '../fortification.js';
 
 /**
  * The royal guard as the reliefs show it (Iranica): the "Immortals" in files of Persians
  * and Medes with spear, bow and quiver; two Persian guards behind the enthroned king and
- * a lance-bearer before him; archers manning the mud-brick fortification. Posts at the
+ * a lance-bearer before him; guards walking the mud-brick fortification. Posts at the
  * Gate, stairs and hall doorways; positions are estimates.
  */
 /** Facings: a figure faces +z (south) unturned. */
@@ -14,8 +15,6 @@ const NORTH = Math.PI;
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 const SOUTH = 0;
-/** Throne guards: two behind the dais, two before its front corners (metres from the throne). */
-const THRONE_GUARD = { behindX: 2.2, behindZ: 2.8, beforeX: 3.3, beforeZ: 3 };
 /** Fixed posts with their floor height: x, y, z, facing. */
 const POSTS = [
   [-129.4, 12.16, -158.6, WEST], [-129.4, 12.16, -145.4, WEST],
@@ -32,17 +31,17 @@ const FLOOR_POSTS = [
   // Flanking the Hundred Columns' grand doorways
   ...[-1, 1].flatMap((s) => [-5.6, 5.6].map((o) => [PLAN.hundred.x + s * 10 + o, -67.6, NORTH])),
   // At each throne: two behind the dais, two before it
-  ...THRONES.flatMap(({ x, z }) => [-1, 1].flatMap((s) => [
-    [x + s * THRONE_GUARD.behindX, z + THRONE_GUARD.behindZ, NORTH],
-    [x + s * THRONE_GUARD.beforeX, z - THRONE_GUARD.beforeZ, NORTH],
+  ...THRONES.flatMap(({ x, z, guards: g }) => [-1, 1].flatMap((s) => [
+    [x + s * g.besideBehind, z + g.behind, NORTH],
+    [x + s * g.besideBefore, z - g.before, NORTH],
   ])),
 ];
-/** Archers walking the south curtain wall between two towers (its top 7 m above the terrace). */
+/** Guards with spear and quiver walking the south curtain wall between two towers. */
 const PATROLS = [
   { x0: -16, x1: 16, z: TERRACE.halfDepth - 3.5, phase: 0 },
   { x0: 26, x1: 58, z: TERRACE.halfDepth - 3.5, phase: 2 },
 ];
-const WALL_TOP = TERRACE.topY + 7;
+const WALL_TOP = TERRACE.topY + FORT_WALL_H;
 const PATROL_SPEED = 0.9;
 const CADENCE = 4.4;
 const COLORS = { [PERSIAN]: [0x8f2f26, 0xb98c34, 0x6a2a5a], [MEDE]: [0x1f4e79, 0x2f5f55, 0x5a5a3a] };

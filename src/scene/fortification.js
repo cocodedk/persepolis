@@ -15,6 +15,7 @@ import { mergeStaticGroup } from './optimize.js';
  */
 const FORT = { wallH: 7, towerRise: 5, wallT: 5, towerW: 8, towerStep: 45 };
 export const FORT_WALL_T = FORT.wallT;
+export const FORT_WALL_H = FORT.wallH;
 /** The hill line leaves the terrace's corners this far north and south, and turns south along HILL_X. */
 export const HILL_OFFSET = 3;
 export const HILL_X = 300;
@@ -60,7 +61,10 @@ export function buildFortification(parent, mats) {
   const merlons = [];
   const slots = [];
   const placed = new Set();
+  // Footings go down to the real ground; the wall's crest never drops below the terrace,
+  // so where the hill line crosses the moat and the valley edge it stands as a dam
   const ground = (r, x, z) => (r.terrace ? TERRACE.topY : hillHeight(x, z));
+  const crest = (r, x, z) => Math.max(ground(r, x, z), TERRACE.topY);
   for (const r of runs()) {
     const len = Math.hypot(r.x2 - r.x1, r.z2 - r.z1);
     const ux = (r.x2 - r.x1) / len;
@@ -75,7 +79,7 @@ export function buildFortification(parent, mats) {
       const mx = r.x1 + ux * (a + b) / 2;
       const mz = r.z1 + uz * (a + b) / 2;
       const y0 = Math.min(ground(r, r.x1 + ux * a, r.z1 + uz * a), ground(r, r.x1 + ux * b, r.z1 + uz * b));
-      const top = ground(r, mx, mz) + FORT.wallH;
+      const top = crest(r, mx, mz) + FORT.wallH;
       const foot = r.terrace ? 0 : FOOTING;
       const h = top - y0 + foot;
       const l = b - a + (r.terrace ? 0 : 0.2);
@@ -89,7 +93,7 @@ export function buildFortification(parent, mats) {
     for (let d = SLOT.gap / 2; d < len; d += SLOT.gap) {
       const x = r.x1 + ux * d + r.nx * (FORT.wallT / 2 + 0.03);
       const z = r.z1 + uz * d + r.nz * (FORT.wallT / 2 + 0.03);
-      slots.push({ x, y: ground(r, x, z) + SLOT.y, z, nx: r.nx, nz: r.nz });
+      slots.push({ x, y: crest(r, x, z) + SLOT.y, z, nx: r.nx, nz: r.nz });
     }
     // Towers, their outer faces in line with the wall's
     const towers = Math.max(1, Math.round(len / FORT.towerStep));
@@ -101,11 +105,11 @@ export function buildFortification(parent, mats) {
       const key = `${Math.round(tx)},${Math.round(tz)}`;
       if (placed.has(key)) continue;
       placed.add(key);
-      const gy = ground(r, tx, tz);
       const foot = r.terrace ? 0 : FOOTING;
-      addBox(fort, FORT.towerW, towerH + foot, FORT.towerW, mats.mudbrick, tx, gy - foot + (towerH + foot) / 2, tz, 4);
+      const by = ground(r, tx, tz) - foot;
+      const ty = crest(r, tx, tz) + towerH;
+      addBox(fort, FORT.towerW, ty - by, FORT.towerW, mats.mudbrick, tx, (by + ty) / 2, tz, 4);
       const half = FORT.towerW / 2 - 0.4;
-      const ty = gy + towerH;
       merlons.push(
         { x1: tx - half, z1: tz - half, x2: tx + half, z2: tz - half, y: ty },
         { x1: tx - half, z1: tz + half, x2: tx + half, z2: tz + half, y: ty },

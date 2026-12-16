@@ -12,8 +12,8 @@ import { FORT_WALL_T } from './fortification.js';
 const STREET = { len: 320, w: 7, t: 0.04 };
 const CHAMBER = { w: 6, d: 10, h: 5, gap: 1 };
 const DOOR = { width: 1.6, height: 2.4 };
-/** The chambers stand this far south of the north wall's inner face. */
-const CHAMBER_SET_BACK = 6;
+/** The chambers stand this far south of the terrace's north edge, clear of the first east tower. */
+const CHAMBER_SET_BACK = 9;
 
 /** The chambers' centres, where the archive's tablets lie. */
 export const CHAMBER_CENTRES = [0, 1].map((k) => ({

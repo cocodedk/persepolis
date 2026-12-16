@@ -15,9 +15,15 @@ import { CHAMBER_CENTRES } from '../fortification-rooms.js';
  * chosen between the column rows.
  */
 const FACING_NORTH = Math.PI;
+/**
+ * Each throne sits in the bay between the last two column rows before the south wall
+ * (Apadana grid 10 m, Hundred Columns 6.4 m). Its guards: `beside` metres to each side,
+ * `behind` and `before` metres along the hall; in the Hundred Columns they stand in the
+ * neighbouring bays, clear of the columns.
+ */
 export const THRONES = [
-  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20 },
-  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6 },
+  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20, guards: { besideBehind: 2.2, besideBefore: 3.3, behind: 2.8, before: 3 } },
+  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6, guards: { besideBehind: 6.4, besideBefore: 6.4, behind: 1.5, before: 1.5 } },
 ];
 const TREASURY_WEST_HALL = { x: 52, z: PLAN.treasury.z };
 /** The Northeast Fortification held some 30,000 tablets; each chamber shows a representative heap. */
