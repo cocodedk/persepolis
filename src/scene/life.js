@@ -16,6 +16,9 @@ const GROUPS = 9;
 const PER_GROUP = 4;
 const SPACING = 0.012;
 const LATERAL = [0, -0.8, 0.8, 0];
+/** Each walker's height varies in five steps of `step` from `min`; their strides are offset by group and place. */
+const SIZE = { min: 0.95, step: 0.025, steps: 5 };
+const STRIDE_OFFSET = { group: 1.3, member: 2.1 };
 const SPEED = 0.0036;
 /** Strides per second and the gentle bob of a walking figure. */
 const CADENCE = 4.4;
@@ -36,8 +39,8 @@ export function buildLife(scene) {
         p: (g / GROUPS + m * SPACING) % 1,
         lateral: LATERAL[m],
         kind: m === 0 ? PERSIAN : MEDE,
-        scale: 0.95 + ((g * 7 + m * 3) % 5) * 0.025,
-        phase: g * 1.3 + m * 2.1,
+        scale: SIZE.min + ((g * 7 + m * 3) % SIZE.steps) * SIZE.step,
+        phase: g * STRIDE_OFFSET.group + m * STRIDE_OFFSET.member,
         gift: m >= 2,
         color: new THREE.Color(COLORS.robePalette[(g * 2 + m) % COLORS.robePalette.length]),
       });

@@ -11,6 +11,9 @@ const FLOCKS = [
 ];
 /** How far a wing swings up and down while flapping, in radians. */
 const WING_SWING = 0.7;
+/** A bird's body (radius, length) and wing (span, leading and trailing edge), metres before scaling. */
+const BODY = { r: 0.16, len: 1.1 };
+const WING = { span: 1.4, lead: 0.3, trail: 0.25 };
 const STRETCH = 1.25;
 /** Birds rise and fall on their orbit, bank into the turn, and hold their wings this high while gliding. */
 const BOB = { rate: 0.7, height: 4 };
@@ -30,13 +33,13 @@ function orbitGround(centre, radius) {
 }
 
 function bodyGeometry() {
-  return new THREE.ConeGeometry(0.16, 1.1, 5).rotateX(Math.PI / 2);
+  return new THREE.ConeGeometry(BODY.r, BODY.len, 5).rotateX(Math.PI / 2);
 }
 
 /** A swept triangular wing reaching out along +x from the body. */
 function wingGeometry() {
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.3, 1.4, 0, -0.25, 0, 0, -0.25], 3));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, WING.lead, WING.span, 0, -WING.trail, 0, 0, -WING.trail], 3));
   geo.computeVertexNormals();
   return geo;
 }
