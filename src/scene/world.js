@@ -21,6 +21,7 @@ import { buildPalaceH } from './buildings/palace-h.js';
 import { buildTombs } from './buildings/tombs.js';
 import { buildUnfinishedGate } from './buildings/unfinished-gate.js';
 import { buildLife } from './life.js';
+import { furnishInteriors } from './interior/furnish.js';
 import { buildDecor } from './decor.js';
 import { getSunConfig } from '../lib/sun.js';
 import { mergeStaticGroup } from './optimize.js';
@@ -50,6 +51,7 @@ export function createWorld(stage) {
   buildPalaceH(scene, mats);
   buildTombs(scene, mats);
   buildUnfinishedGate(scene, mats);
+  furnishInteriors(scene, mats);
   const life = buildLife(scene);
   const decor = buildDecor(scene, mats);
 
