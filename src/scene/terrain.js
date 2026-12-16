@@ -46,6 +46,18 @@ function tombBluff(x, z) {
   return b.rise * across * along;
 }
 
+/**
+ * Iranica: the platform is flanked north and south by valleys, so its retaining walls
+ * stand their full 12 m there. The hill rises only east of the terrace, fading in
+ * over VALLEY_FADE metres past the east wall line.
+ */
+const VALLEY_FADE = 50;
+/** Beside the valleys the hill's west edge comes down to the plain over this distance. */
+const EDGE_FADE = 10;
+/** The hill mesh starts at the terrace's east wall line. */
+const HILL_X0 = TERRACE.halfWidth;
+const HILL_X1 = 700;
+
 export function hillHeight(x, z) {
   const inside =
     x < TERRACE.halfWidth + 1 && Math.abs(z) < TERRACE.halfDepth + 1;
@@ -62,11 +74,17 @@ export function hillHeight(x, z) {
     0.38 * Math.sin(z * 0.12 + x * 0.021);
   const ridgeAmp = 8.5 * smoothstep(14, 110, dist) * (0.65 + 0.35 * smoothstep(0, 60, dx));
   const gullies = -Math.abs(Math.sin(z * 0.06 + x * 0.018)) * 5 * smoothstep(20, 120, dist);
-  return base + cliff + ridge * ridgeAmp + gullies + tombBluff(x, z);
+  const az = Math.abs(z);
+  const valley = az > TERRACE.halfDepth
+    ? smoothstep(HILL_X0, HILL_X0 + EDGE_FADE, x) * Math.max(
+      smoothstep(HILL_X0, HILL_X0 + VALLEY_FADE, x),
+      1 - smoothstep(TERRACE.halfDepth, TERRACE.halfDepth + VALLEY_FADE, az))
+    : 1;
+  return (base + cliff + ridge * ridgeAmp + gullies + tombBluff(x, z)) * valley;
 }
 
 function buildHill(scene) {
-  const width = 620;
+  const width = HILL_X1 - HILL_X0;
   const depth = 1100;
   const geo = new THREE.PlaneGeometry(width, depth, 74, 116);
   geo.rotateX(-Math.PI / 2);
@@ -78,7 +96,7 @@ function buildHill(scene) {
   const scrub = new THREE.Color('#6b7250');
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) + 390;
+    const x = pos.getX(i) + (HILL_X0 + HILL_X1) / 2;
     const z = pos.getZ(i);
     const h = hillHeight(x, z);
     pos.setX(i, x);

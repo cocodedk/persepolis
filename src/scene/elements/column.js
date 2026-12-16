@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { clamp } from '../../lib/math.js';
 
-const BASE_HEIGHT = 1.9;
 /** Lower-shaft radius the base geometry is drawn for (metres). */
 const BASE_SHAFT_R = 0.68;
 /**
@@ -11,10 +10,20 @@ const BASE_SHAFT_R = 0.68;
  */
 const SLENDERNESS = 12;
 const SHAFT_TAPER = 0.82;
-let baseGeo = null;
+/**
+ * Base shapes (Iranica): `bell` is the bell-shaped fluted base with a discoid torus;
+ * `square` is the square two-stepped base (Apadana hall, Harem, Treasury).
+ * Each is drawn for BASE_SHAFT_R, with its height.
+ */
+const SQUARE_STEP = { lower: 1.85, upper: 1.4, h: 0.42 };
+const BASES = {
+  bell: { h: 1.9, build: buildBellBase },
+  square: { h: 2 * SQUARE_STEP.h, build: buildSquareBase },
+};
+const baseGeos = {};
 let bullCapitalProto = null;
 
-function buildBaseGeometry() {
+function buildBellBase() {
   const plinth = new THREE.BoxGeometry(1.85, 0.42, 1.85);
   plinth.translate(0, 0.21, 0);
   const bell = new THREE.CylinderGeometry(0.62, 0.9, 1.2, 12);
@@ -22,8 +31,17 @@ function buildBaseGeometry() {
   const torus = new THREE.CylinderGeometry(0.82, 0.82, 0.24, 12);
   torus.translate(0, 0.42 + 1.2 + 0.12, 0);
   const collar = new THREE.CylinderGeometry(0.7, 0.76, 0.28, 12);
-  collar.translate(0, BASE_HEIGHT - 0.14, 0);
+  collar.translate(0, BASES.bell.h - 0.14, 0);
   return mergeGeometries([plinth, bell, torus, collar], false);
+}
+
+function buildSquareBase() {
+  const { lower, upper, h } = SQUARE_STEP;
+  const a = new THREE.BoxGeometry(lower, h, lower);
+  a.translate(0, h / 2, 0);
+  const b = new THREE.BoxGeometry(upper, h, upper);
+  b.translate(0, h * 1.5, 0);
+  return mergeGeometries([a, b], false);
 }
 
 /** Addorsed-bull Persian capital in local space: height 2.2, width 4.6. */
@@ -66,10 +84,11 @@ function buildBullCapital() {
  * points: [[x, y, z], ...] where y is the floor/base bottom.
  */
 export function createColumnField(parent, {
-  points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1,
+  points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1, base = 'bell',
 }) {
   if (!points || points.length === 0) return null;
-  if (!baseGeo) baseGeo = buildBaseGeometry();
+  baseGeos[base] ??= BASES[base].build();
+  const baseGeo = baseGeos[base];
   if (!bullCapitalProto) {
     bullCapitalProto = buildBullCapital();
     bullCapitalProto.computeVertexNormals();
@@ -77,7 +96,7 @@ export function createColumnField(parent, {
   const capH = clamp(height * 0.115, 1.25, 2.35) * capScale;
   const shaftR = height / SLENDERNESS / 2;
   const baseK = shaftR / BASE_SHAFT_R;
-  const baseH = BASE_HEIGHT * baseK;
+  const baseH = BASES[base].h * baseK;
   const shaftH = Math.max(1.2, height - baseH - capH);
   const k = capH / 2.2;
 

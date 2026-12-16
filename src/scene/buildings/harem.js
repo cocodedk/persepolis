@@ -6,6 +6,9 @@ import {
 import { addHollowBlock } from '../elements/hollow.js';
 import { createColumnField, range } from '../elements/column.js';
 
+/** Iranica: square (not bell-shaped) column bases. */
+const SQUARE = 'square';
+
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 6;
@@ -84,7 +87,7 @@ export function buildHarem(scene, mats) {
     for (const x of range(hx, 4, 4)) pts.push([x, floorY, z]);
   }
   createColumnField(g, {
-    points: pts, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.58,
+    points: pts, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.58, base: SQUARE,
   });
   addBox(g, 19.6, 0.65, 29, mats.roof, hx, floorY + colH + 0.325, 154, 4).userData.roof = true;
   addCrenellations(g, [
@@ -134,6 +137,7 @@ export function buildHarem(scene, mats) {
     height: 5.6,
     mats,
     shaftMat: mats.columnWoodTeal,
+    base: SQUARE,
     capScale: 0.45,
   });
 

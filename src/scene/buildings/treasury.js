@@ -5,6 +5,9 @@ import {
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
 
+/** Iranica: square (not bell-shaped) column bases. */
+const SQUARE = 'square';
+
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 8;
@@ -66,14 +69,14 @@ export function buildTreasury(scene, mats) {
     for (const x of range(60, 6, 6.2)) ptsTeal.push([x, floorY, z]);
   }
   createColumnField(g, {
-    points: ptsTeal, height: colH, mats, shaftMat: mats.columnWoodTeal, capScale: 0.6,
+    points: ptsTeal, height: colH, mats, shaftMat: mats.columnWoodTeal, capScale: 0.6, base: SQUARE,
   });
   const ptsOchre = [];
   for (const z of range(166, 4, 9)) {
     for (const x of range(109, 6, 7)) ptsOchre.push([x, floorY, z]);
   }
   createColumnField(g, {
-    points: ptsOchre, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.6,
+    points: ptsOchre, height: colH, mats, shaftMat: mats.columnWoodOchre, capScale: 0.6, base: SQUARE,
   });
 
   // Low dividing wall between the two treasure halls

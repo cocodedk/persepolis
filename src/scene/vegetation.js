@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { seededRng } from '../lib/math.js';
 import { TERRACE } from '../config/constants.js';
+import { hillHeight } from './terrain.js';
+
+/** Keep the plain's trees out of the Pulvar (its band is 22 m each side of x ≈ -540) and off the stair apron. */
+const RIVER = { x: -540, halfW: 40 };
+const APRON = { x0: -250, x1: -162, z0: -208, z1: -96 };
+const onApron = (x, z) => x > APRON.x0 && x < APRON.x1 && z > APRON.z0 && z < APRON.z1;
+/** Ground height on the plain: the hill rises only east of the terrace. */
+const groundY = (x, z) => (x > TERRACE.halfWidth ? hillHeight(x, z) : 0);
 
 function cypressGeometry() {
   const trunk = new THREE.CylinderGeometry(0.16, 0.26, 1.6, 5);
@@ -61,14 +69,15 @@ export function addVegetation(scene) {
     // keep the processional road clear
     const roadDist = Math.abs((z + 232) - 0.72 * (x + 254));
     if (roadDist < 28 && x > -330 && x < -140) continue;
-    cypressPositions.push([x, 0, z, 0.75 + rng() * 0.75]);
+    if (Math.abs(x - RIVER.x) < RIVER.halfW || onApron(x, z)) continue;
+    cypressPositions.push([x, groundY(x, z), z, 0.75 + rng() * 0.75]);
   }
   // planted avenues inside the terrace and beside courts
   const terraceTrees = [
     [-136, 12, -140, 0.62], [-136, 12, -164, 0.62],
     [-46, 12, -136, 0.66], [-94, 12, -136, 0.66],
     [-126, 12, -22, 0.68], [-126, 12, 34, 0.68],
-    [-46, 12, 62, 0.62], [36, 12, 26, 0.62],
+    [-40, 12, 62, 0.62], [36, 12, 26, 0.62],
     [32, 12, 118, 0.64], [40, 12, 128, 0.64],
     [-44, 12, 146, 0.62], [-44, 12, 182, 0.62],
     [112, 12, 118, 0.66], [48, 12, 206, 0.64],
@@ -100,12 +109,13 @@ export function addVegetation(scene) {
     const z = -360 + rng() * 760;
     if (x > -170 && x < 135 && z > -240 && z < 240) continue;
     if (x > 130) continue;
-    palmSpots.push([x, 0, z, 0.8 + rng() * 0.55]);
+    if (Math.abs(x - RIVER.x) < RIVER.halfW || onApron(x, z)) continue;
+    palmSpots.push([x, groundY(x, z), z, 0.8 + rng() * 0.55]);
   }
   const courtPalms = [
     [-118, 12, -132, 0.6], [-24, 12, -132, 0.6],
-    [16, 12, 144, 0.62], [-36, 12, 128, 0.58],
-    [120, 12, 186, 0.64],
+    [16, 12.8, 144, 0.62], [-36, 12, 128, 0.58],
+    [100, 12, 206, 0.64],
   ];
   for (const p of courtPalms) palmSpots.push(p);
 
