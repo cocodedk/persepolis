@@ -4,7 +4,7 @@
 
 Branch `stylex-vite-plaster`, pushed; PR https://github.com/cocodedk/persepolis/pull/1.
 Dev server: `npm start` / `npm run dev` → Vite at `http://127.0.0.1:4173/`.
-Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
+Tests: `npm test` → 26 pass, 0 fail. `npm run validate:stairs` passes.
 
 ## Next session — start here
 
@@ -26,6 +26,15 @@ Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
    check whether it is a real secret before anything else touches history.
 5. `src/main.js` is 218 lines (was 223 before walk mode), still over the 200-line rule.
 
+## Review of every object against Iranica (`0b3b2f5`…`88cf002`)
+
+Babak: "we have to faithfully stick to one narrative" — Encyclopaedia Iranica (Shahbazi),
+`research/sources/iranica-persepolis.txt`. Every building, the terrace and the setting were
+checked against it; what changed and which sizes are estimates is listed in the PR body's
+"Sourced vs estimated". Still open there: whether hall sizes are inside or centre-line
+measures (Gate, Hundred Columns), the Tachara's height above the Apadana, the 26 m well
+(Iranica gives no place for it), and the Tachara's sixth (north-west) doorway.
+
 ## Walk mode (commits `70ea630`, `2ebd4dc`)
 
 - **Use:** top-bar *Walk* button or WebMCP `set_mode {mode:"walk"}`; starts on the
@@ -42,7 +51,7 @@ Tests: `npm test` → 24 pass, 0 fail. `npm run validate:stairs` passes.
   main doorway; entrance steps for the Treasury (1 m) and Harem (0.8 m) platforms;
   Hundred Columns north stair gap closed; Palace H south flights unburied from the
   landing block.
-- **Proof:** `tests/walkable.test.mjs` builds the terrace in Node and walks all 56
+- **Proof:** `tests/walkable.test.mjs` builds the terrace in Node and walks all 54
   doorways and 20 flights with `createWalker`; a live route up the Great Stairway into
   the Gate of All Nations was driven through the `walk` tool.
 
