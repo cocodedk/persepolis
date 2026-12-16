@@ -26,7 +26,7 @@ export function buildTerrace(scene, mats) {
     castShadow: false,
   });
 
-  // Ceremonial paving pads
+  // Paved forecourt between the stairway top and the Gate's west door
   const padY = topY + 0.2;
   addBox(group, 26, 0.06, 15, mats.path, -137, padY, -152, 4, { castShadow: false });
 
