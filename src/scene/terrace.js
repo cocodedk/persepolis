@@ -29,7 +29,6 @@ export function buildTerrace(scene, mats) {
   // Ceremonial paving pads
   const padY = topY + 0.2;
   addBox(group, 26, 0.06, 15, mats.path, -137, padY, -152, 4, { castShadow: false });
-  addBox(group, 13, 0.06, 20, mats.path, -112, padY, -130, 4, { castShadow: false });
 
   // Rim parapets along the stone retaining edges (north and west); the fortification guards the rest
   addBox(group, hw * 2, 0.95, 0.95, mats.stoneTrim, 0, topY + 0.475, -hd + 0.48, 4);
