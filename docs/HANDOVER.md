@@ -93,6 +93,13 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Palace H:** Iranica: "alternately smaller and larger crenellations"; "Only its western and southern battlements remain". Drawn with alternating battlements (`palace-h.js`). Matches; its size is estimated.
 - **Royal tombs:** façades follow the Tachara's, as Iranica says the tomb of Darius copies it. Matches; their size is estimated.
 
+### Labels and rooms checked
+
+- **Changed / Kept labels:** checked against this branch's history (`git log master..HEAD` per building file): the ten buildings marked "Changed earlier" each have 2-10 commits here; the tombs, marked "Kept", have none. Every "Added" object is a new file or block in this branch.
+- **Every room:** the walk test in `npm test` walks the page's own walker through all 54 doorways and 20 stair flights, so every room with a doorway is entered on every test run (26 tests pass at `68394cd`).
+- **Railings:** a grid of downward probes under each flagged railing finds solid support under every one.
+- **Palace H:** Iranica gives no measurements for it, so its size stays an estimate; this cannot be closed from the source.
+
 ### Furnishings against Iranica's text
 
 Iranica gives no sizes for furnishings, so every size below is an estimate. What each one is, and where it stands, follows the text:
