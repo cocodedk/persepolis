@@ -1,9 +1,18 @@
 import { MONUMENTS } from '../config/monuments.js';
 import { HOUR_RANGE } from '../lib/sun.js';
+import { ROMAN } from '../config/constants.js';
 import { formatHour, clamp } from '../lib/math.js';
 import { hourPhase } from '../lib/sun.js';
+import { cx } from '../styles/cx.js';
+import { hud } from '../styles/hud.stylex.js';
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const WALK_HINT = 'W or ↑ to walk · A D to step aside · ← → to turn · Click, then move the mouse to look · Shift to run · Esc for the aerial view';
+
+function renderToggle(btn, on, text) {
+  btn.setAttribute('aria-pressed', String(on));
+  btn.className = cx(hud.btn, on && hud.btnActive);
+  btn.textContent = text;
+}
 
 export function createHud(handlers) {
   const railList = document.getElementById('railList');
@@ -12,6 +21,8 @@ export function createHud(handlers) {
   const labelsBtn = document.getElementById('labelsBtn');
   const roofsBtn = document.getElementById('roofsBtn');
   const resetBtn = document.getElementById('resetBtn');
+  const walkBtn = document.getElementById('walkBtn');
+  const hint = document.getElementById('hint');
   const closeInfo = document.getElementById('closeInfo');
   const prevBtn = document.getElementById('prevStop');
   const nextBtn = document.getElementById('nextStop');
@@ -21,24 +32,33 @@ export function createHud(handlers) {
   const panelToggle = document.getElementById('panelToggle');
 
   railList.innerHTML = MONUMENTS.map(
-    (m, i) => `<li><button type="button" class="rail-item" data-id="${m.id}">
-      <span class="rail-num">${ROMAN[i]}</span><span class="rail-name">${m.name}</span>
+    (m, i) => `<li><button type="button" data-rail-item class="${cx(hud.railItem)}" data-id="${m.id}">
+      <span data-rail-num class="${cx(hud.railNum)}">${ROMAN[i]}</span><span>${m.name}</span>
     </button></li>`
   ).join('');
 
+  let railOpen = false;
+  function setRailOpen(open) {
+    railOpen = open;
+    rail.className = cx(hud.rail, open && hud.railOpen);
+  }
+  setRailOpen(false);
+
   railList.addEventListener('click', (e) => {
-    const btn = e.target.closest('.rail-item');
+    const btn = e.target.closest('[data-rail-item]');
     if (!btn) return;
-    rail.classList.remove('open');
+    setRailOpen(false);
     handlers.onSelect(btn.dataset.id);
   });
   railToggle?.addEventListener('click', () => {
-    rail.classList.toggle('open');
+    setRailOpen(!railOpen);
     infoPanelCloseOnMobile();
   });
   labelsBtn.addEventListener('click', () => handlers.onToggleLabels());
   roofsBtn.addEventListener('click', () => handlers.onToggleRoofs());
   resetBtn.addEventListener('click', () => handlers.onReset());
+  walkBtn.addEventListener('click', () => handlers.onToggleWalk());
+  const flyHint = hint.textContent;
   closeInfo.addEventListener('click', () => handlers.onCloseInfo());
   panelToggle?.addEventListener('click', () => handlers.onPanelToggle());
   prevBtn.addEventListener('click', () => handlers.onPrev());
@@ -54,9 +74,11 @@ export function createHud(handlers) {
 
   return {
     setSelected(id) {
-      railList.querySelectorAll('.rail-item').forEach((b) => {
+      railList.querySelectorAll('[data-rail-item]').forEach((b) => {
         const on = b.dataset.id === id;
-        b.classList.toggle('active', on);
+        b.className = cx(hud.railItem, on && hud.railItemActive);
+        const num = b.querySelector('[data-rail-num]');
+        if (num) num.className = cx(hud.railNum, on && hud.railNumActive);
         b.setAttribute('aria-current', on ? 'true' : 'false');
       });
     },
@@ -66,14 +88,15 @@ export function createHud(handlers) {
       timeReadout.textContent = `${formatHour(h)} · ${hourPhase(h)}`;
     },
     setLabels(visible) {
-      labelsBtn.setAttribute('aria-pressed', String(visible));
-      labelsBtn.classList.toggle('active', visible);
-      labelsBtn.textContent = visible ? 'Labels on' : 'Labels off';
+      renderToggle(labelsBtn, visible, visible ? 'Labels on' : 'Labels off');
+    },
+    setWalking(on) {
+      renderToggle(walkBtn, on, on ? 'Aerial view' : 'Walk');
+      hint.textContent = on ? WALK_HINT : flyHint;
+      hint.className = cx(hud.hint, on && hud.hintWalking);
     },
     setRoofs(visible) {
-      roofsBtn.setAttribute('aria-pressed', String(visible));
-      roofsBtn.classList.toggle('active', visible);
-      roofsBtn.textContent = visible ? 'Roofs on' : 'Roof cutaway';
+      renderToggle(roofsBtn, visible, visible ? 'Roofs on' : 'Roof cutaway');
     },
     setTour(index, name, active) {
       if (!active) {
@@ -86,7 +109,7 @@ export function createHud(handlers) {
       document.body.classList.toggle('panel-open', open);
     },
     closeRail() {
-      rail.classList.remove('open');
+      setRailOpen(false);
     },
   };
 }

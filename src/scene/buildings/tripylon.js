@@ -5,23 +5,48 @@ import {
   addCrenellations, addFlight, reliefPanel,
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
+import { addHollowBlock } from '../elements/hollow.js';
+
+// Iranica: hall 15.46 x 15.46 m (taken as the room inside the walls), podium 2.60 m,
+// four hall columns, a two-column north portico, a double-reversed north stair whose
+// parapet carries Persian guards on its inner (south) face, and the king enthroned
+// on the jambs of the east doorway. Column height and wall thickness are estimates.
+const PODIUM_H = 2.6;
+const HALL_INNER = 15.46;
+const WALL_T = 2.0;
+const COLUMN_H = 11;
+const JAMB_RELIEF_H = 5;
+const STAIR = { run: 7, width: 6, steps: 24, foot: 13, landing: 6 };
+const PARAPET = { h: 0.9, t: 0.5 };
+const MERLONS = { spacing: 2.2, scale: 0.68 };
+/**
+ * Iranica: the east entrance is a corridor between a guardroom (south) and an
+ * anteroom (north), linked by a narrow stair. The platform ends 3 m short of the
+ * Hall of 100 Columns, so both rooms are narrow and the stair runs north in the gap.
+ */
+const PLATFORM_HALF_W = 13;
+const EAST_DOOR_W = 4.2;
+const SIDE_ROOM = { d: 5.5, h: 5, door: { width: 1.6, height: 3 } };
+const EAST_STAIR = { width: 2.5, run: 6, steps: 16, gap: 3 };
 
 export function buildTripylon(scene, mats) {
   const g = new THREE.Group();
   g.name = 'tripylon';
   g.userData.monumentId = 'tripylon';
   scene.add(g);
-  const cx = PLAN.tripylon.x; // 8
+  const cx = PLAN.tripylon.x; // 3
   const cz = PLAN.tripylon.z; // 16
   const baseY = TERRACE.topY;
-  const floorY = baseY + 2.6;
+  const floorY = baseY + PODIUM_H;
   const plazaY = baseY + 0.16;
-  const half = 7.73;
-  const wallT = 2.0;
-  const wallH = 10.2;
-  const colH = 11;
+  const half = HALL_INNER / 2 + WALL_T / 2;
+  const wallT = WALL_T;
+  const wallH = COLUMN_H;
+  const colH = COLUMN_H;
 
-  addPlatform(g, { x: cx, z: cz, w: 38, d: 38, topY: floorY, baseY, mat: mats.stone, tile: 5 });
+  // Podium wraps the hall and north portico only, leaving clear courts to the
+  // Hundred Column Hall (east) and the Hadish (south).
+  addPlatform(g, { x: cx, z: cz - 3.5, w: 2 * PLATFORM_HALF_W, d: 28, topY: floorY, baseY, mat: mats.stone, tile: 5 });
 
   const xw = cx - half;
   const xe = cx + half;
@@ -42,7 +67,7 @@ export function buildTripylon(scene, mats) {
   addWallWithOpenings(g, {
     axis: 'z', fixed: xe, from: zn - wallT / 2, to: zs + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: 4.2, height: 6.4 }],
+    openings: [{ center: cz, width: EAST_DOOR_W, height: 6.4 }],
   });
   addBox(g, wallT, wallH, half * 2 + wallT, mats.plaster, xw, floorY + wallH / 2, cz, 4);
 
@@ -51,10 +76,13 @@ export function buildTripylon(scene, mats) {
   const zsCols = range(cz, 2, 7.2);
   const pts = [];
   for (const z of zsCols) for (const x of xs) pts.push([x, floorY, z]);
-  // North portico pair
-  pts.push([cx - 3.8, floorY, cz - 13.6], [cx + 3.8, floorY, cz - 13.6]);
   createColumnField(g, {
     points: pts, height: colH, mats, shaftMat: mats.columnStone, capScale: 0.8,
+  });
+  // Iranica: the north portico's two columns carry human-headed bull capitals.
+  createColumnField(g, {
+    points: [[cx - 3.8, floorY, cz - 13.6], [cx + 3.8, floorY, cz - 13.6]],
+    height: colH, mats, shaftMat: mats.columnStone, capScale: 0.8, capital: 'manbull',
   });
 
   // Glazed / painted wall friezes
@@ -76,31 +104,34 @@ export function buildTripylon(scene, mats) {
     x: xe + wallT / 2 + 0.06, y: floorY, z: cz, width: 4.2, height: 6.4,
     rotY: Math.PI / 2, mats, door: 'gold', cornice: true, depth: 0.55,
   });
-  // Throne relief above the east doorway
-  reliefPanel(g, { x: xe + wallT / 2 + 0.08, y: floorY + 6.9, z: cz - 5 }, { x: xe + wallT / 2 + 0.08, y: floorY + 6.9, z: cz + 5 }, 2.0, mats.relief_throne);
+  // The king enthroned, on both jambs of the east doorway
+  for (const s of [-1, 1]) {
+    const z = cz + s * (4.2 / 2 - 0.02);
+    reliefPanel(g, { x: xe - wallT / 2, y: floorY, z }, { x: xe + wallT / 2, y: floorY, z }, JAMB_RELIEF_H, mats.relief_throne);
+  }
 
-  // North portico parapet with guard relief
+  // The portico opens straight onto the stair's landing
   const porticoFront = cz - 16.2;
-  addBox(g, 22, 0.95, 0.6, mats.stoneTrim, cx, floorY + 0.475, porticoFront, 4);
-  reliefPanel(g, { x: cx - 11, y: floorY, z: porticoFront - 0.34 }, { x: cx + 11, y: floorY, z: porticoFront - 0.34 }, 1.7, mats.relief_guards);
-  addCrenellations(g, [
-    { x1: cx - 11, z1: porticoFront, x2: cx + 11, z2: porticoFront, y: floorY + 0.95 },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.68 });
 
   // North double-reversed stairway descending from the podium
-  const stairZ = porticoFront - 3.0;
+  const stairZ = porticoFront - STAIR.width / 2;
   const rise = floorY - plazaY;
-  addFlight(g, { length: 10, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx - 16, plazaY, stairZ], rotY: 0 });
-  addFlight(g, { length: 10, width: 6, height: rise, steps: 24, mat: mats.stone, origin: [cx + 16, plazaY, stairZ], rotY: Math.PI });
-  addBox(g, 12, rise, 6, mats.stone, cx, plazaY + rise / 2, stairZ, 4);
-  const sf = stairZ - 3.05;
-  reliefPanel(g, { x: cx - 16, y: plazaY, z: sf }, { x: cx - 6, y: floorY, z: sf }, 2.0, mats.relief_guards);
-  reliefPanel(g, { x: cx + 16, y: plazaY, z: sf }, { x: cx + 6, y: floorY, z: sf }, 2.0, mats.relief_delegations);
-  reliefPanel(g, { x: cx - 6, y: plazaY, z: sf }, { x: cx + 6, y: plazaY, z: sf }, 2.0, mats.relief_palm);
-  addBox(g, 12, 0.9, 0.5, mats.stoneTrim, cx, floorY + 0.45, sf, 4);
+  const flight = { length: STAIR.run, width: STAIR.width, height: rise, steps: STAIR.steps, mat: mats.stone };
+  addFlight(g, { ...flight, origin: [cx - STAIR.foot, plazaY, stairZ], rotY: 0 });
+  addFlight(g, { ...flight, origin: [cx + STAIR.foot, plazaY, stairZ], rotY: Math.PI });
+  addBox(g, 2 * STAIR.landing, rise, STAIR.width, mats.stone, cx, plazaY + rise / 2, stairZ, 4);
+  const sf = stairZ - STAIR.width / 2 - 0.05;
+  const L = STAIR.landing;
+  reliefPanel(g, { x: cx - STAIR.foot, y: plazaY, z: sf }, { x: cx - L, y: floorY, z: sf }, 2.0, mats.relief_guards);
+  reliefPanel(g, { x: cx + STAIR.foot, y: plazaY, z: sf }, { x: cx + L, y: floorY, z: sf }, 2.0, mats.relief_guards);
+  reliefPanel(g, { x: cx - L, y: plazaY, z: sf }, { x: cx + L, y: plazaY, z: sf }, 2.0, mats.relief_guards);
+  // Parapet along the landing's north edge, its guards facing south onto the landing
+  addBox(g, 2 * L, PARAPET.h, PARAPET.t, mats.stoneTrim, cx, floorY + PARAPET.h / 2, sf, 4);
+  const inner = sf + PARAPET.t / 2 + 0.02;
+  reliefPanel(g, { x: cx - L, y: floorY, z: inner }, { x: cx + L, y: floorY, z: inner }, PARAPET.h, mats.relief_guards);
   addCrenellations(g, [
-    { x1: cx - 6, z1: sf, x2: cx + 6, z2: sf, y: floorY + 0.9 },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.68 });
+    { x1: cx - L, z1: sf, x2: cx + L, z2: sf, y: floorY + PARAPET.h },
+  ], mats.stoneTrim, MERLONS);
 
   // Roof over hall and north portico (cutaway-able)
   const roofBottom = floorY + colH;
@@ -118,8 +149,30 @@ export function buildTripylon(scene, mats) {
     { x1: cx - 9.75, z1: cz + 10.9, x2: cx + 9.75, z2: cz + 10.9, y: roofTop },
     { x1: cx - 9.75, z1: cz - 18.1, x2: cx - 9.75, z2: cz + 10.9, y: roofTop },
     { x1: cx + 9.75, z1: cz - 18.1, x2: cx + 9.75, z2: cz + 10.9, y: roofTop },
-  ], mats.stoneTrim, { spacing: 2.2, scale: 0.68 });
+  ], mats.stoneTrim, { ...MERLONS, inset: true });
   merlons.userData.roof = true;
 
+  buildEastEntrance(g, mats, { cx, cz, floorY, plazaY, from: xe + wallT / 2 });
   return g;
+}
+
+/** Corridor from the east doorway to the platform edge, its two flanking rooms, and the narrow stair. */
+function buildEastEntrance(g, mats, { cx, cz, floorY, plazaY, from }) {
+  const to = cx + PLATFORM_HALF_W;
+  const w = to - from;
+  const mid = (from + to) / 2;
+  const cw = EAST_DOOR_W / 2;
+  for (const s of [-1, 1]) {
+    addHollowBlock(g, {
+      x: mid, z: cz + s * (cw + SIDE_ROOM.d / 2), w, d: SIDE_ROOM.d, h: SIDE_ROOM.h, baseY: floorY, mat: mats.plaster,
+      doors: [{ face: s < 0 ? 'maxZ' : 'minZ', at: mid, ...SIDE_ROOM.door }],
+    });
+  }
+  const rise = floorY - plazaY;
+  const sx = to + EAST_STAIR.gap / 2;
+  addBox(g, EAST_STAIR.gap, rise, EAST_DOOR_W, mats.stone, sx, plazaY + rise / 2, cz, 4);
+  addFlight(g, {
+    length: EAST_STAIR.run, width: EAST_STAIR.width, height: rise, steps: EAST_STAIR.steps, mat: mats.stone,
+    origin: [sx, plazaY, cz - cw - EAST_STAIR.run], rotY: -Math.PI / 2,
+  });
 }

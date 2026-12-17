@@ -129,8 +129,10 @@ and can be overridden through `createGreatStairway(options)`.
   returning around the intermediate landings, plus the spine wall between
   routes. They never cross a flight opening or landing walkway.
 - **Crenellations**: characteristic four-stepped Achaemenid merlons,
-  instanced along parapet tops, each with an actual recessed rectangular niche
-  on its outward face. No European battlements, no railings.
+  instanced along the outer-edge parapet tops (flights and landings), each with
+  an actual recessed rectangular niche on its outward face. The spine wall
+  parapet stays plain: the source attests the battlement on the outer edge
+  only. No European battlements, no railings.
 - **Supporting masonry / retaining walls**: solid masses beneath upper flights,
   landings, outer walls, spine wall and the east wall abutting the terrace;
   abutments are face-to-face, never interpenetrating.

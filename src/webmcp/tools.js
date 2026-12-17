@@ -1,6 +1,7 @@
 import { MONUMENTS, MONUMENT_BY_ID, listMonumentSummaries } from '../config/monuments.js';
 import { SOURCE_NOTE } from '../config/constants.js';
 import { HOUR_RANGE, hourPhase } from '../lib/sun.js';
+import { walkHandlers, WALK_TOOL_DESC, WALK_TOOL_SCHEMAS } from './walkTools.js';
 
 const VALID_IDS = MONUMENTS.map((m) => m.id);
 const TOOL_NAMES = [
@@ -11,6 +12,8 @@ const TOOL_NAMES = [
   'set_hour',
   'set_display',
   'start_tour',
+  'set_mode',
+  'walk',
 ];
 
 function unknownMonument(id) {
@@ -23,6 +26,7 @@ function invalidHour() {
 
 export function createHandlers(controller) {
   return {
+    ...walkHandlers(controller),
     describe_scene() {
       return {
         title: 'Pārsa — Persepolis before the fire',
@@ -31,14 +35,7 @@ export function createHandlers(controller) {
           'Ceremonial capital of the Achaemenid Empire at the foot of Kuh-e Rahmat, on the Marvdasht plain, shortly before Alexander of Macedon took and burned it.',
         monumentCount: MONUMENTS.length,
         monuments: MONUMENTS.map((m) => m.name),
-        capabilities: [
-          'focus_monument',
-          'list_monuments',
-          'get_monument',
-          'set_hour',
-          'set_display',
-          'start_tour',
-        ],
+        capabilities: TOOL_NAMES.filter((n) => n !== 'describe_scene'),
         caveat: SOURCE_NOTE,
       };
     },
@@ -102,8 +99,8 @@ export function createHandlers(controller) {
       const raw = input ? input.index : undefined;
       let index;
       if (raw === undefined) {
-        const state = controller.getState();
-        index = Number.isInteger(state.selectedIndex) ? state.selectedIndex : 0;
+        const { selectedIndex } = controller.getState();
+        index = Number.isInteger(selectedIndex) && selectedIndex >= 0 ? selectedIndex : 0;
       } else if (!Number.isInteger(raw) || raw < 0 || raw > MONUMENTS.length - 1) {
         return { ok: false, error: 'invalid_index', min: 0, max: MONUMENTS.length - 1 };
       } else {
@@ -125,14 +122,16 @@ export function createTools(controller) {
   const handlers = createHandlers(controller);
   const desc = {
     describe_scene: 'Describe this 3D reconstruction of Persepolis and the actions available.',
-    list_monuments: 'List the ten monuments modelled at Persepolis with builder, date and one-line summary.',
+    list_monuments: 'List the twelve monuments modelled at Persepolis with builder, date and one-line summary.',
     get_monument: 'Get detailed facts and sources for one monument by id.',
     focus_monument: 'Fly the 3D camera to a monument and open its information card.',
     set_hour: 'Set the time of day between 6 and 18 to change the sun and sky.',
     set_display: 'Show or hide monument labels and building roofs (cutaway view).',
     start_tour: 'Start or jump to a guided tour stop by index.',
+    ...WALK_TOOL_DESC,
   };
   const schemas = {
+    ...WALK_TOOL_SCHEMAS,
     describe_scene: {},
     list_monuments: {},
     get_monument: {

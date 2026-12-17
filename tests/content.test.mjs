@@ -3,20 +3,21 @@ import assert from 'node:assert/strict';
 import {
   MONUMENTS, MONUMENT_BY_ID, listMonumentSummaries,
 } from '../src/config/monuments.js';
-import { SOURCE_NOTE, TERRACE, CAMERA, PLAN } from '../src/config/constants.js';
+import { SOURCE_NOTE, TERRACE, CAMERA, PLAN, ROMAN } from '../src/config/constants.js';
 import { HOUR_RANGE, hourPhase, getSunConfig } from '../src/lib/sun.js';
 
 const IDS = [
-  'stairs', 'gate', 'apadana', 'hundred-columns', 'tripylon',
-  'tachara', 'hadish', 'treasury', 'harem', 'tombs',
+  'stairs', 'gate', 'apadana', 'unfinished-gate', 'hundred-columns', 'tripylon',
+  'tachara', 'palace-h', 'hadish', 'treasury', 'harem', 'tombs',
 ];
 
-test('ten monuments exist in the documented tour order', () => {
-  assert.equal(MONUMENTS.length, 10);
+test('twelve monuments exist in the documented tour order', () => {
+  assert.equal(MONUMENTS.length, 12);
   assert.deepEqual(MONUMENTS.map((m) => m.id), IDS);
-  assert.equal(listMonumentSummaries().length, 10);
+  assert.equal(listMonumentSummaries().length, 12);
   assert.deepEqual(listMonumentSummaries().map((m) => m.id), IDS);
   for (const id of IDS) assert.ok(MONUMENT_BY_ID.has(id), id);
+  assert.equal(ROMAN.length, MONUMENTS.length);
 });
 
 test('every monument has complete card content and valid coordinates', () => {

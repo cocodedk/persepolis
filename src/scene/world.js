@@ -3,6 +3,12 @@ import { createMaterials } from './materials.js';
 import { createSky } from './sky.js';
 import { buildTerrain } from './terrain.js';
 import { addVegetation } from './vegetation.js';
+import { buildRiver } from './nature/river.js';
+import { buildGrass } from './nature/grass.js';
+import { buildClouds } from './nature/clouds.js';
+import { buildBirds } from './nature/birds.js';
+import { buildHillCover } from './nature/hill-cover.js';
+import { buildWell } from './well.js';
 import { buildTerrace } from './terrace.js';
 import { buildGate } from './buildings/gate.js';
 import { buildApadana } from './buildings/apadana.js';
@@ -14,7 +20,9 @@ import { buildTreasury } from './buildings/treasury.js';
 import { buildHarem } from './buildings/harem.js';
 import { buildPalaceH } from './buildings/palace-h.js';
 import { buildTombs } from './buildings/tombs.js';
+import { buildUnfinishedGate } from './buildings/unfinished-gate.js';
 import { buildLife } from './life.js';
+import { furnishInteriors } from './interior/furnish.js';
 import { buildDecor } from './decor.js';
 import { getSunConfig } from '../lib/sun.js';
 import { mergeStaticGroup } from './optimize.js';
@@ -22,10 +30,16 @@ import { mergeStaticGroup } from './optimize.js';
 export function createWorld(stage) {
   const { scene } = stage;
   const mats = createMaterials();
-  const sky = createSky(scene);
+  const sky = createSky(scene, stage.renderer);
 
   buildTerrain(scene);
+  buildHillCover(scene);
+  buildWell(scene, mats);
+  buildRiver(scene);
   addVegetation(scene);
+  const grass = buildGrass(scene);
+  const clouds = buildClouds(scene);
+  const birds = buildBirds(scene);
   const tower = buildTerrace(scene, mats);
   void tower;
   buildGate(scene, mats);
@@ -38,6 +52,8 @@ export function createWorld(stage) {
   buildHarem(scene, mats);
   buildPalaceH(scene, mats);
   buildTombs(scene, mats);
+  buildUnfinishedGate(scene, mats);
+  furnishInteriors(scene, mats);
   const life = buildLife(scene);
   const decor = buildDecor(scene, mats);
 
@@ -59,6 +75,7 @@ export function createWorld(stage) {
   function setHour(hour) {
     const cfg = getSunConfig(hour);
     sky.update(cfg);
+    clouds.setLight(cfg);
     stage.sun.position.copy(cfg.dir).multiplyScalar(560).add(sunTarget);
     stage.sun.target.position.copy(sunTarget);
     stage.sun.color.copy(cfg.sun);
@@ -81,6 +98,9 @@ export function createWorld(stage) {
   function update(dt, elapsed) {
     life.update(dt, elapsed);
     decor.update(dt, elapsed);
+    grass.update(elapsed);
+    clouds.update(dt);
+    birds.update(elapsed);
   }
 
   return {

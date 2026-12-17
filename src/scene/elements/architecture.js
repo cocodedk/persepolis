@@ -42,26 +42,37 @@ export function addCyl(parent, rTop, rBot, h, mat, x, y, z, seg = 10) {
   return m;
 }
 
+/** Merlon depth across its row (metres, before scaling). */
+const MERLON_D = 0.55;
+
+/** Iranica: "four-stepped crenellations". Tiers bottom to top as [width, height] (metres, before scaling). */
+export const MERLON_TIERS = [[1.6, 0.55], [1.2, 0.5], [0.8, 0.45], [0.4, 0.4]];
+
 function merlonGeometry() {
-  const parts = [];
-  const b1 = new THREE.BoxGeometry(1.5, 1.05, 0.55);
-  b1.translate(0, 0.525, 0);
-  const b2 = new THREE.BoxGeometry(1.0, 0.55, 0.55);
-  b2.translate(0, 1.05 + 0.275, 0);
-  const b3 = new THREE.BoxGeometry(0.5, 0.3, 0.55);
-  b3.translate(0, 1.6 + 0.15, 0);
-  parts.push(b1, b2, b3);
+  let y = 0;
+  const parts = MERLON_TIERS.map(([w, h]) => {
+    const b = new THREE.BoxGeometry(w, h, MERLON_D);
+    b.translate(0, y + h / 2, 0);
+    y += h;
+    return b;
+  });
   return mergeGeometries(parts, false);
 }
 
 let merlonGeoCache = null;
 
-/** Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y}. */
+/**
+ * Add stepped crenellation rows along world-space segments {x1,z1,x2,z2,y,y2?}; y2 slopes the row.
+ * `inset: true` is for a ring traced along a roof's outer edge: each merlon moves inward by
+ * half its depth, so it stands on the roof instead of hanging over the edge.
+ */
 export function addCrenellations(parent, segments, mat, opts = {}) {
   const spacing = opts.spacing ?? 2.35;
   const scale = opts.scale ?? 0.9;
   const matrices = [];
   const dummy = new THREE.Object3D();
+  const ends = segments.flatMap((s) => [[s.x1, s.z1], [s.x2, s.z2]]);
+  const mid = ends.reduce((a, [x, z]) => [a[0] + x / ends.length, a[1] + z / ends.length], [0, 0]);
   for (const seg of segments) {
     const dx = seg.x2 - seg.x1;
     const dz = seg.z2 - seg.z1;
@@ -69,9 +80,15 @@ export function addCrenellations(parent, segments, mat, opts = {}) {
     if (len < 0.5) continue;
     const count = Math.max(1, Math.floor(len / spacing));
     const angle = Math.atan2(-dz, dx);
+    // Unit normal of the row, turned toward the ring's middle.
+    let nx = -dz / len;
+    let nz = dx / len;
+    if (nx * (mid[0] - seg.x1) + nz * (mid[1] - seg.z1) < 0) [nx, nz] = [-nx, -nz];
+    const shift = opts.inset ? (MERLON_D * scale) / 2 : 0;
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count;
-      dummy.position.set(seg.x1 + dx * t, seg.y, seg.z1 + dz * t);
+      const y = seg.y + ((seg.y2 ?? seg.y) - seg.y) * t;
+      dummy.position.set(seg.x1 + dx * t + nx * shift, y, seg.z1 + dz * t + nz * shift);
       dummy.rotation.set(0, angle, 0);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
@@ -108,6 +125,7 @@ export function flightGeometry(length, width, height, steps) {
 export function addFlight(parent, { length, width, height, steps, mat, origin, rotY = 0 }) {
   const geo = flightGeometry(length, width, height, steps);
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'flight';
   mesh.position.set(origin[0], origin[1], origin[2]);
   mesh.rotation.y = rotY;
   mesh.castShadow = true;
@@ -153,11 +171,13 @@ export function addDoorway(parent, opts) {
     door = 'open', cornice = true, depth = 0.9, dark = true,
   } = opts;
   const g = new THREE.Group();
+  g.name = 'doorway';
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   const jamb = 0.95 * depth;
   if (dark || door !== 'open') {
     const back = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mats.dark);
+    back.userData.walkOpen = true;
     back.position.set(0, height / 2, -0.08);
     g.add(back);
   }
@@ -187,6 +207,7 @@ export function addDoorway(parent, opts) {
         leaf.position.set(side * leafW * 0.5, height / 2, 0.05);
       }
       leaf.castShadow = true;
+      leaf.userData.walkOpen = true;
       g.add(leaf);
     }
   }
@@ -203,7 +224,7 @@ export function addGlazeBand(parent, x, y, z, w, h, d, rotY, mats, tile = 3) {
   return m;
 }
 
-/** Wall running along x (axis 'x') or z (axis 'z') with rectangular openings. */
+/** Wall running along x (axis 'x') or z (axis 'z') with rectangular openings; `sill` raises one into a window. */
 export function addWallWithOpenings(parent, opts) {
   const {
     axis, fixed, from, to, thickness, height, baseY, mat,
@@ -214,6 +235,7 @@ export function addWallWithOpenings(parent, opts) {
       start: o.center - o.width / 2,
       end: o.center + o.width / 2,
       height: o.height,
+      sill: o.sill ?? 0,
     }))
     .sort((a, b) => a.start - b.start);
   const addSeg = (a, b, y0, y1) => {
@@ -233,7 +255,10 @@ export function addWallWithOpenings(parent, opts) {
     const s = Math.max(from, cut.start);
     const e = Math.min(to, cut.end);
     if (s > cursor) addSeg(cursor, s, baseY, top);
-    if (e > s) addSeg(s, e, baseY + cut.height, top);
+    if (e > s) {
+      addSeg(s, e, baseY, baseY + cut.sill);
+      addSeg(s, e, baseY + cut.sill + cut.height, top);
+    }
     cursor = Math.max(cursor, e);
   }
   if (cursor < to) addSeg(cursor, to, baseY, top);
@@ -243,6 +268,7 @@ export function addWallWithOpenings(parent, opts) {
 export function addPlatform(parent, { x, z, w, d, topY, baseY, mat, tile = 6 }) {
   const h = topY - baseY;
   const m = tileBox(w, h, d, mat, tile);
+  m.name = 'platform';
   m.position.set(x, baseY + h / 2, z);
   parent.add(m);
   return topY;

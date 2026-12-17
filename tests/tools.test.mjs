@@ -6,7 +6,7 @@ import { MONUMENTS } from '../src/config/monuments.js';
 function mockController() {
   const state = {
     selectedId: null, tourIndex: -1, tourActive: false,
-    hour: 16.5, labels: true, roofs: true,
+    hour: 16.5, labels: true, roofs: true, mode: 'fly',
   };
   return {
     focus(id) {
@@ -20,6 +20,10 @@ function mockController() {
       if (patch.roofs !== undefined) state.roofs = patch.roofs;
     },
     getState() { return { ...state, selectedIndex: state.tourIndex }; },
+    setMode(mode) { state.mode = mode; },
+    walk(forward, turn) {
+      return { moved: Math.abs(forward), blocked: false, position: [1, 2, 3], heading: turn };
+    },
     startTour(index) {
       const m = MONUMENTS[index];
       state.tourIndex = index;
@@ -30,10 +34,10 @@ function mockController() {
   };
 }
 
-test('tool catalogue exposes the seven WebMCP tools with closed schemas', () => {
+test('tool catalogue exposes the nine WebMCP tools with closed schemas', () => {
   const tools = createTools(mockController());
   assert.deepEqual(tools.map((t) => t.name), TOOL_NAMES);
-  assert.equal(tools.length, 7);
+  assert.equal(tools.length, 9);
   for (const t of tools) {
     assert.ok(t.description.length > 10);
     assert.equal(t.inputSchema.type, 'object');
@@ -46,13 +50,13 @@ test('tool catalogue exposes the seven WebMCP tools with closed schemas', () => 
 test('describe_scene and list_monuments return complete closed payloads', async () => {
   const h = createHandlers(mockController());
   const d = h.describe_scene();
-  assert.equal(d.monumentCount, 10);
-  assert.equal(d.monuments.length, 10);
+  assert.equal(d.monumentCount, 12);
+  assert.equal(d.monuments.length, 12);
   assert.equal(d.period, 'Spring 330 BCE');
   assert.ok(Array.isArray(d.capabilities) && d.capabilities.length >= 6);
   assert.ok(d.caveat.includes('interpretive reconstruction'));
   const l = h.list_monuments();
-  assert.equal(l.count, 10);
+  assert.equal(l.count, 12);
   assert.deepEqual(l.monuments.map((m) => m.id), MONUMENTS.map((m) => m.id));
   assert.ok(l.monuments[0].summary.length > 10);
 });
@@ -68,7 +72,7 @@ test('get_monument returns details or a closed unknown_monument error', () => {
   const bad = h.get_monument({ id: 'not-a-thing' });
   assert.equal(bad.ok, false);
   assert.equal(bad.error, 'unknown_monument');
-  assert.equal(bad.validIds.length, 10);
+  assert.equal(bad.validIds.length, 12);
   assert.deepEqual(h.get_monument(null), bad);
 });
 
@@ -78,7 +82,7 @@ test('focus_monument validates ids and returns the camera preset', () => {
   const res = h.focus_monument({ id: 'gate' });
   assert.deepEqual(res, {
     ok: true, selected: 'gate',
-    camera: { target: [-70, 22, -150], position: [-150, 35, -222] },
+    camera: { target: [-112, 22, -150], position: [-192, 35, -222] },
   });
   assert.equal(ctrl.getState().selectedId, 'gate');
   assert.equal(h.focus_monument({ id: 'x' }).error, 'unknown_monument');
@@ -101,15 +105,15 @@ test('set_hour and set_display validate input and mutate view state', () => {
 test('start_tour validates index, defaults to current stop and mutates tour state', () => {
   const ctrl = mockController();
   const h = createHandlers(ctrl);
-  assert.deepEqual(h.start_tour({ index: 3 }), {
-    ok: true, active: true, index: 3,
+  assert.deepEqual(h.start_tour({ index: 4 }), {
+    ok: true, active: true, index: 4,
     stop: { id: 'hundred-columns', name: 'Hall of 100 Columns' },
   });
   assert.deepEqual(h.start_tour({}), {
-    ok: true, active: true, index: 3,
+    ok: true, active: true, index: 4,
     stop: { id: 'hundred-columns', name: 'Hall of 100 Columns' },
   });
-  assert.equal(h.start_tour({ index: 10 }).error, 'invalid_index');
+  assert.equal(h.start_tour({ index: 12 }).error, 'invalid_index');
   assert.equal(h.start_tour({ index: -1 }).error, 'invalid_index');
   assert.equal(h.start_tour({ index: 1.5 }).error, 'invalid_index');
 });
@@ -121,6 +125,18 @@ test('registerWebMCP guards missing targets and registers when available', () =>
   const api = { registerTool: (tool) => registered.push(tool) };
   const names = registerWebMCP(api, mockController());
   assert.deepEqual(names, TOOL_NAMES);
-  assert.equal(registered.length, 7);
+  assert.equal(registered.length, 9);
   assert.equal(names.includes('describe_scene'), true);
+});
+
+test('set_mode and walk validate input and need walk mode', () => {
+  const h = createHandlers(mockController());
+  assert.deepEqual(h.set_mode({ mode: 'swim' }), { ok: false, error: 'invalid_mode', validModes: ['fly', 'walk'] });
+  assert.deepEqual(h.walk({ forward: 5 }), { ok: false, error: 'not_walking' });
+  assert.equal(h.walk({ forward: 'far' }).error, 'invalid_input');
+  assert.equal(h.walk({ forward: 1, turn: 999 }).error, 'invalid_input');
+  assert.deepEqual(h.set_mode({ mode: 'walk' }), { ok: true, mode: 'walk' });
+  assert.deepEqual(h.walk({ forward: 5, turn: 90 }), {
+    ok: true, moved: 5, blocked: false, position: [1, 2, 3], heading: 90,
+  });
 });

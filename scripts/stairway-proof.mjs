@@ -3,7 +3,7 @@ import { launchChrome } from './cdp.mjs';
 const HIDE_UI = `
   document.getElementById('enterBtn')?.click();
   document.body.classList.remove('intro-open');
-  for (const sel of ['.topbar', '#rail', '#infoPanel', '.bottombar', '#labels', '#intro', '#loading']) {
+  for (const sel of ['[data-sx~="topbar"]', '#rail', '#infoPanel', '[data-sx~="bottombar"]', '#labels', '#intro', '#loading']) {
     const el = document.querySelector(sel);
     if (el) el.style.display = 'none';
   }
@@ -42,7 +42,7 @@ async function waitReady(c) {
   for (let i = 0; i < 50; i++) {
     await c.wait(400);
     const ok = await c.evaluate(
-      "!!window.persepolis && document.getElementById('loading')?.classList.contains('done')"
+      "!!window.persepolis && document.getElementById('loading')?.dataset.ready === 'true'"
     );
     if (ok) break;
   }

@@ -2,12 +2,16 @@
 
 ## 1. Stack
 
-- **Runtime**: plain ES modules in the browser, no build step.
+- **Runtime**: plain ES modules bundled by Vite.
+- **Styling**: StyleX (`@stylexjs/stylex`) with `@stylexjs/unplugin`; a small
+  `styles/global.css` keeps @font-face, resets, vendor slider pseudo-elements and
+  reduced-motion rules that StyleX cannot express.
 - **3D**: Three.js (vendored from npm into `vendor/` with `OrbitControls` and
-  `BufferGeometryUtils` addons; import map in `index.html`).
+  `BufferGeometryUtils` addons; aliased in `vite.config.js`).
 - **Fonts**: `@fontsource/cinzel` + `@fontsource/spectral` woff2 copied to
   `vendor/fonts/`; no Google Fonts/CDN at runtime.
-- **Preview**: `node server.mjs` (zero-dependency static server) or `npm start`.
+- **Preview**: `npm start` / `npm run dev` (Vite dev server),
+  `npm run build` + `npm run preview` for the production bundle.
 - **Tests**: `node --test` for data, tool contract and small pure helpers.
 - **Browser proof**: headless Chromium screenshot/console check when available
   locally; fallback is contract tests + module syntax checks.
@@ -17,8 +21,9 @@
 ```
 persepolis/
   AGENTS.md                 folder confinement rule
-  index.html                shell, import map, intro, UI containers
-  styles/                   base.css, hud.css, panels.css, responsive.css (<200 lines each)
+  index.html                shell, intro, UI containers (styles bound via data-sx)
+  styles/global.css         @font-face, resets, slider vendor pseudos, reduced motion
+  src/styles/               StyleX tokens + style modules per UI area
   src/
     main.js                 bootstrap, render loop, wiring
     config/
@@ -57,12 +62,12 @@ persepolis/
       tour.js               guided tour + camera flight controller
     webmcp/
       tools.js              pure tool descriptors + register(api, controller)
-  llms.txt                  agent-facing site description + tool list
+  public/llms.txt           agent-facing site description + tool list
   docs/                     research, layout, experience, build plan (this folder)
   research/                 cached source extracts & plan images (not shipped UI)
   tests/                    node --test suites
   vendor/                   three.module.js, addons, fonts (third-party)
-  server.mjs                static preview server
+  vite.config.js            Vite + StyleX plugin, three aliases
   package.json
 ```
 

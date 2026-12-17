@@ -26,25 +26,53 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-export function createSky(scene) {
+export function createSky(scene, renderer) {
   const uniforms = {
     topColor: { value: new THREE.Color('#437cb8') },
     horizonColor: { value: new THREE.Color('#f0dbb6') },
     exponent: { value: 0.62 },
   };
-  const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(2600, 32, 16),
-    new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader: VERTEX,
-      fragmentShader: FRAGMENT,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-    })
-  );
+  const skyMaterial = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 16), skyMaterial);
   dome.frustumCulled = false;
+  dome.userData.walkThrough = true;
   scene.add(dome);
+
+  // Image-based lighting: render the sky (plus a bright sun disc) into a PMREM
+  // cubemap so metal, glaze and water reflect the sky instead of looking flat.
+  let pmrem = null;
+  let envScene = null;
+  let envSun = null;
+  let envRT = null;
+  let envTimer = null;
+  const envSunColor = new THREE.Color();
+  if (renderer) {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    envScene = new THREE.Scene();
+    const envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMaterial);
+    envScene.add(envDome);
+    envSun = new THREE.Mesh(
+      new THREE.SphereGeometry(3, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfff6dd, fog: false })
+    );
+    envScene.add(envSun);
+  }
+
+  function rebuildEnv() {
+    if (!pmrem) return;
+    const rt = pmrem.fromScene(envScene, 0.03);
+    if (envRT) envRT.dispose();
+    envRT = rt;
+    scene.environment = rt.texture;
+    scene.environmentIntensity = 0.45;
+  }
 
   const glowTex = makeGlowTexture();
   const sunSprite = new THREE.Sprite(
@@ -76,6 +104,20 @@ export function createSky(scene) {
     sunSprite.material.color.copy(cfg.sunDisk);
     core.material.color.copy(cfg.sunDisk);
     sunSprite.material.opacity = cfg.hour > 17.4 || cfg.hour < 6.6 ? 0.75 : 0.92;
+    if (envSun) {
+      envSun.position.copy(cfg.dir).multiplyScalar(34);
+      envSunColor.copy(cfg.sunDisk).multiplyScalar(4);
+      envSun.material.color.copy(envSunColor);
+    }
+    if (pmrem) {
+      if (!envRT) rebuildEnv();
+      else if (!envTimer) {
+        envTimer = window.setTimeout(() => {
+          envTimer = null;
+          rebuildEnv();
+        }, 90);
+      }
+    }
   }
 
   return { dome, sunSprite, core, update };

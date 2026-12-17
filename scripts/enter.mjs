@@ -4,7 +4,7 @@ await c.wait(400);
 await c.send('Page.reload', { ignoreCache: true });
 for (let i = 0; i < 50; i++) {
   await c.wait(500);
-  const ok = await c.evaluate("!!window.persepolis && document.getElementById('loading')?.classList.contains('done')");
+  const ok = await c.evaluate("!!window.persepolis && document.getElementById('loading')?.dataset.ready === 'true'");
   if (ok) break;
 }
 await c.evaluate("document.getElementById('enterBtn').click()");

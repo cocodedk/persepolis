@@ -336,6 +336,46 @@ export function makeGlowTexture() {
 }
 
 
+/** Smooth lime/gypsum plaster with broad mottling and trowel marks; tile = 4 m. */
+export function makePlasterTexture(seed = 31) {
+  const w = 512;
+  const h = 512;
+  const c = makeCanvas(w, h);
+  const ctx = c.getContext('2d');
+  const rng = seededRng(seed);
+  ctx.fillStyle = '#dfcfb2';
+  ctx.fillRect(0, 0, w, h);
+  // soft warm/cool patches from hand-applied plaster
+  for (let i = 0; i < 46; i++) {
+    const x = rng() * w;
+    const y = rng() * h;
+    const r = 40 + rng() * 90;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const warm = rng() > 0.5;
+    const a = 0.035 + rng() * 0.05;
+    g.addColorStop(0, warm ? `rgba(255,244,220,${a})` : `rgba(130,104,72,${a})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // faint horizontal trowel sweeps
+  for (let i = 0; i < 70; i++) {
+    const y = rng() * h;
+    const len = 40 + rng() * 140;
+    ctx.fillStyle = rng() > 0.5
+      ? `rgba(255,248,232,${0.02 + rng() * 0.025})`
+      : `rgba(110,88,60,${0.015 + rng() * 0.025})`;
+    ctx.fillRect(rng() * (w - len), y, len, 1 + rng() * 2);
+  }
+  // sparse vertical rain staining
+  for (let i = 0; i < 18; i++) {
+    ctx.fillStyle = `rgba(120,96,66,${0.02 + rng() * 0.03})`;
+    ctx.fillRect(rng() * w, rng() * h * 0.5, 1 + rng() * 3, 40 + rng() * 120);
+  }
+  speckle(ctx, w, h, rng, 1100, 0.045, 2);
+  return finish(c);
+}
+
 /** Mud-plaster roof surface with reed courses and weathering. */
 export function makeRoofTexture(seed = 53) {
   const w = 512;

@@ -21,6 +21,13 @@ export function upperFloorProfile(z, cfg) {
   return lowerRise;
 }
 
+// The spine follows upperFloorProfile, which bends at these z values:
+// one straight prism per segment keeps its top on the profile.
+export function spineBreaks(cfg) {
+  const { zLandN1, zTop0, zTop1, zLandS0 } = cfg.z;
+  return [zLandN1, zTop0, zTop1, zLandS0].sort((a, b) => a - b);
+}
+
 export function buildGroundApproach(group, cfg, mats, meta) {
   const a = cfg.groundApproach;
   const main = boxFromBounds(a.x0, a.x1, a.bottomY, a.topY, Math.min(a.z0, a.z1), Math.max(a.z0, a.z1));
@@ -102,13 +109,16 @@ export function buildRetainingWalls(group, cfg, mats, meta) {
     box(`${f.id}OuterRetainingWall`, x.xW, x.xL0, cfg.groundY, f.topY, za, zb);
   }
   // Spine retaining wall between the two flight bands.
-  const spineZ0 = Math.min(z.zLandN1, z.zLandS0);
-  const spineZ1 = Math.max(z.zLandN1, z.zLandS0);
-  geos.push(prismZ({
-    z0: spineZ0, z1: spineZ1, xMin: x.xL1, xMax: x.xU0,
-    bottomAt: cfg.groundY,
-    topAt: (zz) => upperFloorProfile(zz, cfg),
-  }));
+  const breaks = spineBreaks(cfg);
+  const spineZ0 = breaks[0];
+  const spineZ1 = breaks[breaks.length - 1];
+  for (let i = 1; i < breaks.length; i++) {
+    geos.push(prismZ({
+      z0: breaks[i - 1], z1: breaks[i], xMin: x.xL1, xMax: x.xU0,
+      bottomAt: cfg.groundY,
+      topAt: (zz) => upperFloorProfile(zz, cfg),
+    }));
+  }
   box('SpineRetainingWall', x.xL1, x.xU0, cfg.groundY, cfg.totalRise, spineZ0, spineZ1);
   // East retaining wall between the upper flights and the terrace wall.
   for (const f of cfg.flights.filter((fl) => fl.stage === 'upper')) {

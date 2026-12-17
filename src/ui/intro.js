@@ -1,25 +1,35 @@
+import { cx } from '../styles/cx.js';
+import { base } from '../styles/base.stylex.js';
+import { intro } from '../styles/intro.stylex.js';
+
 export function createIntro(onEnter) {
   const overlay = document.getElementById('intro');
   const button = document.getElementById('enterBtn');
   const loading = document.getElementById('loading');
   let dismissed = false;
+  let closing = false;
+
+  function renderOverlay() {
+    overlay.className = cx(intro.intro, closing && intro.introClosing);
+  }
 
   function hide() {
     if (dismissed) return false;
     dismissed = true;
-    overlay.classList.add('closing');
-    document.body.classList.remove('intro-open');
+    closing = true;
+    renderOverlay();
     window.setTimeout(() => {
       overlay.hidden = true;
-      overlay.classList.remove('closing');
+      closing = false;
+      renderOverlay();
     }, 620);
     return true;
   }
 
   function show() {
     overlay.hidden = false;
-    overlay.classList.remove('closing');
-    document.body.classList.add('intro-open');
+    closing = false;
+    renderOverlay();
   }
 
   button.addEventListener('click', () => {
@@ -36,7 +46,9 @@ export function createIntro(onEnter) {
   });
 
   function ready() {
-    if (loading) loading.classList.add('done');
+    if (!loading) return;
+    loading.className = cx(base.loading, base.loadingDone);
+    loading.dataset.ready = 'true';
   }
 
   return {
