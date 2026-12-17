@@ -99,8 +99,8 @@ export function createHandlers(controller) {
       const raw = input ? input.index : undefined;
       let index;
       if (raw === undefined) {
-        const state = controller.getState();
-        index = Number.isInteger(state.selectedIndex) ? state.selectedIndex : 0;
+        const { selectedIndex } = controller.getState();
+        index = Number.isInteger(selectedIndex) && selectedIndex >= 0 ? selectedIndex : 0;
       } else if (!Number.isInteger(raw) || raw < 0 || raw > MONUMENTS.length - 1) {
         return { ok: false, error: 'invalid_index', min: 0, max: MONUMENTS.length - 1 };
       } else {

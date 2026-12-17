@@ -93,6 +93,7 @@ export function createHud(handlers) {
     setWalking(on) {
       renderToggle(walkBtn, on, on ? 'Aerial view' : 'Walk');
       hint.textContent = on ? WALK_HINT : flyHint;
+      hint.className = cx(hud.hint, on && hud.hintWalking);
     },
     setRoofs(visible) {
       renderToggle(roofsBtn, visible, visible ? 'Roofs on' : 'Roof cutaway');

@@ -70,6 +70,7 @@ export function createWalkMode({ stage, canvas, onChange }) {
   window.addEventListener('keydown', (e) => {
     if (!active) return;
     if (e.code === 'Escape') return exit();
+    if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input, select, textarea'))) return;
     held.add(e.code);
     if (e.code.startsWith('Arrow')) e.preventDefault();
   });

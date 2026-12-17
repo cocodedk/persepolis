@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { seededRng } from '../../lib/math.js';
 import { PLAN, TERRACE } from '../../config/constants.js';
-import { hillHeight } from '../terrain.js';
+import { hillSurfaceHeight } from '../hill-surface.js';
 import { HILL_X, HILL_OFFSET } from '../fortification.js';
 import { WELL } from '../well.js';
 
@@ -35,7 +35,7 @@ function spots(rng, count, keep) {
     const x = AREA.x0 + rng() * (AREA.x1 - AREA.x0);
     const z = AREA.z0 + rng() * (AREA.z1 - AREA.z0);
     if (nearTomb(x, z) || nearWall(x, z)) continue;
-    const y = hillHeight(x, z);
+    const y = hillSurfaceHeight(x, z);
     if (keep(y)) out.push([x, y, z]);
   }
   return out;

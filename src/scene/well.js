@@ -10,6 +10,8 @@ import { hillHeight } from './terrain.js';
 export const WELL = { x: 180, z: 90, side: 4.7, depth: 26 };
 const SHELF = { margin: 1.6, below: 1 };
 const RIM = 0.3;
+/** The shaft's top sits this far above the shelf so the opening shows and never flickers. */
+const SHAFT_LIFT = 0.02;
 
 export function buildWell(scene, mats) {
   const g = new THREE.Group();
@@ -29,7 +31,7 @@ export function buildWell(scene, mats) {
   addBox(g, 2 * half, top - base, 2 * half, mats.rock, WELL.x, (top + base) / 2, WELL.z, 4);
   // The shaft: a dark opening the full 26 m deep, framed by a low cut rim
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(WELL.side, WELL.depth, WELL.side), mats.dark);
-  shaft.position.set(WELL.x, top - WELL.depth / 2 + 0.02, WELL.z);
+  shaft.position.set(WELL.x, top - WELL.depth / 2 + SHAFT_LIFT, WELL.z);
   g.add(shaft);
   for (const s of [-1, 1]) {
     addBox(g, WELL.side + 2 * RIM, RIM, RIM, mats.stoneTrim, WELL.x, top + RIM / 2, WELL.z + s * (WELL.side / 2 + RIM / 2), 1);

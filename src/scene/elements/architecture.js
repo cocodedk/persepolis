@@ -46,7 +46,7 @@ export function addCyl(parent, rTop, rBot, h, mat, x, y, z, seg = 10) {
 const MERLON_D = 0.55;
 
 /** Iranica: "four-stepped crenellations". Tiers bottom to top as [width, height] (metres, before scaling). */
-const MERLON_TIERS = [[1.6, 0.55], [1.2, 0.5], [0.8, 0.45], [0.4, 0.4]];
+export const MERLON_TIERS = [[1.6, 0.55], [1.2, 0.5], [0.8, 0.45], [0.4, 0.4]];
 
 function merlonGeometry() {
   let y = 0;

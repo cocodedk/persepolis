@@ -559,4 +559,24 @@ export const hud = stylex.create({
       display: 'none',
     },
   },
+  // Below the hint breakpoint the walking keys float above the bar instead of hiding.
+  hintWalking: {
+    '@media (max-width: 1180px)': {
+      display: 'block',
+      position: 'absolute',
+      bottom: 'calc(100% + 8px)',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: 'max-content',
+      maxWidth: 'calc(100vw - 28px)',
+      paddingTop: '6px',
+      paddingRight: '12px',
+      paddingBottom: '6px',
+      paddingLeft: '12px',
+      whiteSpace: 'normal',
+      textAlign: 'center',
+      backgroundColor: 'rgba(14, 11, 8, 0.82)',
+      borderRadius: '12px',
+    },
+  },
 });

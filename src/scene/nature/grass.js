@@ -9,7 +9,9 @@ const AREA = { x0: -560, x1: 145, z0: -420, z1: 420 };
 /** Grass is thickest at the terrace's foot, thinning to FLOOR_DENSITY by FALLOFF metres out. */
 const FALLOFF = 150;
 const FLOOR_DENSITY = 0.25;
-const ROAD_CLEAR = 8;
+const ROAD_CLEAR = 1;
+/** Grass grows this far into the river's banks. */
+const RIVER_GRASS_REACH = 4;
 const BLADE = { w: 0.22, h: 0.9 };
 const BLADES = 5;
 const WIND = { speed: 1.6, sway: 0.18, scale: 0.05 };
@@ -48,7 +50,9 @@ function windMaterial(time) {
         `#include <begin_vertex>
         vec4 wp = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         float gust = sin(uTime * ${WIND.speed.toFixed(2)} + (wp.x + wp.z) * ${WIND.scale.toFixed(2)});
-        transformed.x += gust * ${WIND.sway.toFixed(2)} * position.y;`,
+        // The wind blows along world +x: turn that into the tuft's own frame
+        vec3 windLocal = normalize(transpose(mat3(instanceMatrix)) * vec3(1.0, 0.0, 0.0));
+        transformed.xz += windLocal.xz * gust * ${WIND.sway.toFixed(2)} * position.y;`,
       );
   };
   return mat;
@@ -71,7 +75,7 @@ export function buildGrass(scene) {
     const b = TERRACE_BOX;
     const dist = Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
     if (rng() > Math.max(FLOOR_DENSITY, 1 - dist / FALLOFF)) continue;
-    if (Math.abs(x - riverX(z)) < RIVER_HALF_W - 4) continue;
+    if (Math.abs(x - riverX(z)) < RIVER_HALF_W - RIVER_GRASS_REACH) continue;
     d.position.set(x, 0, z);
     d.rotation.set(0, rng() * Math.PI * 2, 0);
     d.scale.setScalar(0.7 + rng() * 0.9);

@@ -22,6 +22,8 @@ function normalizeGeometry(geo) {
  */
 export function mergeStaticGroup(root) {
   root.updateMatrixWorld(true);
+  // Merged meshes go back under `root`, so bake each part relative to it.
+  const toRoot = root.matrixWorld.clone().invert();
   const buckets = new Map();
   const remove = [];
   root.traverse((obj) => {
@@ -54,7 +56,7 @@ export function mergeStaticGroup(root) {
       buckets.set(key, b);
     }
     const g = normalizeGeometry(obj.geometry);
-    g.applyMatrix4(obj.matrixWorld);
+    g.applyMatrix4(toRoot.clone().multiply(obj.matrixWorld));
     b.geos.push(g);
     b.cast = b.cast || obj.castShadow;
     b.receive = b.receive || obj.receiveShadow;

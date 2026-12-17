@@ -14,6 +14,8 @@ const OUTER = { x0: 18, x1: 138, z0: 122, z1: 194 };
 const DIVIDER = { t: 1.4, h: 7.2, passage: { width: 3.2, height: 4.6 } };
 const WALL = { t: 3.5, h: 9 };
 const PODIUM = { h: 1, margin: 2 };
+/** The platform's east edge, where the eastern street begins. */
+export const TREASURY_PLATFORM_EAST = OUTER.x1 + PODIUM.margin;
 const NE_DOOR = { x: 124, width: 6, height: 7 };
 /** Iranica: square (not bell-shaped) column bases. */
 const SQUARE = 'square';

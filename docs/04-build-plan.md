@@ -62,7 +62,7 @@ persepolis/
       tour.js               guided tour + camera flight controller
     webmcp/
       tools.js              pure tool descriptors + register(api, controller)
-  llms.txt                  agent-facing site description + tool list
+  public/llms.txt           agent-facing site description + tool list
   docs/                     research, layout, experience, build plan (this folder)
   research/                 cached source extracts & plan images (not shipped UI)
   tests/                    node --test suites

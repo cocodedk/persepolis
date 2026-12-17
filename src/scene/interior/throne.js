@@ -14,8 +14,10 @@ const LEG = 0.11;
 const FOOTSTOOL = { w: 0.7, d: 0.42, h: 0.26, ahead: 0.62 };
 /** The canopy stands `back` metres behind the throne's centre, over the king rather than the footstool. */
 const CANOPY = { w: 4.4, d: 4.0, h: 4.6, post: 0.16, frieze: 0.55, cloth: 0.08, back: 0.3, faceGap: 0.06 };
-const GLORY = { r: 0.38, wing: 1.3, rise: 0.75 };
-const BURNER = { ahead: 3.2, apart: 1.3, base: 0.32, shaft: 0.07, h: 1.25, bowl: 0.3, lid: 0.45 };
+/** Royal Glory: disc radius and ring, wing span, height and droop, the tail's size. */
+const GLORY = { r: 0.38, ring: 0.07, wing: 1.3, wingH: 0.3, droop: 0.12, rise: 0.75, tailW: 0.35, tailH: 0.45, plate: 0.06 };
+/** Incense burner: foot, shaft, bowl and conical lid, stacked. */
+const BURNER = { ahead: 3.2, apart: 1.3, base: 0.32, foot: 0.18, shaft: 0.07, h: 1.25, bowl: 0.3, bowlH: 0.22, lid: 0.45 };
 
 function incenseBurner(parent, mats, x, z) {
   const add = (geo, y) => {
@@ -24,22 +26,23 @@ function incenseBurner(parent, mats, x, z) {
     m.castShadow = true;
     parent.add(m);
   };
-  add(new THREE.CylinderGeometry(BURNER.base * 0.6, BURNER.base, 0.18, 10), 0.09);
-  add(new THREE.CylinderGeometry(BURNER.shaft, BURNER.shaft * 1.4, BURNER.h, 8), BURNER.h / 2 + 0.18);
-  add(new THREE.CylinderGeometry(BURNER.bowl, BURNER.bowl * 0.45, 0.22, 10), BURNER.h + 0.29);
-  add(new THREE.ConeGeometry(BURNER.bowl * 0.95, BURNER.lid, 10), BURNER.h + 0.4 + BURNER.lid / 2);
+  const b = BURNER;
+  add(new THREE.CylinderGeometry(b.base * 0.6, b.base, b.foot, 10), b.foot / 2);
+  add(new THREE.CylinderGeometry(b.shaft, b.shaft * 1.4, b.h, 8), b.h / 2 + b.foot);
+  add(new THREE.CylinderGeometry(b.bowl, b.bowl * 0.45, b.bowlH, 10), b.h + b.foot + b.bowlH / 2);
+  add(new THREE.ConeGeometry(b.bowl * 0.95, b.lid, 10), b.h + b.foot + b.bowlH + b.lid / 2);
 }
 
 /** Royal Glory: a disc with outspread wings, the bird-tail beneath. */
 function glory(parent, mats, y, z) {
-  const disc = new THREE.Mesh(new THREE.TorusGeometry(GLORY.r, 0.07, 6, 16), mats.goldBright);
+  const disc = new THREE.Mesh(new THREE.TorusGeometry(GLORY.r, GLORY.ring, 6, 16), mats.goldBright);
   disc.position.set(0, y, z);
   parent.add(disc);
   for (const s of [-1, 1]) {
-    const wing = addBox(parent, GLORY.wing, 0.3, 0.06, mats.goldBright, s * (GLORY.r + GLORY.wing / 2), y + 0.05, z, 1);
-    wing.rotation.z = s * 0.12;
+    const wing = addBox(parent, GLORY.wing, GLORY.wingH, GLORY.plate, mats.goldBright, s * (GLORY.r + GLORY.wing / 2), y, z, 1);
+    wing.rotation.z = s * GLORY.droop;
   }
-  addBox(parent, 0.35, 0.45, 0.06, mats.goldBright, 0, y - GLORY.r - 0.2, z, 1);
+  addBox(parent, GLORY.tailW, GLORY.tailH, GLORY.plate, mats.goldBright, 0, y - GLORY.r - GLORY.tailH / 2, z, 1);
 }
 
 /**
@@ -78,9 +81,11 @@ export function buildThroneSet(mats, size = 1) {
   const cz = CANOPY.d / 2;
   const cb = -CANOPY.back;
   const gap = CANOPY.faceGap;
+  // The posts stand outside the upper step, so they run down to the floor
+  const postH = top + CANOPY.h;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      addBox(dais, CANOPY.post, CANOPY.h, CANOPY.post, mats.goldBright, sx * cx, top + CANOPY.h / 2, sz * cz + cb, 1);
+      addBox(dais, CANOPY.post, postH, CANOPY.post, mats.goldBright, sx * cx, postH / 2, sz * cz + cb, 1);
     }
   }
   const fy = top + CANOPY.h - CANOPY.frieze / 2;

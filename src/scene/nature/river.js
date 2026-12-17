@@ -11,7 +11,8 @@ const SAMPLES = 160;
 const WATER_Y = 0.12;
 const BANK_Y = 0.06;
 const REEDS = 900;
-const REED = { h: 2.2, r: 0.12 };
+/** Reeds grow in a band this wide starting this far inside the water's edge, leaning up to `lean` radians. */
+const REED = { h: 2.2, r: 0.12, inside: 1.5, band: 4, lean: 0.4, scale: 0.6, scaleSpread: 0.7 };
 const WATER = { deep: 0x2f5866, shallow: 0x5f8a8c };
 const BANK = { wet: 0x55503a, dry: 0x8c8a5a };
 
@@ -84,10 +85,10 @@ function reeds() {
     const p = curve.getPointAt(u);
     const t = curve.getTangentAt(u);
     const side = rng() < 0.5 ? -1 : 1;
-    const off = side * (HALF_W - 1.5 + rng() * 4);
+    const off = side * (HALF_W - REED.inside + rng() * REED.band);
     d.position.set(p.x - t.z * off, 0, p.z + t.x * off);
-    d.rotation.set((rng() - 0.5) * 0.4, rng() * Math.PI, (rng() - 0.5) * 0.4);
-    d.scale.setScalar(0.6 + rng() * 0.7);
+    d.rotation.set((rng() - 0.5) * REED.lean, rng() * Math.PI, (rng() - 0.5) * REED.lean);
+    d.scale.setScalar(REED.scale + rng() * REED.scaleSpread);
     d.updateMatrix();
     mesh.setMatrixAt(i, d.matrix);
     mesh.setColorAt(i, tint.setHSL(0.17 + rng() * 0.05, 0.35, 0.3 + rng() * 0.15));

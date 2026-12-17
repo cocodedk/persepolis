@@ -46,7 +46,9 @@ export function createIntro(onEnter) {
   });
 
   function ready() {
-    if (loading) loading.className = cx(base.loading, base.loadingDone);
+    if (!loading) return;
+    loading.className = cx(base.loading, base.loadingDone);
+    loading.dataset.ready = 'true';
   }
 
   return {

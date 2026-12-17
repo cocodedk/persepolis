@@ -14,20 +14,24 @@ import { mergeStaticGroup } from './optimize.js';
  * the line runs on the hill.
  */
 /**
- * The wall is 4.5 m thick and its towers no deeper, so the street between the
- * buildings and the eastern wall keeps Iranica's 7.5 m beside the Treasury.
+ * The wall is 3 m thick and its towers no deeper, so the street between the buildings
+ * and the eastern wall keeps Iranica's 7.5-10 m beside the Treasury (its wall at x 138).
  */
-const FORT = { wallH: 7, towerRise: 5, wallT: 4.5, towerW: 8, towerStep: 45 };
+const FORT = { wallH: 7, towerRise: 5, wallT: 3, towerW: 8, towerStep: 45 };
 export const FORT_WALL_T = FORT.wallT;
 export const FORT_WALL_H = FORT.wallH;
-/** The hill line leaves the terrace's corners this far north and south, and turns south along HILL_X. */
-export const HILL_OFFSET = 3;
+/** The hill line leaves the terrace's corners this far north and south (its inner face on the corner), and turns south along HILL_X. */
+export const HILL_OFFSET = FORT.wallT / 2;
 export const HILL_X = 300;
 /** Hill walls step with the ground in runs this long, footed this deep. */
 const HILL_STEP = 6;
 const FOOTING = 3;
 /** Spearhead arrow-slots: width, shaft height, point; the passage's slots sit at SLOT_Y. */
-const SLOT = { w: 0.28, h: 1.5, tip: 0.45, gap: 9, y: 3.2, towerDrop: 3 };
+const SLOT = { w: 0.28, h: 1.5, tip: 0.45, gap: 9, y: 3.2, towerDrop: 3, towerSpread: 1.6 };
+/** Merlons stand this far in from a face; slots sit this far proud of it; hill runs overlap this much. */
+const MERLON_INSET = 0.4;
+const FACE_STANDOFF = 0.03;
+const HILL_OVERLAP = 0.2;
 const MERLONS = { spacing: 2.5, scale: 0.86 };
 
 function slotGeometry() {
@@ -64,7 +68,7 @@ export function buildFortification(parent, mats) {
   const towerH = FORT.wallH + FORT.towerRise;
   const merlons = [];
   const slots = [];
-  const placed = new Set();
+  const placed = [];
   // Footings go down to the real ground; the wall's crest never drops below the terrace,
   // so where the hill line crosses the moat and the valley edge it stands as a dam
   const ground = (r, x, z) => (r.terrace ? TERRACE.topY : hillHeight(x, z));
@@ -86,18 +90,20 @@ export function buildFortification(parent, mats) {
       const top = crest(r, mx, mz) + FORT.wallH;
       const foot = r.terrace ? 0 : FOOTING;
       const h = top - y0 + foot;
-      const l = b - a + (r.terrace ? 0 : 0.2);
+      const l = b - a + (r.terrace ? 0 : HILL_OVERLAP);
       addBox(fort, alongX ? l : FORT.wallT, h, alongX ? FORT.wallT : l, mats.mudbrick, mx, y0 - foot + h / 2, mz, 5);
       merlons.push({
-        x1: r.x1 + ux * a + r.nx * (FORT.wallT / 2 - 0.4), z1: r.z1 + uz * a + r.nz * (FORT.wallT / 2 - 0.4),
-        x2: r.x1 + ux * b + r.nx * (FORT.wallT / 2 - 0.4), z2: r.z1 + uz * b + r.nz * (FORT.wallT / 2 - 0.4), y: top,
+        x1: r.x1 + ux * a + r.nx * (FORT.wallT / 2 - MERLON_INSET), z1: r.z1 + uz * a + r.nz * (FORT.wallT / 2 - MERLON_INSET),
+        x2: r.x1 + ux * b + r.nx * (FORT.wallT / 2 - MERLON_INSET), z2: r.z1 + uz * b + r.nz * (FORT.wallT / 2 - MERLON_INSET), y: top,
       });
     }
     // Arrow-slots of the passage along the outer face
     for (let d = SLOT.gap / 2; d < len; d += SLOT.gap) {
-      const x = r.x1 + ux * d + r.nx * (FORT.wallT / 2 + 0.03);
-      const z = r.z1 + uz * d + r.nz * (FORT.wallT / 2 + 0.03);
-      slots.push({ x, y: crest(r, x, z) + SLOT.y, z, nx: r.nx, nz: r.nz });
+      const x = r.x1 + ux * d + r.nx * (FORT.wallT / 2 + FACE_STANDOFF);
+      const z = r.z1 + uz * d + r.nz * (FORT.wallT / 2 + FACE_STANDOFF);
+      // Height from the wall segment the slot sits on, as the curtain wall above takes it
+      const mid = (Math.min(Math.floor(d / (len / count)), count - 1) + 0.5) * (len / count);
+      slots.push({ x, y: crest(r, r.x1 + ux * mid, r.z1 + uz * mid) + SLOT.y, z, nx: r.nx, nz: r.nz });
     }
     // Towers, their outer faces in line with the wall's
     const towers = Math.max(1, Math.round(len / FORT.towerStep));
@@ -108,15 +114,14 @@ export function buildFortification(parent, mats) {
       const sx = alongX ? FORT.towerW : FORT.wallT;
       const sz = alongX ? FORT.wallT : FORT.towerW;
       // Where two runs meet, one corner tower serves both
-      const key = `${Math.round(tx)},${Math.round(tz)}`;
-      if (placed.has(key)) continue;
-      placed.add(key);
+      if (placed.some(([px, pz]) => Math.hypot(px - tx, pz - tz) < FORT.towerW)) continue;
+      placed.push([tx, tz]);
       const foot = r.terrace ? 0 : FOOTING;
       const by = ground(r, tx, tz) - foot;
       const ty = crest(r, tx, tz) + towerH;
       addBox(fort, sx, ty - by, sz, mats.mudbrick, tx, (by + ty) / 2, tz, 4);
-      const hx = sx / 2 - 0.4;
-      const hz = sz / 2 - 0.4;
+      const hx = sx / 2 - MERLON_INSET;
+      const hz = sz / 2 - MERLON_INSET;
       merlons.push(
         { x1: tx - hx, z1: tz - hz, x2: tx + hx, z2: tz - hz, y: ty },
         { x1: tx - hx, z1: tz + hz, x2: tx + hx, z2: tz + hz, y: ty },
@@ -124,8 +129,8 @@ export function buildFortification(parent, mats) {
         { x1: tx + hx, z1: tz - hz, x2: tx + hx, z2: tz + hz, y: ty },
       );
       for (const s of [-1, 1]) {
-        const ox = tx + r.nx * (sx / 2 + 0.03) + (alongX ? s * 1.6 : 0);
-        const oz = tz + r.nz * (sz / 2 + 0.03) + (alongX ? 0 : s * 1.6);
+        const ox = tx + r.nx * (sx / 2 + FACE_STANDOFF) + (alongX ? s * SLOT.towerSpread : 0);
+        const oz = tz + r.nz * (sz / 2 + FACE_STANDOFF) + (alongX ? 0 : s * SLOT.towerSpread);
         slots.push({ x: ox, y: ty - SLOT.towerDrop - SLOT.h, z: oz, nx: r.nx, nz: r.nz });
       }
     }

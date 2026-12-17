@@ -3,7 +3,7 @@ import { PLAN, TERRACE } from '../../config/constants.js';
 import { createGuardCrowd, PERSIAN, MEDE } from './guard-figure.js';
 import { createGuardGear } from './guard-gear.js';
 import { THRONES } from '../interior/furnish.js';
-import { FORT_WALL_H } from '../fortification.js';
+import { FORT_WALL_H, FORT_WALL_T } from '../fortification.js';
 
 /**
  * The royal guard as the reliefs show it (Iranica): the "Immortals" in files of Persians
@@ -52,8 +52,8 @@ const DOOR_AND_THRONE_POSTS = [
 ];
 /** Guards with spear and quiver walking the south curtain wall between two towers. */
 const PATROLS = [
-  { x0: -16, x1: 16, z: TERRACE.halfDepth - 3.5, phase: 0 },
-  { x0: 26, x1: 58, z: TERRACE.halfDepth - 3.5, phase: 2 },
+  { x0: -16, x1: 16, z: TERRACE.halfDepth - FORT_WALL_T / 2, phase: 0 },
+  { x0: 26, x1: 58, z: TERRACE.halfDepth - FORT_WALL_T / 2, phase: 0.5 },
 ];
 const WALL_TOP = TERRACE.topY + FORT_WALL_H;
 const PATROL_SPEED = 0.9;

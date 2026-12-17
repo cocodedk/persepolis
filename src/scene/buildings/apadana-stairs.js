@@ -1,6 +1,6 @@
 import { PLAN, TERRACE } from '../../config/constants.js';
 import {
-  addBox, addFlight, reliefPanel, addCrenellations,
+  addBox, addFlight, reliefPanel, addCrenellations, MERLON_TIERS,
 } from '../elements/architecture.js';
 
 // Iranica: "Each is 81.67 m long, divided into three parts of equal length, and
@@ -13,7 +13,7 @@ const STEPS = 30;
 /** The stairs start on the paving's kerb, this far above the terrace top. */
 const KERB = 0.16;
 /** Centre lines: the north stair runs along x at NORTH_Z, the east one along z at EAST_X. */
-const NORTH_Z = -116.7;
+const NORTH_Z = -116.6;
 const EAST_X = -17.5;
 
 /** Stair parapet height; the sloped relief panels are the parapets of the flights. */
@@ -25,6 +25,8 @@ const FACE_GAP = 0.04;
 const GUARD_RELIEF_H = 2.5;
 const POST = { w: 0.9, h: 2.4 };
 const MERLONS = { spacing: 2.6, scale: 0.78 };
+/** Half a merlon's level base, as built at MERLONS.scale. */
+const MERLON_HALF_BASE = (MERLON_TIERS[0][0] * MERLONS.scale) / 2;
 
 /** Solid parapet block along a sloped flight edge from step-line point a to b. */
 function slopedParapet(parent, mat, a, b) {
@@ -67,7 +69,9 @@ function buildStair(parent, mats, { baseY, floorY, at, rot, alongX }) {
   const seg = (ta, ya, tb, yb) => {
     const a = f(ta, 0);
     const b = f(tb, 0);
-    return { x1: a.x, z1: a.z, x2: b.x, z2: b.z, y: ya + PARAPET_H, y2: yb + PARAPET_H };
+    // A sloped row sinks so each merlon's level base meets the parapet at its downhill edge.
+    const sink = (MERLON_HALF_BASE * Math.abs(yb - ya)) / Math.abs(tb - ta);
+    return { x1: a.x, z1: a.z, x2: b.x, z2: b.z, y: ya + PARAPET_H - sink, y2: yb + PARAPET_H - sink };
   };
   addCrenellations(parent, [
     seg(t1, floorY, t2, floorY),

@@ -8,7 +8,7 @@ import { builtOn } from './nature/ground-rules.js';
 
 /** Plain trees keep this far from the river's banks and from the processional road. */
 const RIVER_CLEAR = 6;
-const ROAD_CLEAR = 28;
+const ROAD_CLEAR = 20;
 /** The plain west of the terrace's eastern edge; the hill begins beyond it. */
 const PLAIN = { x0: -520, x1: 130, z0: -470, z1: 490 };
 const COUNTS = { cypress: 130, palm: 40, riverPlanes: 46 };
@@ -33,7 +33,7 @@ const TERRACE_CYPRESS = [
 /** x, z, scale and, where the palm stands on a raised floor, its height. */
 const TERRACE_PALMS = [[-118, -132, 0.6], [-24, -132, 0.6], [4, 144, 0.62, 12.8], [-48, 128, 0.58], [100, 206, 0.64]];
 /** Garden beds: x, z, width, depth, floor height. */
-const BEDS = [[-24, 156, 20, 22, 12.8], [-70, -140, 30, 5, 12.16]];
+const BEDS = [[-36, 156, 20, 22, 12.8], [-70, -140, 30, 5, 12.16]];
 
 function scatter(rng, count, [lo, hi]) {
   const out = [];
