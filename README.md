@@ -6,8 +6,9 @@ All Nations, the Apadana, the Hall of 100 Columns, the palaces, the Treasury and
 
 ## Website
 
-**https://persepolis.cocode.dk** — runs in any browser with WebGL. Agents can drive it through WebMCP tools,
-described in [`/llms.txt`](https://persepolis.cocode.dk/llms.txt).
+**https://persepolis.cocode.dk** opens in a current browser that supports 3D graphics (WebGL).
+AI agents can move the camera and look up monuments through WebMCP tools, listed in
+[`/llms.txt`](https://persepolis.cocode.dk/llms.txt).
 
 ## Develop
 

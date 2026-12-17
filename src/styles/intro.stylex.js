@@ -148,12 +148,7 @@ export const intro = stylex.create({
   },
   introCredits: {
     marginTop: '10px',
-    marginRight: 0,
-    marginBottom: 0,
-    marginLeft: 0,
     fontSize: '0.68rem',
-    letterSpacing: '0.02em',
-    color: colors.muted,
   },
   introCreditLink: {
     color: 'inherit',
