@@ -12,6 +12,37 @@ import {
 } from '../lib/textures.js';
 import { makeReliefTexture } from '../lib/reliefs.js';
 
+/** Relief bump: carved figures stand proud of the ground, edges softened like worn stone. */
+const RELIEF_BUMP = { scale: 3, blur: 2, threshold: 40 };
+
+/** Height map from a relief's paint: pixels far from the ground colour are raised. */
+function reliefHeightMap(colorTex) {
+  const src = colorTex.image;
+  const { width: w, height: h } = src;
+  const data = src.getContext('2d').getImageData(0, 0, w, h);
+  const px = data.data;
+  const [r0, g0, b0] = px;
+  for (let i = 0; i < px.length; i += 4) {
+    const d = Math.abs(px[i] - r0) + Math.abs(px[i + 1] - g0) + Math.abs(px[i + 2] - b0);
+    px[i] = px[i + 1] = px[i + 2] = d > RELIEF_BUMP.threshold ? 255 : 0;
+  }
+  const mask = document.createElement('canvas');
+  mask.width = w;
+  mask.height = h;
+  mask.getContext('2d').putImageData(data, 0, 0);
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext('2d');
+  ctx.filter = `blur(${RELIEF_BUMP.blur}px)`;
+  ctx.drawImage(mask, 0, 0);
+  const tex = new THREE.CanvasTexture(out);
+  tex.wrapS = colorTex.wrapS;
+  tex.wrapT = colorTex.wrapT;
+  tex.repeat.copy(colorTex.repeat);
+  return tex;
+}
+
 function standard(opts) {
   return new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...opts });
 }
@@ -62,8 +93,11 @@ export function createMaterials() {
 
   const reliefKinds = ['guards', 'delegations', 'palm', 'throne', 'archers'];
   for (const kind of reliefKinds) {
+    const map = makeReliefTexture(kind, 11);
     mats[`relief_${kind}`] = standard({
-      map: makeReliefTexture(kind, 11),
+      map,
+      bumpMap: reliefHeightMap(map),
+      bumpScale: RELIEF_BUMP.scale,
       roughness: 0.94,
       side: THREE.DoubleSide,
     });

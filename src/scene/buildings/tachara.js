@@ -146,10 +146,6 @@ export function buildTachara(scene, mats) {
       ],
     });
     addBox(g, CHAMBER.w + 0.5, 0.55, CHAMBER.d + 0.5, mats.roof, ax, floorY + CHAMBER.h + 0.275, hallCz, 4).userData.roof = true;
-    for (const z of [16, 20]) {
-      addBox(g, 0.12, 2.1, 1.0, mats.dark, outer + side * 0.01, floorY + 4.1, z, 2, { castShadow: false });
-      addBox(g, 0.16, 0.25, 1.3, mats.gold, outer + side * 0.03, floorY + 5.25, z, 2, { castShadow: false });
-    }
     addDoorway(g, {
       x: outer + side * 0.06, y: floorY, z: OUTER_DOOR.z, width: OUTER_DOOR.width, height: OUTER_DOOR.height,
       rotY: side * Math.PI / 2, mats, door: 'open', depth: 0.45, cornice: false,

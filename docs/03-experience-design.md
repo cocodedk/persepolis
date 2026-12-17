@@ -89,7 +89,7 @@ Walk mode puts the camera at eye height (1.7 m) on the ground before the Great
 Stairway: W/S or ↑/↓ move, A/D step aside, ←/→ turn, the mouse looks after a click
 (pointer lock), Shift runs,
 Esc returns to the aerial view. The walker follows the ground, climbs steps up to
-0.5 m and is stopped by walls; door leaves and the dark panels behind doorways are
+0.5 m and is stopped by walls; door leaves are
 hidden while walking so every hall can be entered. Service ranges, annexes and
 apartments are built as four walls (`addHollowBlock`), so all 54 doorways lead into a
 room; `tests/walkable.test.mjs` walks every doorway and stair flight.

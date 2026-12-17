@@ -14,7 +14,7 @@ const KEYS = {
 /**
  * Switches between the aerial orbit view and walking on the ground. Objects
  * flagged `userData.walkThrough` (people, banners, sky) are not solid; those
- * flagged `userData.walkOpen` (door leaves, panels behind real doorways) are
+ * flagged `userData.walkOpen` (door leaves) are
  * hidden while walking so the doorway can be entered.
  */
 export function createWalkMode({ stage, canvas, onChange }) {

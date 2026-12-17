@@ -26,14 +26,9 @@ export function buildTerrace(scene, mats) {
     castShadow: false,
   });
 
-  // Ceremonial paving pads
+  // Paved forecourt between the stairway top and the Gate's west door
   const padY = topY + 0.2;
   addBox(group, 26, 0.06, 15, mats.path, -137, padY, -152, 4, { castShadow: false });
-  addBox(group, 13, 0.06, 20, mats.path, -112, padY, -130, 4, { castShadow: false });
-  addBox(group, 146, 0.06, 10, mats.path, -39, padY, -128, 4, { castShadow: false });
-  addBox(group, 70, 0.06, 30, mats.path, 60, padY, -98, 4, { castShadow: false });
-  const diag = addBox(group, 44, 0.06, 10, mats.path, 34, padY, -112, 4, { castShadow: false });
-  diag.rotation.y = 0.6;
 
   // Rim parapets along the stone retaining edges (north and west); the fortification guards the rest
   addBox(group, hw * 2, 0.95, 0.95, mats.stoneTrim, 0, topY + 0.475, -hd + 0.48, 4);

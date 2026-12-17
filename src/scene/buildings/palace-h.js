@@ -21,7 +21,14 @@ const BATTLEMENT = { half: 8.8, step: 2.2, large: 0.85, small: 0.5 };
 /** Merlon height and depth at scale 1 (elements/architecture.js). */
 const MERLON_H = 1.9;
 const MERLON_D = 0.55;
-const HORN = { r: 0.11, h: 0.7, splay: 0.5, apart: 0.18 };
+/**
+ * Bull horn at merlon scale 1: rises outward, then turns up and in (a crescent), tapering to
+ * a point. `apart` + `r` stays inside the 0.4 m top tier; `sink` beds the root in the stone.
+ */
+const HORN = {
+  apart: 0.12, r: 0.07, tip: 0.15, sink: 0.06,
+  bend: [0.25, 0.2], end: [0.18, 0.55], segments: 7, sides: 5,
+};
 
 /** Palace H — modest palace south of the Tachara court. */
 export function buildPalaceH(scene, mats) {
@@ -96,27 +103,54 @@ function addBattlements(g, mats, cx, cz, y) {
       const size = i % 2 ? 'small' : 'large';
       const [dx, dz] = along === 'x' ? [0.3, 0] : [0, 0.3];
       rows[size].push({ x1: x - dx, z1: z - dz, x2: x + dx, z2: z + dz, y });
-      const inset = (MERLON_D * BATTLEMENT[size]) / 2;
-      horns.push({ x: x - ax * inset, z: z - az * inset, along, top: y + MERLON_H * BATTLEMENT[size] });
+      const sc = BATTLEMENT[size];
+      const inset = (MERLON_D * sc) / 2;
+      horns.push({ x: x - ax * inset, z: z - az * inset, along, sc, top: y + MERLON_H * sc });
     }
   }
   for (const size of ['large', 'small']) {
     addCrenellations(g, rows[size], mats.stoneTrim, { scale: BATTLEMENT[size], inset: true }).userData.roof = true;
   }
-  const cone = new THREE.ConeGeometry(HORN.r, HORN.h, 5);
-  cone.translate(0, HORN.h / 2, 0);
-  const mesh = new THREE.InstancedMesh(cone, mats.stoneTrim, horns.length * 2);
+  const mesh = new THREE.InstancedMesh(hornGeometry(), mats.stoneTrim, horns.length * 2);
   const dummy = new THREE.Object3D();
   let k = 0;
   for (const h of horns) {
+    // The horn curls along local +x; turning it by pi gives its mirror twin.
+    const base = h.along === 'x' ? 0 : -Math.PI / 2;
     for (const s of [-1, 1]) {
-      const off = s * HORN.apart;
-      dummy.position.set(h.x + (h.along === 'x' ? off : 0), h.top, h.z + (h.along === 'z' ? off : 0));
-      dummy.rotation.set(h.along === 'z' ? s * HORN.splay : 0, 0, h.along === 'x' ? -s * HORN.splay : 0);
+      const off = s * HORN.apart * h.sc;
+      dummy.position.set(h.x + (h.along === 'x' ? off : 0), h.top - HORN.sink * h.sc, h.z + (h.along === 'z' ? off : 0));
+      dummy.rotation.set(0, base + (s < 0 ? Math.PI : 0), 0);
+      dummy.scale.setScalar(h.sc);
       dummy.updateMatrix();
       mesh.setMatrixAt(k++, dummy.matrix);
     }
   }
   mesh.userData.roof = true;
   g.add(mesh);
+}
+
+/** One crescent horn: a tube along a bezier, narrowing from root radius to tip. */
+function hornGeometry() {
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(...HORN.bend, 0),
+    new THREE.Vector3(...HORN.end, 0),
+  );
+  const { segments, sides } = HORN;
+  const geo = new THREE.TubeGeometry(curve, segments, HORN.r, sides, false);
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const centre = curve.getPointAt(t);
+    const taper = 1 - (1 - HORN.tip) * t;
+    for (let j = 0; j <= sides; j++) {
+      const n = i * (sides + 1) + j;
+      v.fromBufferAttribute(pos, n).sub(centre).multiplyScalar(taper).add(centre);
+      pos.setXYZ(n, v.x, v.y, v.z);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
 }

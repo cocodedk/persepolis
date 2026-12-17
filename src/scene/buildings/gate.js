@@ -6,15 +6,23 @@ import {
 import { createColumnField } from '../elements/column.js';
 import { addLamassu } from '../elements/lamassu.js';
 
-const WEST_DOOR_W = 10;
-const EAST_DOOR_W = 7;
 const WEST_BULL_SCALE = 1.06;
 const EAST_BULL_SCALE = 1.0;
-/** Half the lamassu plinth width at scale 1 (see elements/lamassu.js). */
+/** Half the statue plinth width, and its length behind the statue centre, at scale 1 (see elements/lamassu.js). */
 const LAMASSU_HALF_W = 1.25;
+const LAMASSU_BACK = 2.75;
 /** Bull centre sits this far inside the outer wall face: the forepart projects but stays on the podium. */
 const JAMB_INSET = 0.9;
+/** Clear walkway between the two plinths of a doorway (estimated); each door adds two full plinth widths. */
+const PASSAGE = 4.5;
+const WEST_DOOR_W = PASSAGE + 4 * LAMASSU_HALF_W * WEST_BULL_SCALE;
+const EAST_DOOR_W = PASSAGE + 4 * LAMASSU_HALF_W * EAST_BULL_SCALE;
+const WEST_DOOR_H = 10.5;
+const EAST_DOOR_H = 9.6;
+/** Pier deepening each jamb into the hall, so the body behind the wall stays engaged. */
+const PIER_T = 0.6;
 const SOUTH_DOOR_W = 7;
+const SOUTH_DOOR_H = 9.6;
 /** Iranica: "A stone bench 52 cm high and 52 cm wide ran along the walls"; it breaks this far short of each doorway. */
 const BENCH = 0.52;
 const BENCH_GAP = 1;
@@ -47,17 +55,17 @@ export function buildGate(scene, mats) {
   addWallWithOpenings(g, {
     axis: 'z', fixed: x0 + wallT / 2, from: z0, to: z1, thickness: wallT,
     height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: WEST_DOOR_W, height: 10.5 }],
+    openings: [{ center: cz, width: WEST_DOOR_W, height: WEST_DOOR_H }],
   });
   addWallWithOpenings(g, {
     axis: 'z', fixed: x1 - wallT / 2, from: z0, to: z1, thickness: wallT,
     height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cz, width: EAST_DOOR_W, height: 9.6 }],
+    openings: [{ center: cz, width: EAST_DOOR_W, height: EAST_DOOR_H }],
   });
   addWallWithOpenings(g, {
     axis: 'x', fixed: z1 - wallT / 2, from: x0, to: x1, thickness: wallT,
     height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cx, width: SOUTH_DOOR_W, height: 9.6 }],
+    openings: [{ center: cx, width: SOUTH_DOOR_W, height: SOUTH_DOOR_H }],
   });
   addBox(g, half * 2, wallH, wallT, mats.plaster, cx, floorY + wallH / 2, z0 + wallT / 2, 4);
 
@@ -91,15 +99,15 @@ export function buildGate(scene, mats) {
 
   // Doorways
   addDoorway(g, {
-    x: x0 - 0.08, y: floorY, z: cz, width: WEST_DOOR_W, height: 10.5,
+    x: x0 - 0.08, y: floorY, z: cz, width: WEST_DOOR_W, height: WEST_DOOR_H,
     rotY: -Math.PI / 2, mats, door: 'open',
   });
   addDoorway(g, {
-    x: x1 + 0.08, y: floorY, z: cz, width: EAST_DOOR_W, height: 9.6,
+    x: x1 + 0.08, y: floorY, z: cz, width: EAST_DOOR_W, height: EAST_DOOR_H,
     rotY: Math.PI / 2, mats, door: 'open',
   });
   addDoorway(g, {
-    x: cx, y: floorY, z: z1 + 0.08, width: SOUTH_DOOR_W, height: 9.6,
+    x: cx, y: floorY, z: z1 + 0.08, width: SOUTH_DOOR_W, height: SOUTH_DOOR_H,
     rotY: 0, mats, door: 'open',
   });
 
@@ -125,19 +133,24 @@ export function buildGate(scene, mats) {
     addBox(g, USHER.w, USHER.rise, d, mats.stoneTrim, cx, floorY + USHER.rise * (k + 0.5), cz - inner + d / 2, 3);
   }
 
-  // Winged bull guardians in the doorway jambs: Iranica names the "enormous"
-  // pair at the eastern doorway; the western pair follows the surviving remains.
-  const westHalf = LAMASSU_HALF_W * WEST_BULL_SCALE;
-  const eastHalf = LAMASSU_HALF_W * EAST_BULL_SCALE;
-  for (const s of [-1, 1]) {
-    addLamassu(g, mats, {
-      x: x0 + JAMB_INSET, y: floorY, z: cz + s * (WEST_DOOR_W / 2 - westHalf),
-      rotY: -Math.PI / 2, scale: WEST_BULL_SCALE,
-    });
-    addLamassu(g, mats, {
-      x: x1 - JAMB_INSET, y: floorY, z: cz + s * (EAST_DOOR_W / 2 - eastHalf),
-      rotY: Math.PI / 2, scale: EAST_BULL_SCALE,
-    });
+  // Guardians in the doorway jambs (Iranica, docs/06-huma-ox.md): plain bulls at
+  // the western entrance, the "enormous" winged human-headed bulls at the eastern
+  // exit. Foreparts project from the facade; a pier carries each jamb on past the
+  // inner wall face along the body.
+  const doors = [
+    { face: x0, dir: 1, w: WEST_DOOR_W, h: WEST_DOOR_H, scale: WEST_BULL_SCALE, kind: 'bull' },
+    { face: x1, dir: -1, w: EAST_DOOR_W, h: EAST_DOOR_H, scale: EAST_BULL_SCALE, kind: 'lamassu' },
+  ];
+  for (const d of doors) {
+    const pierLen = JAMB_INSET + LAMASSU_BACK * d.scale - wallT;
+    for (const s of [-1, 1]) {
+      addLamassu(g, mats, {
+        x: d.face + d.dir * JAMB_INSET, y: floorY, z: cz + s * (d.w / 2 - LAMASSU_HALF_W * d.scale),
+        rotY: -d.dir * Math.PI / 2, scale: d.scale, kind: d.kind,
+      });
+      addBox(g, pierLen, d.h, PIER_T, mats.plaster,
+        d.face + d.dir * (wallT + pierLen / 2), floorY + d.h / 2, cz + s * (d.w / 2 + PIER_T / 2), 4);
+    }
   }
 
   // Roof, cedar edge beams and parapet (flagged for cutaway)
