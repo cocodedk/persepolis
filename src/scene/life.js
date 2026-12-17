@@ -67,7 +67,7 @@ export function buildLife(scene) {
   for (let g = 0; g < GROUPS; g++) {
     for (let m = 0; m < PER_GROUP; m++) {
       walkers.push({
-        offset: m * SPACING_M,
+        offset: (PER_GROUP - 1 - m) * SPACING_M, // the usher (m = 0) furthest along the route
         g,
         lateral: LATERAL[m],
         kind: m === 0 ? PERSIAN : MEDE,
