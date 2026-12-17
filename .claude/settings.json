@@ -1,5 +1,6 @@
 {
   "skillOverrides": {
-    "blast-install": "off"
+    "blast-install": "off",
+    "done-to-merged": "on"
   }
 }
