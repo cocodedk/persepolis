@@ -54,6 +54,9 @@ jobs:
             esac
             TAG="v$MA.$MI.$PA"
             git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && { echo "::error::$TAG exists on another commit"; exit 1; }
+          elif [ "$TAG" != "$(git tag --list | semver)" ]; then
+            # Re-running an old release would roll Pages back to an older build.
+            echo "::error::$TAG is not the latest release; dispatch a new release from master"; exit 1
           fi
           STATE=$(gh release view "$TAG" --json isDraft -q 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
