@@ -39,13 +39,7 @@ const APPLY_PRESET = (name) => `(async () => {
 })()`;
 
 async function waitReady(c) {
-  for (let i = 0; i < 50; i++) {
-    await c.wait(400);
-    const ok = await c.evaluate(
-      "!!window.persepolis && document.getElementById('loading')?.dataset.ready === 'true'"
-    );
-    if (ok) break;
-  }
+  await c.waitReady();
   await c.evaluate(HIDE_UI);
   await c.wait(2200);
 }

@@ -2,11 +2,7 @@ import { launchChrome } from './cdp.mjs';
 const c = await launchChrome();
 await c.wait(400);
 await c.send('Page.reload', { ignoreCache: true });
-for (let i = 0; i < 50; i++) {
-  await c.wait(500);
-  const ok = await c.evaluate("!!window.persepolis && document.getElementById('loading')?.dataset.ready === 'true'");
-  if (ok) break;
-}
+await c.waitReady();
 await c.evaluate("document.getElementById('enterBtn').click()");
 await c.wait(2600);
 await c.screenshot('screenshots/02-overview.png');

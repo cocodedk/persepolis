@@ -2,6 +2,8 @@
 
 > An interactive 3D reconstruction of Persepolis (Old Persian Pārsa), the ceremonial capital of the Achaemenid Empire, as it stood in spring 330 BCE shortly before Alexander of Macedon plundered and burned it. The single-page WebGL experience is a scholarly evocation built with Three.js; all assets are served locally.
 
+Live site: https://persepolis.cocode.dk/ · source: https://github.com/cocodedk/persepolis
+
 ## WebMCP tools
 
 This site declares WebMCP tools on `/index.html` through `document.modelContext.registerTool`. Every tool returns a closed JSON answer shape, has a closed `inputSchema`, and performs only view-state changes or read-only lookups — no purchases, messages, deletions or other irreversible actions. Tools are registered when the page loads; if `document.modelContext` is unavailable, registration is skipped gracefully and the page remains fully usable with mouse, keyboard and the visible controls.
@@ -25,11 +27,11 @@ Monument ids, in tour order: `stairs`, `gate`, `apadana`, `unfinished-gate`, `hu
 
 ## Documentation
 
-- [Historical research dossier](/docs/01-research.md)
-- [Site layout and world coordinates](/docs/02-site-layout.md)
-- [Experience design and WebMCP contract](/docs/03-experience-design.md)
-- [Technical plan and repository organisation](/docs/04-build-plan.md)
-- [Great Stairway reconstruction dossier](/docs/05-great-stairway.md)
+- [Historical research dossier](https://github.com/cocodedk/persepolis/blob/master/docs/01-research.md)
+- [Site layout and world coordinates](https://github.com/cocodedk/persepolis/blob/master/docs/02-site-layout.md)
+- [Experience design and WebMCP contract](https://github.com/cocodedk/persepolis/blob/master/docs/03-experience-design.md)
+- [Technical plan and repository organisation](https://github.com/cocodedk/persepolis/blob/master/docs/04-build-plan.md)
+- [Great Stairway reconstruction dossier](https://github.com/cocodedk/persepolis/blob/master/docs/05-great-stairway.md)
 
 ## Notes for agents
 

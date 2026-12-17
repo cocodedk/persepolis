@@ -2,6 +2,10 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const READY_POLLS = 60;
+const READY_POLL_MS = 500;
+const READY_EXPR = "!!window.persepolis && document.getElementById('loading')?.dataset.ready === 'true'";
+
 export async function launchChrome({ port = 9333, width = 1440, height = 900, url = 'http://127.0.0.1:4173/' } = {}) {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
   const profile = path.join(root, '.chrome-profile');
@@ -23,12 +27,13 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
   process.once('SIGINT', () => { killTree(); process.exit(130); });
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d.toString().slice(0, 4000); });
+  const origin = new URL(url).origin;
   let target = null;
   for (let i = 0; i < 80; i++) {
     await new Promise((r) => setTimeout(r, 250));
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      target = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:4173'));
+      target = list.find((t) => t.type === 'page' && t.url.startsWith(origin));
       if (target) break;
     } catch {}
   }
@@ -78,6 +83,14 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
     return file;
   }
   async function wait(ms) { await new Promise((r) => setTimeout(r, ms)); }
+  /** Waits until the intro marks the scene loaded; throws if it never does. */
+  async function waitReady() {
+    for (let i = 0; i < READY_POLLS; i++) {
+      await wait(READY_POLL_MS);
+      if (await evaluate(READY_EXPR)) return;
+    }
+    throw new Error('Scene never became ready');
+  }
   function errors() {
     const out = [];
     for (const e of events) {
@@ -91,5 +104,5 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
     try { ws.close(); } catch {}
     killTree();
   }
-  return { send, evaluate, screenshot, wait, errors, events, close, child };
+  return { send, evaluate, screenshot, wait, waitReady, errors, events, close, child };
 }

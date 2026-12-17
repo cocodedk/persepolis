@@ -39,7 +39,7 @@ export function createIntro(onEnter) {
   window.addEventListener('keydown', (e) => {
     if (!dismissed && (e.key === 'Enter' || e.key === ' ')) {
       const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'BUTTON' || tag === 'INPUT') return;
+      if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'A') return;
       e.preventDefault();
       if (hide()) onEnter();
     }
