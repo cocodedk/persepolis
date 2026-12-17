@@ -4,6 +4,8 @@ import { clamp } from '../lib/math.js';
 import { cx } from '../styles/cx.js';
 import { hud } from '../styles/hud.stylex.js';
 
+const VIEWPORT_MARGIN = 14;
+
 export function createLabels(container, onSelect) {
   const items = MONUMENTS.map((m, order) => {
     const btn = document.createElement('button');
@@ -31,6 +33,13 @@ export function createLabels(container, onSelect) {
     };
     const showTip = (on) => {
       item.tip.className = cx(hud.tip, on && hud.tipVisible);
+      item.tip.style.marginLeft = '';
+      if (!on) return;
+      const r = item.tip.getBoundingClientRect();
+      const overRight = r.right - (window.innerWidth - VIEWPORT_MARGIN);
+      const overLeft = VIEWPORT_MARGIN - r.left;
+      const shift = overRight > 0 ? -overRight : Math.max(0, overLeft);
+      if (shift) item.tip.style.marginLeft = `${shift}px`;
     };
     btn.addEventListener('mouseenter', () => showTip(true));
     btn.addEventListener('mouseleave', () => showTip(false));
@@ -68,8 +77,8 @@ export function createLabels(container, onSelect) {
     const rail = document.getElementById('rail');
     const railRect = rail ? rail.getBoundingClientRect() : null;
     const railVisible = railRect && railRect.width > 0 && railRect.right > 0 && railRect.right < w * 0.45;
-    const safeLeft = (railVisible ? railRect.right : 0) + 14;
-    const safeRight = w - 14;
+    const safeLeft = (railVisible ? railRect.right : 0) + VIEWPORT_MARGIN;
+    const safeRight = w - VIEWPORT_MARGIN;
     const candidates = [];
     for (const it of items) {
       it.btn.style.display = 'none';

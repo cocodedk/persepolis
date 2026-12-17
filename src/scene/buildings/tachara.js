@@ -20,7 +20,7 @@ const NORTH_DOOR_X = 3.5;
 const ROOM = { w: 6.8, z: 7.6, colX: 1.7, colZ: 2.6 };
 const CHAMBER = { w: 11.45, d: 13, h: 6.8 };
 const SIDE_DOOR = { width: 2.4, height: 5.6 };
-const OUTER_DOOR = { z: 27, width: 2.4, height: 4.8 };
+const OUTER_DOOR = { z: 24, width: 2.4, height: 4.8 };
 
 /** The main hall's centre line (z), also used to lay its rug. */
 const TACHARA_HALL_Z = 20;
@@ -146,7 +146,7 @@ export function buildTachara(scene, mats) {
       ],
     });
     addBox(g, CHAMBER.w + 0.5, 0.55, CHAMBER.d + 0.5, mats.roof, ax, floorY + CHAMBER.h + 0.275, hallCz, 4).userData.roof = true;
-    for (const z of [16, 20, 24]) {
+    for (const z of [16, 20]) {
       addBox(g, 0.12, 2.1, 1.0, mats.dark, outer + side * 0.01, floorY + 4.1, z, 2, { castShadow: false });
       addBox(g, 0.16, 0.25, 1.3, mats.gold, outer + side * 0.03, floorY + 5.25, z, 2, { castShadow: false });
     }

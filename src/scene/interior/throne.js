@@ -81,9 +81,11 @@ export function buildThroneSet(mats, size = 1) {
   const cz = CANOPY.d / 2;
   const cb = -CANOPY.back;
   const gap = CANOPY.faceGap;
+  // The posts stand outside the upper step, so they run down to the floor
+  const postH = top + CANOPY.h;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      addBox(dais, CANOPY.post, CANOPY.h, CANOPY.post, mats.goldBright, sx * cx, top + CANOPY.h / 2, sz * cz + cb, 1);
+      addBox(dais, CANOPY.post, postH, CANOPY.post, mats.goldBright, sx * cx, postH / 2, sz * cz + cb, 1);
     }
   }
   const fy = top + CANOPY.h - CANOPY.frieze / 2;

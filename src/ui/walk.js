@@ -3,6 +3,8 @@ import { WALK } from '../config/constants.js';
 import { clamp } from '../lib/math.js';
 
 const DOWN = new THREE.Vector3(0, -1, 0);
+/** Body-ray offsets across the walking direction, in units of WALK.radius. */
+const SIDES = [0, -1, 1];
 
 /**
  * First-person walker: keeps the eye WALK.eye above the ground, climbs steps up
@@ -30,9 +32,14 @@ export function createWalker(camera) {
     const len = Math.hypot(dx, dz);
     dir.set(dx / len, 0, dz / len);
     ray.far = len + WALK.radius;
-    for (const h of WALK.bodyRays) {
-      ray.set(origin.set(feet.x, feet.y + h, feet.z), dir);
-      if (ray.intersectObjects(solids, false).length) return true;
+    // The centreline and one ray WALK.radius to each side, so corners keep their clearance.
+    for (const side of SIDES) {
+      const ox = -dir.z * side * WALK.radius;
+      const oz = dir.x * side * WALK.radius;
+      for (const h of WALK.bodyRays) {
+        ray.set(origin.set(feet.x + ox, feet.y + h, feet.z + oz), dir);
+        if (ray.intersectObjects(solids, false).length) return true;
+      }
     }
     return false;
   }

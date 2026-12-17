@@ -45,7 +45,7 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Fortification:**
   - Iranica: "a curtain wall some 7 m in height and provided at intervals with towers standing 5 m high and a passageway running through the entire line".
   - Mud-brick, a 7 m curtain, 3 m thick (estimated), with towers 5 m above it, a passage and spearhead slots, along the top of the Royal Hill. Changed.
-  - The hill line crosses the moat where it leaves the terrace corners; a culvert through the wall at each end lets the moat drain to the plain, as Iranica says (culvert size estimated).
+  - The hill line crosses the moat where it leaves the terrace corners; at each end a culvert mouth (a dark plate under a stone lintel) is drawn on both faces of the wall, which stays solid, to show the moat draining to the plain, as Iranica says (culvert size estimated).
   - **Decided:** "towers standing 5 m high" is read as 5 m above the wall.
   - **Decided:** the "triple wall" is Iranica's reading from the south (retaining wall, the Hadish and Treasury walls, the fortification). It needs no new object.
 - **Eastern street:** Iranica: "A street 320 m long and 7.5-10 m wide separated the buildings on the Terrace from the eastern fortification". 320 m long; 9 m between the Treasury's wall and the fortification, paved from the Treasury's 2 m platform edge. Added.
@@ -96,7 +96,7 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 ### Labels and rooms checked
 
 - **Changed / Kept labels:** checked against this branch's history (`git log master..HEAD` per building file): the ten buildings marked "Changed earlier" each have 2-10 commits here; the tombs, marked "Kept", have none. Every "Added" object is a new file or block in this branch.
-- **Every room:** the walk test in `npm test` walks the page's own walker through all 54 doorways and 20 stair flights, so every room with a doorway is entered on every test run (26 tests pass at `68394cd`).
+- **Doorways walked:** the walk test in `npm test` walks the page's own walker through all 54 named doorways (from one side or the other) and 20 stair flights on every run (26 tests pass at `68394cd`). It leaves out the archive chambers' entrances, which are not named doorways, and furnishings.
 - **Railings:** a grid of downward probes under each flagged railing finds solid support under every one.
 - **Palace H:** Iranica gives no measurements for it, so its size stays an estimate; this cannot be closed from the source.
 

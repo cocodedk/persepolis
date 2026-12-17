@@ -16,7 +16,7 @@ const SOUTH_ROW = RANGE_Z + ROW_IN;
 const NORTH_ROW = RANGE_Z - ROW_IN;
 const JAR = { r: 0.34, h: 1.15, gap: 0.85, color: 0x9c6a44 };
 /** Runs of jars along a wall, x relative to the hall's axis: from, to, z. Doorways at -16, 0, +16 (south) and ±10 (north). */
-const JAR_RUNS = [[-27, -19, SOUTH_ROW], [-13, -3, SOUTH_ROW], [-27, -14, NORTH_ROW]];
+const JAR_RUNS = [[-26.5, -19, SOUTH_ROW], [-13, -3, SOUTH_ROW], [-26.5, -14, NORTH_ROW]];
 const BENCH = { h: 0.52, d: 0.52 };
 /** Guardroom benches along the walls, x relative to the hall's axis: from, to, z. */
 const BENCHES = [[13, 27, NORTH_ROW - 0.3], [19, 27, SOUTH_ROW + 0.3]];

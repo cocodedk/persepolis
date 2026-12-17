@@ -40,6 +40,8 @@ const HILL_X0 = TERRACE.halfWidth;
 const HILL_X1 = 700;
 /** Hill vertices crowd toward its west edge (x = u^HILL_CROWD) so the moat gets a shape. */
 const HILL_CROWD = 1.5;
+/** The hill mesh: x span, z depth, grid segments and vertex crowding (read by hill-surface.js). */
+export const HILL_GRID = { x0: HILL_X0, x1: HILL_X1, depth: 1100, cols: 74, rows: 116, crowd: HILL_CROWD };
 /**
  * Iranica: rainwater was led "into a deep moat dug behind the eastern fortification
  * wall and eventually into the plain". Its width, depth and water level are estimates.
@@ -76,8 +78,7 @@ export function hillHeight(x, z) {
 
 function buildHill(scene) {
   const width = HILL_X1 - HILL_X0;
-  const depth = 1100;
-  const geo = new THREE.PlaneGeometry(width, depth, 74, 116);
+  const geo = new THREE.PlaneGeometry(width, HILL_GRID.depth, HILL_GRID.cols, HILL_GRID.rows);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);

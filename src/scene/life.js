@@ -36,7 +36,7 @@ export function buildLife(scene) {
   for (let g = 0; g < GROUPS; g++) {
     for (let m = 0; m < PER_GROUP; m++) {
       walkers.push({
-        p: (g / GROUPS + m * SPACING) % 1,
+        p: (g / GROUPS + (PER_GROUP - 1 - m) * SPACING) % 1,
         lateral: LATERAL[m],
         kind: m === 0 ? PERSIAN : MEDE,
         scale: SIZE.min + ((g * 7 + m * 3) % SIZE.steps) * SIZE.step,

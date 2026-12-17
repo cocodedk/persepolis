@@ -101,7 +101,9 @@ export function buildFortification(parent, mats) {
     for (let d = SLOT.gap / 2; d < len; d += SLOT.gap) {
       const x = r.x1 + ux * d + r.nx * (FORT.wallT / 2 + FACE_STANDOFF);
       const z = r.z1 + uz * d + r.nz * (FORT.wallT / 2 + FACE_STANDOFF);
-      slots.push({ x, y: crest(r, x, z) + SLOT.y, z, nx: r.nx, nz: r.nz });
+      // Height from the wall segment the slot sits on, as the curtain wall above takes it
+      const mid = (Math.min(Math.floor(d / (len / count)), count - 1) + 0.5) * (len / count);
+      slots.push({ x, y: crest(r, r.x1 + ux * mid, r.z1 + uz * mid) + SLOT.y, z, nx: r.nx, nz: r.nz });
     }
     // Towers, their outer faces in line with the wall's
     const towers = Math.max(1, Math.round(len / FORT.towerStep));
