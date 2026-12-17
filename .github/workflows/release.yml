@@ -1,0 +1,107 @@
+name: Release and publish
+
+# Manual only: a push trigger would fire on the tag this workflow pushes.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        default: patch
+        options: [patch, minor, major]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  pages: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  ASSET: persepolis-site.zip
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Plan the version (git tags are canonical)
+        id: plan
+        run: |
+          git fetch --tags --force
+          semver() { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1; }
+          # A retry on a commit that already carries a tag repairs that tag; it never bumps again.
+          TAG=$(git tag --points-at HEAD | semver)
+          if [ -z "$TAG" ]; then
+            LATEST=$(git tag --list | semver); LATEST=${LATEST:-v0.0.0}
+            IFS=. read -r MA MI PA <<< "${LATEST#v}"
+            case "${{ inputs.bump }}" in
+              major) MA=$((MA+1)); MI=0; PA=0 ;;
+              minor) MI=$((MI+1)); PA=0 ;;
+              patch) PA=$((PA+1)) ;;
+            esac
+            TAG="v$MA.$MI.$PA"
+            git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && { echo "::error::$TAG exists on another commit"; exit 1; }
+          fi
+          STATE=$(gh release view "$TAG" --json isDraft -q 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          echo "Planned $TAG (release: $STATE)"
+
+      - run: npm ci
+      - run: npm run check
+
+      - name: Build with the version stamped in
+        env:
+          VITE_APP_VERSION: ${{ steps.plan.outputs.tag }}
+        run: |
+          npm run build
+          grep -q "${VITE_APP_VERSION}" dist/index.html || { echo "::error::version not stamped into dist/index.html"; exit 1; }
+          (cd dist && zip -qr "../$ASSET" .)
+
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: ${{ env.ASSET }}
+
+      - name: Tag, draft, upload, publish
+        if: steps.plan.outputs.state != 'published'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          STATE: ${{ steps.plan.outputs.state }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            git tag "$TAG" && git push origin "refs/tags/$TAG"
+          fi
+          [ "$STATE" = none ] && gh release create "$TAG" --draft --verify-tag --generate-notes --title "$TAG"
+          gh release upload "$TAG" "$ASSET" --clobber
+          gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx "$ASSET"
+          gh release edit "$TAG" --draft=false --latest
+
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: dist
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

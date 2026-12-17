@@ -28,7 +28,7 @@ export async function launchChrome({ port = 9333, width = 1440, height = 900, ur
     await new Promise((r) => setTimeout(r, 250));
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      target = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:4173'));
+      target = list.find((t) => t.type === 'page' && t.url.startsWith(new URL(url).origin));
       if (target) break;
     } catch {}
   }

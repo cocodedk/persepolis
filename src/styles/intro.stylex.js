@@ -146,4 +146,17 @@ export const intro = stylex.create({
       fontSize: '0.66rem',
     },
   },
+  introCredits: {
+    marginTop: '10px',
+    marginRight: 0,
+    marginBottom: 0,
+    marginLeft: 0,
+    fontSize: '0.68rem',
+    letterSpacing: '0.02em',
+    color: colors.muted,
+  },
+  introCreditLink: {
+    color: 'inherit',
+    textUnderlineOffset: '2px',
+  },
 });

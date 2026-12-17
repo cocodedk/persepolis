@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import stylex from '@stylexjs/unplugin';
 
+// Stamped by the release workflow; local builds show 'dev'.
+process.env.VITE_APP_VERSION ??= 'dev';
+
 const vendor = (p) => fileURLToPath(new URL(`./vendor/${p}`, import.meta.url));
 
 export default defineConfig({
