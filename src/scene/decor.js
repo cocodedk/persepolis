@@ -7,6 +7,43 @@ const BANNERS = [
   [38, 12.16, -92, -0.66], [86, 12.16, -92, -0.48],
 ];
 
+/**
+ * Cloth valances hung in each bay of a portico, just outside its front columns, swaying from
+ * their top edge: `cols` the front columns' x, `z` the front row, `out` the side they face
+ * (+1 south, -1 north), `top` the columns' top. Imagined, as the banners are.
+ */
+const PORTICOES = [
+  { cols: [-77.4, -72.6, -67.4, -62.6], z: 31, out: 1, top: 23.3 },
+  { cols: [2, 6, 10, 14, 18, 22], z: 42.5, out: -1, top: 28 },
+];
+/** A valance's drop and thickness, its gap to each column, how far out of the row it hangs, and its hem: a border band and a gold line (m). */
+const VALANCE = { drop: 1.1, t: 0.03, gap: 0.35, ahead: 0.9, hem: 0.18, line: 0.04 };
+/** Sway: slow swing and quick flutter about the top edge (rad), and their rates (rad a second). */
+const SWAY = { swing: 0.12, flutter: 0.03, slow: 1.3, quick: 3.7 };
+
+function buildValances(group, mats) {
+  const valances = [];
+  for (const p of PORTICOES) {
+    for (let i = 0; i + 1 < p.cols.length; i++) {
+      const w = p.cols[i + 1] - p.cols[i] - 2 * VALANCE.gap;
+      const pivot = new THREE.Group();
+      pivot.position.set((p.cols[i] + p.cols[i + 1]) / 2, p.top, p.z + p.out * VALANCE.ahead);
+      const v = VALANCE;
+      const band = (h, y, mat, proud) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, v.t + proud).translate(0, y, 0), mat);
+        m.castShadow = true;
+        pivot.add(m);
+      };
+      band(v.drop, -v.drop / 2, mats.clothField, 0);
+      band(v.hem, -v.drop + v.hem / 2, mats.clothBorder, v.t);
+      band(v.line, -v.drop + v.hem + v.line / 2, mats.clothStripe, v.t);
+      group.add(pivot);
+      valances.push({ pivot, out: p.out, phase: i * 1.1 + p.z });
+    }
+  }
+  return valances;
+}
+
 function buildBanners(group, mats) {
   const banners = [];
   const poleMat = mats.cedar;
@@ -39,11 +76,16 @@ export function buildDecor(scene, mats) {
   group.userData.walkThrough = true;
   scene.add(group);
   const banners = buildBanners(group, mats);
+  const valances = buildValances(group, mats);
 
   function update(_dt, elapsed) {
     for (const b of banners) {
       b.pivot.rotation.y = b.angle + Math.sin(elapsed * 1.7 + b.phase) * 0.26 + Math.sin(elapsed * 4.3 + b.phase) * 0.07;
       b.pivot.rotation.z = Math.sin(elapsed * 2.2 + b.phase * 1.3) * 0.045;
+    }
+    for (const v of valances) {
+      const sway = Math.sin(elapsed * SWAY.slow + v.phase) * SWAY.swing + Math.sin(elapsed * SWAY.quick + v.phase) * SWAY.flutter;
+      v.pivot.rotation.x = -v.out * Math.abs(sway);
     }
   }
   return { group, update };
