@@ -6,6 +6,7 @@ import {
 } from '../elements/architecture.js';
 import { createColumnField, range } from '../elements/column.js';
 import { addHollowBlock } from '../elements/hollow.js';
+import { BENCH, BENCH_GAP } from './gate.js';
 
 // Iranica: hall 15.46 x 15.46 m (taken as the room inside the walls), podium 2.60 m,
 // four hall columns, a two-column north portico, a double-reversed north stair whose
@@ -19,6 +20,7 @@ const JAMB_RELIEF_H = 5;
 const STAIR = { run: 7, width: 6, steps: 24, foot: 13, landing: 6 };
 const PARAPET = { h: 0.9, t: 0.5 };
 const MERLONS = { spacing: 2.2, scale: 0.68 };
+const NORTH_DOOR_W = 3.6;
 /**
  * Iranica: the east entrance is a corridor between a guardroom (south) and an
  * anteroom (north), linked by a narrow stair. The platform ends 3 m short of the
@@ -57,8 +59,15 @@ export function buildTripylon(scene, mats) {
   addWallWithOpenings(g, {
     axis: 'x', fixed: zn, from: xw - wallT / 2, to: xe + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
-    openings: [{ center: cx, width: 3.6, height: 6.4 }],
+    openings: [{ center: cx, width: NORTH_DOOR_W, height: 6.4 }],
   });
+  // Iranica, the north portico: "A stone bench abuts the walls on other sides"; drawn as
+  // the Gate's, against the hall's north wall either side of the doorway
+  const benchFrom = NORTH_DOOR_W / 2 + BENCH_GAP;
+  const benchLen = half + wallT / 2 - benchFrom;
+  for (const s of [-1, 1]) {
+    addBox(g, benchLen, BENCH, BENCH, mats.stoneTrim, cx + s * (benchFrom + benchLen / 2), floorY + BENCH / 2, zn - wallT / 2 - BENCH / 2, 3);
+  }
   addWallWithOpenings(g, {
     axis: 'x', fixed: zs, from: xw - wallT / 2, to: xe + wallT / 2,
     thickness: wallT, height: wallH, baseY: floorY, mat: mats.plaster,
@@ -93,7 +102,7 @@ export function buildTripylon(scene, mats) {
   addGlazeBand(g, xe + wallT / 2 + 0.07, gy, cz, 15.5, 1.6, 0.14, Math.PI / 2, mats, 2.2);
 
   addDoorway(g, {
-    x: cx, y: floorY, z: zn - wallT / 2 - 0.06, width: 3.6, height: 6.4,
+    x: cx, y: floorY, z: zn - wallT / 2 - 0.06, width: NORTH_DOOR_W, height: 6.4,
     rotY: Math.PI, mats, door: 'ajar', cornice: true, depth: 0.55,
   });
   addDoorway(g, {

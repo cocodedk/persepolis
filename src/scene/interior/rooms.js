@@ -31,9 +31,8 @@ function jarGeometry(r, h) {
   );
 }
 
-export function furnishSideRooms(group, floorAt, mats) {
-  const spots = [];
-  for (const [x0, x1, z] of JAR_RUNS) for (let x = x0; x <= x1; x += JAR.gap) spots.push([CX + x, z]);
+/** Storage jars standing on the floor at each [x, z] of `spots`, drawn as one instanced mesh. */
+export function addJars(group, spots, floorAt) {
   const jars = new THREE.InstancedMesh(jarGeometry(JAR.r, JAR.h), new THREE.MeshStandardMaterial({ color: JAR.color, roughness: 0.9 }), spots.length);
   const d = new THREE.Object3D();
   spots.forEach(([x, z], i) => {
@@ -43,6 +42,12 @@ export function furnishSideRooms(group, floorAt, mats) {
   });
   jars.castShadow = true;
   group.add(jars);
+}
+
+export function furnishSideRooms(group, floorAt, mats) {
+  const spots = [];
+  for (const [x0, x1, z] of JAR_RUNS) for (let x = x0; x <= x1; x += JAR.gap) spots.push([CX + x, z]);
+  addJars(group, spots, floorAt);
 
   for (const [b0, b1, z] of BENCHES) {
     const x0 = CX + b0;

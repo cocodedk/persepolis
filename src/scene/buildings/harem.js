@@ -22,8 +22,12 @@ const DOOR = { width: 6, height: 6 };
 const WING = { x: -6, z: 180, w: 56, d: 16, h: 6, units: [-22, -11, 0, 11, 22] };
 const CORRIDOR = { w: 3, wallT: 0.6, door: { width: 1.6, height: 3.4 } };
 const UNIT_COLS = { dx: 2.5, dz: 1.2, h: 5.4 };
-
+const BAND_INSET = 0.9; // the apartments' bands stand this far in from the wing's outer walls
 const HAREM_DRAWN_X = -8;
+const DRAWN_SHIFT = PLAN.harem.x - HAREM_DRAWN_X; // the group carries the drawing to PLAN.harem.x
+const bandCentre = (s) => WING.z + s * (CORRIDOR.w / 2 + WING.d / 2 - BAND_INSET) / 2;
+/** Each apartment's centre: x in world space, z of the band either side of the corridor. */
+export const HAREM_UNITS = { xs: WING.units.map((dx) => DRAWN_SHIFT + WING.x + dx), zs: [-1, 1].map(bandCentre) };
 
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
@@ -36,7 +40,7 @@ export function buildHarem(scene, mats) {
   g.userData.monumentId = 'harem';
   scene.add(g);
   // Drawn around HAREM_DRAWN_X; the group carries it to PLAN.harem.x.
-  g.position.x = PLAN.harem.x - HAREM_DRAWN_X;
+  g.position.x = DRAWN_SHIFT;
   const cx = HAREM_DRAWN_X;
   const cz = PLAN.harem.z; // 164
   const baseY = TERRACE.topY;
@@ -167,7 +171,7 @@ export function buildHarem(scene, mats) {
 /** Corridor walls with a door into each unit, partitions between units, four columns each. */
 function buildApartments(g, mats, floorY) {
   const inner = WING.w / 2 - 0.9;
-  const bandIn = WING.d / 2 - 0.9;
+  const bandIn = WING.d / 2 - BAND_INSET;
   const cw = CORRIDOR.w / 2;
   const doors = WING.units.map((dx) => ({ center: WING.x + dx, ...CORRIDOR.door }));
   const cols = [];
@@ -176,7 +180,7 @@ function buildApartments(g, mats, floorY) {
       axis: 'x', fixed: WING.z + s * cw, from: WING.x - inner, to: WING.x + inner,
       thickness: CORRIDOR.wallT, height: WING.h, baseY: floorY, mat: mats.plaster, openings: doors,
     });
-    const bandZ = WING.z + s * (cw + bandIn) / 2;
+    const bandZ = bandCentre(s);
     const bandD = bandIn - cw - CORRIDOR.wallT / 2;
     for (let k = 0; k < WING.units.length - 1; k++) {
       const px = WING.x + (WING.units[k] + WING.units[k + 1]) / 2;

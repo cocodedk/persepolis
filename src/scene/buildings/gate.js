@@ -24,8 +24,8 @@ const PIER_T = 0.6;
 const SOUTH_DOOR_W = 7;
 const SOUTH_DOOR_H = 9.6;
 /** Iranica: "A stone bench 52 cm high and 52 cm wide ran along the walls"; it breaks this far short of each doorway. */
-const BENCH = 0.52;
-const BENCH_GAP = 1;
+export const BENCH = 0.52;
+export const BENCH_GAP = 1;
 /** Iranica: "a stepped platform opposite the southern doorway" for the chief usher (size estimated). */
 const USHER = { w: 6, d: 2.4, steps: 3, rise: 0.3 };
 /** Glazed panels stop at the doorway frames: door half-width plus this jamb. */

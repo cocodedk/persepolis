@@ -1,18 +1,22 @@
 import * as THREE from 'three';
 import { PLAN } from '../../config/constants.js';
 import { seededRng } from '../../lib/math.js';
-import { buildThroneSet } from './throne.js';
+import { buildThroneSet, BURNER } from './throne.js';
+import { addRug } from './pieces.js';
+import { HALL_HALF as APADANA_HALF } from '../buildings/apadana.js';
+import { HALF as HUNDRED_HALF } from '../buildings/hundred-columns.js';
 import { mergeStaticGroup } from '../optimize.js';
 import { CHAMBER_CENTRES } from '../fortification-rooms.js';
 import { furnishSideRooms } from './rooms.js';
+import { furnishResidences } from './residences.js';
 import { HALLS as TREASURY_HALLS } from '../buildings/treasury.js';
 
 /**
  * Furniture inside the halls. Thrones: the Apadana's audience and the Hundred Columns'
  * throne hall, each set between the last two column rows before the south wall and
  * facing the north entrance. Treasury: "750 small Elamite clay tablets … heaped up in a
- * western columned hall" (Iranica). Iranica names no other furnishings, so none are
- * drawn. Positions are estimates chosen between the column rows.
+ * western columned hall" (Iranica). The palaces' household furniture is imagined
+ * (residences.js). Positions are estimates chosen between the column rows.
  */
 const FACING_NORTH = Math.PI;
 /**
@@ -20,11 +24,15 @@ const FACING_NORTH = Math.PI;
  * (Apadana grid 10 m, Hundred Columns 6.4 m). Its guards: `beside` metres to each side,
  * `behind` and `before` metres along the hall; in the Hundred Columns they stand in the
  * neighbouring bays, clear of the columns. `size` scales the dais and canopy to fit the bay.
+ * `runner`: an imagined rug, `w` wide, from inside the north wall (`hall` centre z, `half`)
+ * to just before the incense burners.
  */
 export const THRONES = [
-  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20, size: 1, guards: { besideBehind: 2.2, besideBefore: 3.3, behind: 2.8, before: 3 } },
-  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6, size: 0.8, guards: { besideBehind: 6.4, besideBefore: 6.4, behind: 1.5, before: 1.5 } },
+  { x: PLAN.apadana.x, z: PLAN.apadana.z + 20, size: 1, guards: { besideBehind: 2.2, besideBefore: 3.3, behind: 2.8, before: 3 }, runner: { hall: PLAN.apadana.z, half: APADANA_HALF, w: 3 } },
+  { x: PLAN.hundred.x, z: PLAN.hundred.z + 25.6, size: 0.8, guards: { besideBehind: 6.4, besideBefore: 6.4, behind: 1.5, before: 1.5 }, runner: { hall: PLAN.hundred.z, half: HUNDRED_HALF, w: 2.6 } },
 ];
+/** A runner starts this far inside the north wall and stops this far short of the burners. */
+const RUNNER_GAP = { wall: 2.2, burners: 0.8 };
 const TREASURY_WEST_HALL = { x: TREASURY_HALLS.west.x, z: PLAN.treasury.z };
 /** The Northeast Fortification held some 30,000 tablets; each chamber shows a representative heap. */
 const ARCHIVE_HEAP = 1500;
@@ -89,9 +97,14 @@ export function furnishInteriors(scene, mats) {
     set.position.set(t.x, floorAt(t.x, t.z), t.z);
     set.rotation.y = FACING_NORTH;
     group.add(set);
+    const r = t.runner;
+    const z0 = r.hall - r.half + RUNNER_GAP.wall;
+    const z1 = t.z - BURNER.ahead * t.size - RUNNER_GAP.burners;
+    addRug(group, mats, t.x, floorAt(t.x, z0), (z0 + z1) / 2, z1 - z0, r.w, Math.PI / 2);
   }
   treasury(group, floorAt);
   furnishSideRooms(group, floorAt, mats);
+  furnishResidences(group, mats, floorAt);
   const rng = seededRng(29);
   for (const c of CHAMBER_CENTRES) tabletHeap(group, floorAt, c.x, c.z, ARCHIVE_HEAP, rng);
   scene.add(group);

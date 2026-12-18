@@ -18,12 +18,14 @@ const SOUTH_WINDOWS = [-5.9, -3.7, 3.7, 5.9];
 const SIDE_NICHES = [-5.8, -3.5, 3.5, 5.8];
 const NORTH_DOOR_X = 3.5;
 const ROOM = { w: 6.8, z: 7.6, colX: 1.7, colZ: 2.6 };
-const CHAMBER = { w: 11.45, d: 13, h: 6.8 };
+export const CHAMBER = { w: 11.45, d: 13, h: 6.8 };
 const SIDE_DOOR = { width: 2.4, height: 5.6 };
 const OUTER_DOOR = { z: 24, width: 2.4, height: 4.8 };
 
-/** The main hall's centre line (z), also used to lay its rug. */
-const TACHARA_HALL_Z = 20;
+/** The main hall: its centre line (z), half-width, wall and column spacing, also used to furnish it. */
+export const TACHARA_HALL = { z: 20, half: 7.75, wallT: 1.6, colX: 3.6, colZ: 4.5 };
+/** The side chamber's centre x, west (-1) or east (+1) of the hall. */
+export const chamberX = (side) => PLAN.tachara.x + side * (TACHARA_HALL.half + TACHARA_HALL.wallT / 2 + CHAMBER.w / 2);
 
 export function buildTachara(scene, mats) {
   const g = new THREE.Group();
@@ -35,9 +37,7 @@ export function buildTachara(scene, mats) {
   const baseY = TERRACE.topY;
   const floorY = baseY + 2.5;
   const plazaY = baseY + 0.16;
-  const hallCz = TACHARA_HALL_Z;
-  const half = 7.75;
-  const wallT = 1.6;
+  const { z: hallCz, half, wallT } = TACHARA_HALL;
   const wallH = 8.8;
   const colH = 8.8;
 
@@ -75,8 +75,8 @@ export function buildTachara(scene, mats) {
 
   // Main hall: 12 painted wooden columns (3 rows of 4)
   const mainPts = [];
-  for (const z of range(hallCz, 3, 4.5)) {
-    for (const x of range(cx, 4, 3.6)) mainPts.push([x, floorY, z]);
+  for (const z of range(hallCz, 3, TACHARA_HALL.colZ)) {
+    for (const x of range(cx, 4, TACHARA_HALL.colX)) mainPts.push([x, floorY, z]);
   }
   // South portico: 4 columns
   const porticoPts = [-77.4, -72.6, -67.4, -62.6].map((x) => [x, floorY, 31]);
@@ -136,7 +136,7 @@ export function buildTachara(scene, mats) {
 
   // Side rooms against the hall: entered from its side doorways, with an outer door south
   for (const side of [-1, 1]) {
-    const ax = cx + side * (half + wallT / 2 + CHAMBER.w / 2);
+    const ax = chamberX(side);
     const outer = ax + side * CHAMBER.w / 2;
     addHollowBlock(g, {
       x: ax, z: hallCz, w: CHAMBER.w, d: CHAMBER.d, h: CHAMBER.h, baseY: floorY, mat: mats.plaster,

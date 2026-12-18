@@ -9,7 +9,7 @@ import { createColumnField, gridPoints, range } from '../elements/column.js';
 import { addLamassu } from '../elements/lamassu.js';
 import { addNiche } from '../elements/niche.js';
 
-const HALF = 34.25;
+export const HALF = 34.25;
 const WALL_T = 3.0;
 const COLUMN_H = 14;
 const GRAND_DOOR = { offset: 10, width: 9, height: 11 };
