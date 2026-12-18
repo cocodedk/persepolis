@@ -22,6 +22,7 @@ import { buildPalaceH } from './buildings/palace-h.js';
 import { buildTombs } from './buildings/tombs.js';
 import { buildUnfinishedGate } from './buildings/unfinished-gate.js';
 import { buildLife } from './life.js';
+import { buildSmoke } from './smoke.js';
 import { furnishInteriors } from './interior/furnish.js';
 import { buildDecor } from './decor.js';
 import { getSunConfig } from '../lib/sun.js';
@@ -65,6 +66,7 @@ export function createWorld(stage) {
   for (const g of monumentGroups) {
     if (!g.userData.preserveHierarchy) mergeStaticGroup(g);
   }
+  const smoke = buildSmoke(scene);
 
   const roofs = [];
   scene.traverse((obj) => {
@@ -101,6 +103,7 @@ export function createWorld(stage) {
     grass.update(elapsed);
     clouds.update(dt);
     birds.update(elapsed);
+    smoke.update(elapsed);
   }
 
   return {

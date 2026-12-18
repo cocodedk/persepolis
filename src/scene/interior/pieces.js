@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { addBox, addCyl } from '../elements/architecture.js';
+import { markSmoke } from '../smoke.js';
 
 /**
  * Household furniture for the palaces, sized against a figure about 1.8 m tall. Iranica
@@ -83,6 +84,7 @@ export function addFireStand(group, mats, x, y, z) {
   const top = f.footH + f.h;
   addCyl(p, f.bowl, f.bowl * f.bowlFoot, f.bowlH, mats.gold, 0, top + f.bowlH / 2, 0, ROUND_SEG);
   addCyl(p, f.bowl * f.ashR, f.bowl * f.ashR, f.ash, mats.dark, 0, top + f.bowlH - f.ash / 2, 0, ROUND_SEG);
+  markSmoke(group, x, y + top + f.bowlH, z);
 }
 
 export function addChest(group, mats, x, y, z, rotY = 0) {

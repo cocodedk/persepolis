@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markSmoke } from '../smoke.js';
 import { addBox } from '../elements/architecture.js';
 
 /**
@@ -36,6 +37,7 @@ function incenseBurner(parent, mats, x, z) {
   add(new THREE.CylinderGeometry(b.shaft, b.shaft * 1.4, b.h, SHAFT_SEG), b.h / 2 + b.foot);
   add(new THREE.CylinderGeometry(b.bowl, b.bowl * 0.45, b.bowlH, ROUND_SEG), b.h + b.foot + b.bowlH / 2);
   add(new THREE.ConeGeometry(b.bowl * 0.95, b.lid, ROUND_SEG), b.h + b.foot + b.bowlH + b.lid / 2);
+  markSmoke(parent, x, b.h + b.foot + b.bowlH + b.lid, z);
 }
 
 /** Royal Glory: a disc with outspread wings, the bird-tail beneath. */
