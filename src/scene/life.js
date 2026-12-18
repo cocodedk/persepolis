@@ -4,6 +4,7 @@ import { createCrowd, PERSIAN, MEDE } from './people/figure.js';
 import { buildGuards } from './people/guards.js';
 import { floorFinder } from './interior/furnish.js';
 import { cornerCurve, follower, CORNER_M } from './people/paths.js';
+import { createHerd, ANIMAL_KINDS } from './people/animals.js';
 
 /** Terrace walking height (paving top) and the Hundred Columns hall floor (platform plus red floor). */
 const TERRACE_Y = 12.24;
@@ -43,6 +44,8 @@ const STRIDE_OFFSET = { group: 1.3, member: 2.1 };
 const CADENCE = 4.4;
 const BOB = 0.04;
 const GIFT = { w: 0.34, h: 0.3, color: 0xd8b25a, reach: 0.38, y: 1.15 };
+/** Every `every`th delegation leads a tribute animal `behind` metres after its last delegate, at `cadence` strides a second. */
+const LED = { every: 2, behind: 3.6, cadence: 3.2 };
 
 export function buildLife(scene) {
   const group = new THREE.Group();
@@ -65,6 +68,9 @@ export function buildLife(scene) {
       });
     }
   }
+  const led = [];
+  for (let g = 0; g < GROUPS; g += LED.every) led.push({ g, kind: led.length % ANIMAL_KINDS.length, phase: g * STRIDE_OFFSET.group });
+  const herd = createHerd(group, led.length);
   const crowd = createCrowd(group, walkers.length);
   const gifts = new THREE.InstancedMesh(
     new THREE.BoxGeometry(GIFT.w, GIFT.h, GIFT.w),
@@ -81,13 +87,25 @@ export function buildLife(scene) {
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const giftAt = new THREE.Matrix4();
 
+  /** Place `d` at `offset` metres along delegation g's walk, faded at the route's ends; returns the route fraction. */
+  function place(g, offset, lateral, scale, elapsed) {
+    const p = (((g / GROUPS + (offset + elapsed * WALK_MPS) / length) % 1) + 1) % 1;
+    const fade = Math.min(1, p / fadeSpan, (1 - p) / fadeSpan);
+    follow(p, lateral, d);
+    d.scale.setScalar(Math.max(0.0001, scale * fade));
+  }
+
   function update(_dt, elapsed) {
+    led.forEach((a, i) => {
+      place(a.g, -LED.behind, 0, 1, elapsed);
+      d.updateMatrix();
+      herd.set(i, d.matrix, a.kind, elapsed * LED.cadence + a.phase);
+    });
+    herd.commit();
     walkers.forEach((f, i) => {
-      const p = (f.g / GROUPS + (f.offset + elapsed * WALK_MPS) / length) % 1;
-      const fade = Math.min(1, p / fadeSpan, (1 - p) / fadeSpan);
       const cycle = elapsed * CADENCE + f.phase;
-      follow(p, f.lateral, d).position.y += Math.abs(Math.sin(cycle)) * BOB;
-      d.scale.setScalar(Math.max(0.0001, f.scale * fade));
+      place(f.g, f.offset, f.lateral, f.scale, elapsed);
+      d.position.y += Math.abs(Math.sin(cycle)) * BOB;
       d.updateMatrix();
       crowd.set(i, d.matrix, f.kind, cycle, f.color);
       if (f.gift) gifts.setMatrixAt(i, giftAt.makeTranslation(0, GIFT.y, GIFT.reach).premultiply(d.matrix));
