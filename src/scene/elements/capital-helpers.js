@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 
-/** Low-poly sculpting helpers for capital heads, in local capital space. */
-export const ball = (r, sx = 1, sy = 1, sz = 1, seg = 6) =>
+/** Default facets by a part's largest radius: tiny curls stay light, big masses read round. */
+const FACETS = [[0.1, 6], [0.25, 8], [Infinity, 12]];
+export const facets = (r) => FACETS.find(([below]) => r < below)[1];
+/** Sculpting helpers for capital heads and statues, in local capital space. */
+export const ball = (r, sx = 1, sy = 1, sz = 1, seg = facets(r * Math.max(sx, sy, sz))) =>
   new THREE.SphereGeometry(r, seg, Math.max(4, seg - 2)).scale(sx, sy, sz);
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export const cone = (r, h, seg = 5) => new THREE.ConeGeometry(r, h, seg);
-export const cyl = (rt, rb, h, seg = 8) => new THREE.CylinderGeometry(rt, rb, h, seg);
+export const cone = (r, h, seg = facets(r)) => new THREE.ConeGeometry(r, h, seg);
+export const cyl = (rt, rb, h, seg = facets(Math.max(rt, rb))) => new THREE.CylinderGeometry(rt, rb, h, seg);
 
 /** Extrude a closed 2D outline in the x-y plane, centred on z. */
 export function plate(points, depth, zCenter = 0) {
@@ -27,7 +30,7 @@ export function plate(points, depth, zCenter = 0) {
 }
 
 /** Tapered cylinder between two points in capital space. */
-export function bone(a, b, r0, r1, seg = 5) {
+export function bone(a, b, r0, r1, seg = facets(Math.max(r0, r1))) {
   const start = new THREE.Vector3(...a);
   const end = new THREE.Vector3(...b);
   const dir = end.clone().sub(start);
@@ -48,7 +51,7 @@ const LOW_SEG = 4;
  * Forelegs kneel with the forearm folded back under the chest: `hoof` ends in a
  * hoof, `paw` in a clawed paw whose claws point back along the belly.
  */
-export function forelegs(add, s, style, seg = 6) {
+export function forelegs(add, s, style, seg) {
   for (const z of [-LEG_Z, LEG_Z]) {
     if (style === 'hoof') {
       add(bone([s * 1.85, 0.95, z], [s * 2.25, 0.55, z * 1.05], 0.17, 0.14, seg), 0, 0, 0);
@@ -62,7 +65,7 @@ export function forelegs(add, s, style, seg = 6) {
       add(bone([s * 2.25, 0.58, z * 1.04], [s * 1.95, 0.46, z * 1.06], 0.16, 0.13, seg), 0, 0, 0);
       add(ball(0.165, 1.15, 0.76, 1.0, seg), s * 1.9, 0.44, z * 1.06);
       for (const d of [-0.085, 0, 0.085]) {
-        add(cone(0.05, 0.11, 4), s * 1.74, 0.4, z * 1.06 + d, 0, 0, s * Math.PI / 2);
+        add(cone(0.05, 0.11), s * 1.74, 0.4, z * 1.06 + d, 0, 0, s * Math.PI / 2);
       }
     }
   }

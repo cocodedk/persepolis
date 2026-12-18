@@ -16,6 +16,11 @@ const FOOTSTOOL = { w: 0.7, d: 0.42, h: 0.26, ahead: 0.62 };
 const CANOPY = { w: 4.4, d: 4.0, h: 4.6, post: 0.16, frieze: 0.55, cloth: 0.08, back: 0.3, faceGap: 0.06 };
 /** Royal Glory: disc radius and ring, wing span, height and droop, the tail's size. */
 const GLORY = { r: 0.38, ring: 0.07, wing: 1.3, wingH: 0.3, droop: 0.12, rise: 0.75, tailW: 0.35, tailH: 0.45, plate: 0.06 };
+/** Round-part segments: the burner's foot, bowl and lid, its slim shaft, and the Glory ring's tube and sweep. */
+const ROUND_SEG = 16;
+const SHAFT_SEG = 12;
+const RING_TUBE_SEG = 10;
+const RING_SEG = 24;
 /** Incense burner: foot, shaft, bowl and conical lid, stacked. */
 export const BURNER = { ahead: 3.2, apart: 1.3, base: 0.32, foot: 0.18, shaft: 0.07, h: 0.8, bowl: 0.3, bowlH: 0.22, lid: 0.45 };
 
@@ -27,15 +32,15 @@ function incenseBurner(parent, mats, x, z) {
     parent.add(m);
   };
   const b = BURNER;
-  add(new THREE.CylinderGeometry(b.base * 0.6, b.base, b.foot, 10), b.foot / 2);
-  add(new THREE.CylinderGeometry(b.shaft, b.shaft * 1.4, b.h, 8), b.h / 2 + b.foot);
-  add(new THREE.CylinderGeometry(b.bowl, b.bowl * 0.45, b.bowlH, 10), b.h + b.foot + b.bowlH / 2);
-  add(new THREE.ConeGeometry(b.bowl * 0.95, b.lid, 10), b.h + b.foot + b.bowlH + b.lid / 2);
+  add(new THREE.CylinderGeometry(b.base * 0.6, b.base, b.foot, ROUND_SEG), b.foot / 2);
+  add(new THREE.CylinderGeometry(b.shaft, b.shaft * 1.4, b.h, SHAFT_SEG), b.h / 2 + b.foot);
+  add(new THREE.CylinderGeometry(b.bowl, b.bowl * 0.45, b.bowlH, ROUND_SEG), b.h + b.foot + b.bowlH / 2);
+  add(new THREE.ConeGeometry(b.bowl * 0.95, b.lid, ROUND_SEG), b.h + b.foot + b.bowlH + b.lid / 2);
 }
 
 /** Royal Glory: a disc with outspread wings, the bird-tail beneath. */
 function glory(parent, mats, y, z) {
-  const disc = new THREE.Mesh(new THREE.TorusGeometry(GLORY.r, GLORY.ring, 6, 16), mats.goldBright);
+  const disc = new THREE.Mesh(new THREE.TorusGeometry(GLORY.r, GLORY.ring, RING_TUBE_SEG, RING_SEG), mats.goldBright);
   disc.position.set(0, y, z);
   parent.add(disc);
   for (const s of [-1, 1]) {
