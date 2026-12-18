@@ -3,6 +3,7 @@ import { COLORS } from '../config/constants.js';
 import { createCrowd, PERSIAN, MEDE } from './people/figure.js';
 import { buildGuards } from './people/guards.js';
 import { floorFinder } from './interior/furnish.js';
+import { cornerCurve, follower, CORNER_M } from './people/paths.js';
 
 /** Terrace walking height (paving top) and the Hundred Columns hall floor (platform plus red floor). */
 const TERRACE_Y = 12.24;
@@ -15,9 +16,6 @@ const TERRACE_ROUTE = [
 ];
 /** Metres over which a delegate fades in on the plain and out inside the hall's doorway. */
 const FADE_M = 4;
-/** Metres between the points pinned to each straight leg next to a route corner (two each side), so the spline cannot sag or overshoot off a flight's slope. */
-const CORNER_M = 1;
-
 /** The whole route: from the stairway's forecourt on the plain, up its north flights and landings (the stairway's own walking line) to the top landing's edge, then up onto the terrace paving and across it. */
 function routeCurve(scene) {
   const stair = scene.getObjectByName('GreatStairway').userData.createGreatStairwayConfig;
@@ -25,24 +23,10 @@ function routeCurve(scene) {
   const north = stair.routes.find((r) => r.id === 'north').points.filter(([x]) => x <= edge);
   const plain = [stair.groundApproach.x0, stair.groundY, stair.z.zC];
   const onTerrace = [edge + CORNER_M, TERRACE_Y, stair.z.zC];
-  const raw = [plain, ...north, onTerrace, ...TERRACE_ROUTE].map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  const raw = [plain, ...north, onTerrace, ...TERRACE_ROUTE];
   const lastStair = north.length;
-  /** A point m metres from b towards a; on a stairway flight it rides half a riser up, so feet sit on the treads, not in the risers' corners. */
-  const pin = (b, a, i, j, m) => {
-    const q = b.clone().lerp(a, m / b.distanceTo(a));
-    if (a.y !== b.y && Math.max(i, j) <= lastStair) q.y += stair.riser / 2;
-    return q;
-  };
-  const PINS = [CORNER_M, 2 * CORNER_M];
-  const pts = [raw[0]];
-  for (let i = 1; i < raw.length - 1; i++) {
-    const [a, b, c] = [raw[i - 1], raw[i], raw[i + 1]];
-    if (b.distanceTo(a) > 4 * CORNER_M) pts.push(...PINS.map((m) => pin(b, a, i, i - 1, m)).toReversed());
-    pts.push(b);
-    if (b.distanceTo(c) > 4 * CORNER_M) pts.push(...PINS.map((m) => pin(b, c, i, i + 1, m)));
-  }
-  pts.push(raw[raw.length - 1]);
-  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  // On a stairway flight the pins ride half a riser up, so feet sit on the treads, not in the risers' corners
+  return cornerCurve(raw, { lift: (i, j) => (Math.max(i, j) <= lastStair ? stair.riser / 2 : 0) });
 }
 
 /** Nine delegations of four: a Persian usher leading, then three delegates, the last two with gifts. */
@@ -92,24 +76,17 @@ export function buildLife(scene) {
   group.add(gifts);
 
   const d = new THREE.Object3D();
-  const curve = routeCurve(scene);
-  const length = curve.getLength();
+  const { length, follow } = follower(routeCurve(scene));
   const fadeSpan = FADE_M / length;
-  const pos = new THREE.Vector3();
-  const tan = new THREE.Vector3();
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const giftAt = new THREE.Matrix4();
 
   function update(_dt, elapsed) {
     walkers.forEach((f, i) => {
       const p = (f.g / GROUPS + (f.offset + elapsed * WALK_MPS) / length) % 1;
-      curve.getPointAt(p, pos);
-      curve.getTangentAt(p, tan);
-      const len = Math.hypot(tan.x, tan.z) || 1;
       const fade = Math.min(1, p / fadeSpan, (1 - p) / fadeSpan);
       const cycle = elapsed * CADENCE + f.phase;
-      d.position.set(pos.x - (tan.z / len) * f.lateral, pos.y + Math.abs(Math.sin(cycle)) * BOB, pos.z + (tan.x / len) * f.lateral);
-      d.rotation.set(0, Math.atan2(tan.x, tan.z), 0);
+      follow(p, f.lateral, d).position.y += Math.abs(Math.sin(cycle)) * BOB;
       d.scale.setScalar(Math.max(0.0001, f.scale * fade));
       d.updateMatrix();
       crowd.set(i, d.matrix, f.kind, cycle, f.color);
