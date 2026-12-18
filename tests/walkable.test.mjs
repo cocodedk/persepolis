@@ -34,6 +34,7 @@ async function buildSite() {
   for (const [file, fn] of Object.entries(BUILDINGS)) {
     (await import(`../src/scene/buildings/${file}.js`))[fn](scene, mats);
   }
+  (await import('../src/scene/interior/furnish.js')).furnishInteriors(scene, mats);
   scene.updateMatrixWorld(true);
   const doors = [];
   const flights = [];

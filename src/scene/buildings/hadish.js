@@ -35,9 +35,11 @@ const WINDOWS = {
 };
 const SIDE_NICHES = [-9, -5];
 const APARTMENT_COLS = { dx: 1.8, dz: 3.4, h: 6.8 };
+/** The two flanking apartments: centre x in world space and side, the shared centre z, their size. */
+export const APARTMENTS = { list: [{ x: -5.6, side: -1 }, { x: 29.4, side: 1 }], z: 61, w: 9, d: 29 };
 
-/** The main hall's centre line (z), also used to lay its rug. */
-const HADISH_HALL_Z = 60;
+/** The main hall: its centre line (z) and column spacing, also used to furnish it. */
+export const HADISH_HALL = { z: 60, col: 3.8 };
 
 export function buildHadish(scene, mats) {
   const g = new THREE.Group();
@@ -49,7 +51,7 @@ export function buildHadish(scene, mats) {
   const baseY = TERRACE.topY;
   const floorY = baseY + PODIUM_H;
   const plazaY = baseY + 0.16;
-  const hallCz = HADISH_HALL_Z;
+  const hallCz = HADISH_HALL.z;
   const half = 11.5;
   const wallT = 2.4;
   const wallH = COLUMN_H;
@@ -100,8 +102,8 @@ export function buildHadish(scene, mats) {
 
   // 36-column hall and 12-column north portico
   const hallPts = [];
-  for (const z of range(hallCz, 6, 3.8)) {
-    for (const x of range(cx, 6, 3.8)) hallPts.push([x, floorY, z]);
+  for (const z of range(hallCz, 6, HADISH_HALL.col)) {
+    for (const x of range(cx, 6, HADISH_HALL.col)) hallPts.push([x, floorY, z]);
   }
   const porticoPts = [];
   for (const z of [42.5, 46.5]) {
@@ -134,20 +136,21 @@ export function buildHadish(scene, mats) {
   addGlazeBand(g, xe + wallT / 2 + 0.07, gy, hallCz, 20, 1.3, 0.14, Math.PI / 2, mats, 2.2);
 
   // Flanking apartments and towers
-  for (const [ax, side] of [[-5.6, -1], [29.4, 1]]) {
+  for (const { x: ax, side } of APARTMENTS.list) {
+    const az = APARTMENTS.z;
     const doorX = ax - side * DOOR_SHIFT;
     addHollowBlock(g, {
-      x: ax, z: 61, w: 9, d: 29, h: 7.2, baseY: floorY, mat: mats.plaster,
+      x: ax, z: az, w: APARTMENTS.w, d: APARTMENTS.d, h: 7.2, baseY: floorY, mat: mats.plaster,
       doors: [
         { face: 'minZ', at: doorX, width: 2.4, height: 4.8 },
         // The hall's gold side door opens into this apartment.
         { face: side < 0 ? 'maxX' : 'minX', at: hallCz, width: 3.0, height: 6.8 },
       ],
     });
-    addBox(g, 9.4, 0.5, 29.4, mats.roof, ax, floorY + 7.45, 61, 4).userData.roof = true;
+    addBox(g, 9.4, 0.5, 29.4, mats.roof, ax, floorY + 7.45, az, 4).userData.roof = true;
     const c = APARTMENT_COLS;
     createColumnField(g, {
-      points: [[ax - c.dx, floorY, 61 - c.dz], [ax + c.dx, floorY, 61 - c.dz], [ax - c.dx, floorY, 61 + c.dz], [ax + c.dx, floorY, 61 + c.dz]],
+      points: [[ax - c.dx, floorY, az - c.dz], [ax + c.dx, floorY, az - c.dz], [ax - c.dx, floorY, az + c.dz], [ax + c.dx, floorY, az + c.dz]],
       height: c.h, mats, shaftMat: mats.columnWoodRed, capScale: 0.55,
     });
     addGlazeBand(g, ax, floorY + 5.9, 46.44, 8, 1.1, 0.14, Math.PI, mats, 2);

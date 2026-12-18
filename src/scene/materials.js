@@ -89,6 +89,12 @@ export function createMaterials() {
     banner: standard({ map: banner, side: THREE.DoubleSide, roughness: 0.8 }),
     lamassu: standard({ color: 0xd6cdb9, roughness: 0.88 }),
     skin: standard({ color: 0xc79f74, roughness: 0.9 }),
+    // Plain dyed cloth for rugs, couches and the throne: madder red, indigo, saffron, linen, green
+    clothField: standard({ color: 0x9e2f25, roughness: 1 }),
+    clothBorder: standard({ color: 0x1f3a6b, roughness: 1 }),
+    clothStripe: standard({ color: 0xc9952a, roughness: 1 }),
+    linen: standard({ color: 0xe6d9bc, roughness: 1 }),
+    bolster: standard({ color: 0x2f5d50, roughness: 1 }),
   };
 
   const reliefKinds = ['guards', 'delegations', 'palm', 'throne', 'archers'];

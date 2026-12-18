@@ -66,7 +66,7 @@ Source: Encyclopaedia Iranica (Shahbazi), `research/sources/iranica-persepolis.t
 - **Harem:** portico, monolith pillars, apartments. Changed earlier.
 - **Unfinished Gate:** at the end of Army Street, 92 m by 9.70 m (`ARMY_STREET`). Iranica: "a passageway 92 m long and 9.70 m wide (called “Army Street”), which led to the “Unfinished Gate”". Changed earlier.
 - **Royal tombs:** Artaxerxes III's overlooks the Hundred Columns; Artaxerxes II's overlooks the south-east corner. Façades follow the Tachara's, as Iranica says. Kept.
-- **Other side rooms:** **decided** left empty, because Iranica names no contents for them.
+- **Other side rooms:** furnished by imagination since 2026-12-18 (Babak: "use your sound imagination"), overriding the earlier decision to leave them empty; see "Imagined furnishings" below.
 - **People:**
   - **Delegations:** Persian ushers lead Median delegates carrying gifts. Changed.
   - **Guards:** Persians and Medes with spears, quivers and shields, at the posts, the thrones and on the wall. Changed.
@@ -109,6 +109,18 @@ Iranica gives no sizes for furnishings, so every size below is an estimate. What
 - **Archive chambers' tablets:** Iranica: "in two chambers of the Northeast Fortification ... the Persepolis Archive". Drawn as a heap in each of two chambers. Matches.
 - **Apadana storage and guardrooms:** Iranica: "a series of storage and guardrooms on the south". Jars in the storerooms, benches and a spear rack in the guardroom. Iranica names the rooms but not what was in them; the jars, benches and rack are my reading of "storage" and "guard".
 - **Treasury jars and hall rugs:** removed (`if not sure remove`): Iranica names neither.
+- **Tripylon north portico bench:** Iranica: "A stone bench abuts the walls on other sides". Drawn 0.52 m, as the Gate's, against the hall's north wall either side of the doorway (#20). Matches; size borrowed from the Gate.
+
+### Imagined furnishings (#20, 2026-12-18)
+
+Babak asked for furniture where rooms need it, "use your sound imagination". None of it is in Iranica; every piece and size is an estimate, sized against the 1.8 m figures (`src/scene/interior/pieces.js`, placed by `residences.js`):
+- **Tachara:** a runner down the hall, four fire-stands in the bays; each side chamber has a couch with a table, a rug, a chest and a fire-stand.
+- **Hadish:** a runner, four fire-stands, couch-and-table sets in the four corner bays; each flanking apartment has a set, rug, chest and fire-stand at its south end.
+- **Harem:** each of the ten apartments has a rug between its columns, a couch and a chest.
+- **Treasury east hall:** stacks of chests and rings of jars in the bays; the middle aisle is clear. This brings back storage the earlier `if not sure remove` took out.
+- **Apadana, Hundred Columns:** a runner from the north doorway to the throne's incense burners. The burners were cut from about 2.1 m to about 1.65 m, below a standing figure's eye.
+- **Throne cloth:** the canopy and seat cushion used the banner texture, so "PĀRSA" lettering tiled across them; they are now plain red cloth.
+- **Proof:** `tests/walkable.test.mjs` now builds the furnishings, and every doorway and flight still walks.
 - **Walks:** the guardroom, storeroom and throne walks in the checks above were rerun at `8b6aec9`, after the benches, rack and jars were placed (they were added in `45ebbcb`).
 
 ### Audit flags at `cde70a7`

@@ -13,7 +13,7 @@ import { buildApadanaStairs } from './apadana-stairs.js';
 // Window size and sill, tower size and the south range's depth are estimates.
 const PODIUM_H = 3;
 const PODIUM_W = 96;
-const HALL_HALF = 30;
+export const HALL_HALF = 30;
 const WALL_T = 5.32;
 const COLUMN_H = 19.5;
 const COLUMN_STEP = 10;
