@@ -5,19 +5,23 @@ import { TAU, merge, ball, pleated, band, CURL_SEG } from './guard-shapes.js';
 const HEAD_Y = 1.61;
 const EYE_Y = 1.635;
 const BROW_Y = 1.66;
-const MOUTH_Y = 1.565;
+const MOUTH_Y = 1.558;
+/** How far forward the lips stand, and the moustache's height above them (m). */
+const LIPS = { z: 0.112, moustache: 0.019 };
 
-/** Neck, head, flat ears and a straight aquiline nose. */
+/** Neck, head, flat ears, a straight aquiline nose and the lips. */
 export const HEAD_SKIN = merge([
   new THREE.CylinderGeometry(0.075, 0.085, 0.16, 10).translate(0, 1.44, 0),
   ball(0, HEAD_Y, 0.008, 0.115, 0.93, 1.12, 0.98),
   ...[-1, 1].map((s) => ball(s * 0.102, 1.60, -0.005, 0.032, 0.45, 1.3, 0.8)),
   new THREE.BoxGeometry(0.022, 0.06, 0.03).rotateX(-0.32).translate(0, 1.615, 0.118),
   new THREE.ConeGeometry(0.02, 0.04, 4).rotateX(Math.PI * 0.6).translate(0, 1.588, 0.13),
+  // Lips under the moustache, above the beard
+  ball(0, MOUTH_Y, LIPS.z, 0.02, 1.3, 0.45, 0.55, CURL_SEG),
 ]);
 
-/** Beard: a square mass from the cheeks to just above the collar, faced with rows of snail curls. */
-const BEARD_TOP = 1.57;
+/** Beard: a square mass from under the lower lip to just above the collar, faced with rows of snail curls. */
+const BEARD_TOP = 1.542;
 const BEARD_BOTTOM = 1.44;
 const BEARD_Z = 0.07;
 const CURL_ROWS = [1.455, 1.48, 1.505, 1.53];
@@ -35,7 +39,7 @@ export const DARK = merge([
   ...CURL_ROWS.flatMap((y, row) => CURL_COLS.map((x) =>
     ball(x * (1 - row * 0.04), y, 0.112 + row * 0.002, 0.016, 1, 1, 0.7, CURL_SEG))),
   new THREE.TorusGeometry(0.034, 0.008, 4, 10, Math.PI * 0.8)
-    .rotateZ(Math.PI * 1.1).scale(1, 0.5, 1).translate(0, MOUTH_Y + 0.012, 0.118),
+    .rotateZ(Math.PI * 1.1).scale(1, 0.5, 1).translate(0, MOUTH_Y + LIPS.moustache, 0.118),
   ...[-1, 1].flatMap((s) => [
     new THREE.BoxGeometry(0.046, 0.009, 0.016).rotateZ(s * 0.05).translate(s * 0.043, BROW_Y, 0.104),
     ball(s * 0.041, EYE_Y, 0.108, 0.012, 1.7, 0.7, 0.45),
