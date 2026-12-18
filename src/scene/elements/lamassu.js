@@ -6,7 +6,7 @@ import { addHumanHead, addBullHead } from './lamassu-head.js';
 
 /** Sphere and bone segments: small parts, and the big body masses, so they read smooth. */
 const SEG = 8;
-const SEG_BIG = 12;
+const SEG_BIG = 14;
 /** Neck top [y, z]: the human head rides high on the chest, the bull's hangs low and forward. */
 const HUMAN_NECK = [3.9, 1.5];
 const BULL_NECK = [3.48, 1.62];
