@@ -1,6 +1,16 @@
 {
   "skillOverrides": {
     "blast-install": "off",
-    "done-to-merged": "on"
+    "done-to-merged": "on",
+    "threejs-fundamentals": "on",
+    "threejs-geometry": "on",
+    "threejs-materials": "on",
+    "threejs-lighting": "on",
+    "threejs-textures": "on",
+    "threejs-shaders": "on",
+    "threejs-performance": "on",
+    "threejs-animation": "on",
+    "threejs-interaction": "on",
+    "threejs-postprocessing": "on"
   }
 }
