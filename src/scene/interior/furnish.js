@@ -100,7 +100,8 @@ export function furnishInteriors(scene, mats) {
     const r = t.runner;
     const z0 = r.hall - r.half + RUNNER_GAP.wall;
     const z1 = t.z - BURNER.ahead * t.size - RUNNER_GAP.burners;
-    addRug(group, mats, t.x, floorAt(t.x, z0), (z0 + z1) / 2, z1 - z0, r.w, Math.PI / 2);
+    const zMid = (z0 + z1) / 2;
+    addRug(group, mats, t.x, floorAt(t.x, zMid), zMid, z1 - z0, r.w, Math.PI / 2);
   }
   treasury(group, floorAt);
   furnishSideRooms(group, floorAt, mats);
