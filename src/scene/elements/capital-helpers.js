@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /** Default facets by a part's largest radius: tiny curls stay light, big masses read round. */
-const FACETS = [[0.1, 6], [0.25, 8], [Infinity, 12]];
+const FACETS = [[0.1, 6], [0.25, 10], [Infinity, 16]];
 export const facets = (r) => FACETS.find(([below]) => r < below)[1];
 /** Sculpting helpers for capital heads and statues, in local capital space. */
 export const ball = (r, sx = 1, sy = 1, sz = 1, seg = facets(r * Math.max(sx, sy, sz))) =>
@@ -29,14 +29,38 @@ export function plate(points, depth, zCenter = 0) {
   return g;
 }
 
-/** Tapered cylinder between two points in capital space. */
+/** Facets at or below which parts stay plain (far view): flat-ended bones, no knee or hoof balls. */
+const LOW_SEG = 4;
+/** Arc steps on each rounded end of a bone. */
+const CAP_STEPS = 2;
+
+/** A tapered capsule, ends rounded with half-spheres, along +y from 0 to len. */
+function capsule(r0, r1, len, seg) {
+  const pts = [];
+  for (let i = 0; i <= CAP_STEPS; i++) {
+    const a = -Math.PI / 2 + (i / CAP_STEPS) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(r0 * Math.cos(a), r0 * Math.sin(a)));
+  }
+  for (let i = 0; i <= CAP_STEPS; i++) {
+    const a = (i / CAP_STEPS) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(r1 * Math.cos(a), len + r1 * Math.sin(a)));
+  }
+  return new THREE.LatheGeometry(pts, seg);
+}
+
+/** Tapered limb between two points in capital space, rounded at both ends. */
 export function bone(a, b, r0, r1, seg = facets(Math.max(r0, r1))) {
   const start = new THREE.Vector3(...a);
   const end = new THREE.Vector3(...b);
   const dir = end.clone().sub(start);
   const len = dir.length() || 0.001;
-  const g = new THREE.CylinderGeometry(r1, r0, len, seg, 1, false);
-  g.translate(0, len / 2, 0);
+  let g;
+  if (seg <= LOW_SEG) {
+    g = new THREE.CylinderGeometry(r1, r0, len, seg, 1, false);
+    g.translate(0, len / 2, 0);
+  } else {
+    g = capsule(r0, r1, len, seg);
+  }
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(
     new THREE.Vector3(0, 1, 0), dir.normalize()
   ));
@@ -45,8 +69,6 @@ export function bone(a, b, r0, r1, seg = facets(Math.max(r0, r1))) {
 }
 
 const LEG_Z = 0.32;
-/** Facets at or below which forelegs drop their knee and hoof balls (far view). */
-const LOW_SEG = 4;
 /**
  * Forelegs kneel with the forearm folded back under the chest: `hoof` ends in a
  * hoof, `paw` in a clawed paw whose claws point back along the belly.

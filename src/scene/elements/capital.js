@@ -8,8 +8,8 @@ export const CAP_PROTO_H = 2.2;
 /** Radius of the round seat on the shaft top, in capital space. */
 export const SEAT_R = 0.7;
 /** Facets round the body and seat: near view, far view (the halls' bull capitals). */
-const SEG = { near: 12, far: 5, seat: 16, seatFar: 10 };
-const RINGS = { near: 8, far: 4 };
+const SEG = { near: 16, far: 5, seat: 16, seatFar: 10 };
+const RINGS = { near: 12, far: 4 };
 
 /**
  * Addorsed-animal Persian capital in local space: height CAP_PROTO_H, width ~5.7,
