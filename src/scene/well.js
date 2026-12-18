@@ -13,20 +13,17 @@ const RIM = 0.3;
 /** The shaft's top sits this far above the shelf so the opening shows and never flickers. */
 const SHAFT_LIFT = 0.02;
 
+/** Half the shelf's side, and its top and the lowest ground under it: the shelf is level with the highest ground, so the opening is cut into rock. */
+export function wellShelf() {
+  const half = WELL.side / 2 + SHELF.margin;
+  const hs = [-half, half].flatMap((dx) => [-half, half].map((dz) => hillHeight(WELL.x + dx, WELL.z + dz)));
+  return { half, top: Math.max(...hs), low: Math.min(...hs) };
+}
+
 export function buildWell(scene, mats) {
   const g = new THREE.Group();
   g.name = 'well';
-  const half = WELL.side / 2 + SHELF.margin;
-  // The shelf is level with the highest ground under it, so the opening is cut into rock
-  let top = -Infinity;
-  let low = Infinity;
-  for (const dx of [-half, half]) {
-    for (const dz of [-half, half]) {
-      const h = hillHeight(WELL.x + dx, WELL.z + dz);
-      top = Math.max(top, h);
-      low = Math.min(low, h);
-    }
-  }
+  const { half, top, low } = wellShelf();
   const base = low - SHELF.below;
   addBox(g, 2 * half, top - base, 2 * half, mats.rock, WELL.x, (top + base) / 2, WELL.z, 4);
   // The shaft: a dark opening the full 26 m deep, framed by a low cut rim

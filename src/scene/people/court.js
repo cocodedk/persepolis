@@ -72,20 +72,16 @@ export function buildCourt(group, floorAt) {
     return [key, mesh];
   }));
   const d = new THREE.Object3D();
+  const c = new THREE.Object3D();
   const lift = new THREE.Matrix4();
 
   return function update(elapsed) {
     all.forEach((f, i) => {
       let cycle = 0;
+      let u = 0;
       if (f.path) {
-        const u = (f.u0 + (elapsed * WALK.mps) / f.path.length) % 1;
-        cycle = elapsed * WALK.cadence + f.phase;
-        const l = f.load && LOADS[f.load];
-        if (l) {
-          f.path.follow(u, l.centred ? 0 : f.lateral, d);
-          d.updateMatrix();
-          loads[f.load].setMatrixAt(f.slot, lift.makeTranslation(0, l.y, 0).premultiply(d.matrix));
-        }
+        u = (f.u0 + (elapsed * (f.mps ?? WALK.mps)) / f.path.length) % 1;
+        cycle = elapsed * (f.cadence ?? WALK.cadence) + f.phase;
         f.path.follow(u, f.lateral, d);
       } else {
         const { x, y, z, yaw } = f.at;
@@ -93,8 +89,14 @@ export function buildCourt(group, floorAt) {
         d.rotation.set(0, yaw + (f.turn ? Math.sin(elapsed * KNOT.rate + f.phase) * KNOT.turn : 0), 0);
         if (f.rate) cycle = elapsed * f.rate + f.phase;
       }
+      d.scale.setScalar(f.scale ?? 1);
       d.updateMatrix();
       crowd.set(i, d.matrix, f.kind, cycle, f.color, f.pose);
+      const l = f.load && LOADS[f.load];
+      if (l) {
+        if (l.centred) f.path.follow(u, 0, c).updateMatrix();
+        loads[f.load].setMatrixAt(f.slot, lift.makeTranslation(0, l.y, 0).premultiply(l.centred ? c.matrix : d.matrix));
+      }
     });
     crowd.commit();
     for (const m of Object.values(loads)) m.instanceMatrix.needsUpdate = true;
