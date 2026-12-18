@@ -5,6 +5,7 @@ import { buildGuards } from './people/guards.js';
 import { floorFinder } from './interior/furnish.js';
 import { cornerCurve, follower, CORNER_M } from './people/paths.js';
 import { createHerd, ANIMAL_KINDS } from './people/animals.js';
+import { buildCourt } from './people/court.js';
 
 /** Terrace walking height (paving top) and the Hundred Columns hall floor (platform plus red floor). */
 const TERRACE_Y = 12.24;
@@ -114,7 +115,9 @@ export function buildLife(scene) {
     crowd.commit();
     gifts.instanceMatrix.needsUpdate = true;
   }
-  const guards = buildGuards(scene, floorFinder(scene));
+  const floorAt = floorFinder(scene);
+  const guards = buildGuards(scene, floorAt);
+  const court = buildCourt(group, floorAt);
   update(0, 0);
-  return { group, update: (dt, elapsed) => (update(dt, elapsed), guards.update(elapsed)) };
+  return { group, update: (dt, elapsed) => (update(dt, elapsed), guards.update(elapsed), court(elapsed)) };
 }

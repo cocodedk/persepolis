@@ -51,6 +51,9 @@ const PARTS = [
 const STRIDE = { [PERSIAN]: 0.25, [MEDE]: 0.45 };
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
+/** A seated figure's thighs lie forward along the floor; lower the figure by SIT_DROP so they rest on it. */
+const SIT_ANGLE = -Math.PI / 2;
+export const SIT_DROP = HIP - 0.07;
 
 /** A crowd of `count` figures; place each with set(), then commit() once per frame. */
 export function createCrowd(group, count) {
@@ -69,8 +72,8 @@ export function createCrowd(group, count) {
   const rot = new THREE.Matrix4();
   const out = new THREE.Matrix4();
 
-  /** Place figure i: world matrix, dress kind, walk cycle angle (0 when standing), robe colour. */
-  function set(i, matrix, kind, cycle = 0, color = null) {
+  /** Place figure i: world matrix, dress kind, walk cycle angle (0 when standing), robe colour, seated. */
+  function set(i, matrix, kind, cycle = 0, color = null, sitting = false) {
     const s = Math.sin(cycle);
     for (const p of parts) {
       if (!p.kinds.includes(kind)) {
@@ -79,9 +82,10 @@ export function createCrowd(group, count) {
       }
       local.identity();
       if (p.pivot) local.makeTranslation(p.pivot[0], p.pivot[1], 0);
-      const angle = p.swing ? p.swing * s * STRIDE[kind] : 0;
-      // A leg's lower end moves to z = -HIP * sin(angle); its foot goes with it, sole flat
-      if (p.foot) local.multiply(rot.makeTranslation(0, 0, -HIP * Math.sin(angle)));
+      const legOrFoot = p.foot || p.key.startsWith('leg');
+      const angle = sitting && legOrFoot ? SIT_ANGLE : p.swing && !sitting ? p.swing * s * STRIDE[kind] : 0;
+      // A leg's lower end moves to (y, z) = HIP * (1 - cos, -sin)(angle); its foot goes with it, sole flat
+      if (p.foot) local.multiply(rot.makeTranslation(0, HIP * (1 - Math.cos(angle)), -HIP * Math.sin(angle)));
       else if (angle) local.multiply(rot.makeRotationX(angle));
       out.multiplyMatrices(matrix, local);
       p.mesh.setMatrixAt(i, out);

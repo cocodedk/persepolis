@@ -33,7 +33,7 @@ export const THRONES = [
 ];
 /** A runner starts this far inside the north wall and stops this far short of the burners. */
 const RUNNER_GAP = { wall: 2.2, burners: 0.8 };
-const TREASURY_WEST_HALL = { x: TREASURY_HALLS.west.x, z: PLAN.treasury.z };
+export const TREASURY_WEST_HALL = { x: TREASURY_HALLS.west.x, z: PLAN.treasury.z };
 /** The Northeast Fortification held some 30,000 tablets; each chamber shows a representative heap. */
 const ARCHIVE_HEAP = 1500;
 /** Tablets lie in a heap up to `pile` high at its centre, tilted up to `tilt` radians. */
