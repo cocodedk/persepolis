@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FACE_SKIN, FACE_DARK } from './face.js';
 
 /**
  * People in the dress of the Apadana reliefs: Persians in the long pleated robe and
@@ -31,8 +32,6 @@ const KNEE = HIP / 2;
 const THIGH_GEO = new THREE.CylinderGeometry(0.075, 0.07, KNEE, 6).translate(0, -KNEE / 2, 0);
 const SHIN_GEO = new THREE.CylinderGeometry(0.07, 0.065, KNEE, 6).translate(0, -KNEE / 2, 0);
 const ARM_GEO = new THREE.CylinderGeometry(0.065, 0.055, 0.66, 6).translate(0, -0.33, 0);
-const HEAD_GEO = new THREE.SphereGeometry(0.12, 10, 8).translate(0, 1.6, 0);
-const BEARD_GEO = new THREE.BoxGeometry(0.16, 0.2, 0.1).translate(0, 1.47, 0.08);
 const FLUTED_GEO = new THREE.CylinderGeometry(0.14, 0.12, 0.24, 10).translate(0, 1.79, 0);
 const CAP_GEO = new THREE.SphereGeometry(0.135, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1.1).translate(0, 1.66, 0);
 /** A small round shield gripped at the hand's end, its face turned sideways. */
@@ -57,8 +56,8 @@ const PARTS = [
   { key: 'armR', geo: ARM_GEO, tinted: true, pivot: [SHOULDER_X, SHOULDER], swing: 0.7, kinds: [PERSIAN, MEDE, DANCER] },
   { key: 'shieldL', geo: SHIELD_GEO, color: BRONZE, metal: true, pivot: [-SHOULDER_X, SHOULDER], swing: -0.7, kinds: [DANCER] },
   { key: 'shieldR', geo: SHIELD_GEO, color: BRONZE, metal: true, pivot: [SHOULDER_X, SHOULDER], swing: 0.7, kinds: [DANCER] },
-  { key: 'head', geo: HEAD_GEO, color: SKIN, kinds: [PERSIAN, MEDE, DANCER] },
-  { key: 'beard', geo: BEARD_GEO, color: BEARD, kinds: [PERSIAN, MEDE, DANCER] },
+  { key: 'head', geo: FACE_SKIN, color: SKIN, kinds: [PERSIAN, MEDE, DANCER] },
+  { key: 'beard', geo: FACE_DARK, color: BEARD, kinds: [PERSIAN, MEDE, DANCER] },
   { key: 'fluted', geo: FLUTED_GEO, color: GOLD_HAT, metal: true, kinds: [PERSIAN] },
   { key: 'cap', geo: CAP_GEO, color: FELT, kinds: [MEDE, DANCER] },
 ];
