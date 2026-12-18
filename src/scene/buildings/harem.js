@@ -29,6 +29,8 @@ const bandCentre = (s) => WING.z + s * (CORRIDOR.w / 2 + WING.d / 2 - BAND_INSET
 /** Each apartment's centre: x in world space, z of the band either side of the corridor. */
 export const HAREM_UNITS = { xs: WING.units.map((dx) => DRAWN_SHIFT + WING.x + dx), zs: [-1, 1].map(bandCentre) };
 
+/** Enclosure gates (metres); `out` sets the door frame forward of the wall centre. */
+const GATE = { width: 4.2, height: 3.4, out: 0.88 };
 /** Entrance steps (metres). */
 const ENTRY_RUN = 2.4;
 const ENTRY_W = 6;
@@ -50,25 +52,24 @@ export function buildHarem(scene, mats) {
   const platD = 58;
   addPlatform(g, { x: cx, z: cz, w: 68, d: platD, topY: floorY, baseY, mat: mats.stone, tile: 5 });
 
-  // Enclosing wall with a small south-west entrance
+  // Enclosing wall: a small gate at the south-west, and one facing the site on the hall's axis
   const wh = 4.0;
-  addWallWithOpenings(g, {
-    axis: 'x', fixed: 190.7, from: -40.8, to: 24.8, thickness: 1.6, height: wh,
-    baseY: floorY, mat: mats.plaster,
-    openings: [{ center: -32, width: 4.2, height: 3.4 }],
-  });
-  addBox(g, 65.6, wh, 1.6, mats.plaster, cx, floorY + wh / 2, 137.4, 4);
+  for (const { z, side, x } of [{ z: 190.7, side: 1, x: -32 }, { z: 137.4, side: -1, x: HALL.x }]) {
+    addWallWithOpenings(g, {
+      axis: 'x', fixed: z, from: -40.8, to: 24.8, thickness: 1.6, height: wh,
+      baseY: floorY, mat: mats.plaster, openings: [{ center: x, ...GATE }],
+    });
+    addDoorway(g, {
+      x, y: floorY, z: z + side * GATE.out, ...GATE, rotY: side > 0 ? 0 : Math.PI,
+      mats, door: 'open', depth: 0.6, cornice: false,
+    });
+    addFlight(g, {
+      length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
+      origin: [x, baseY, cz + side * (platD / 2 + ENTRY_RUN)], rotY: side * Math.PI / 2,
+    });
+  }
   addBox(g, 1.6, wh, 53.4, mats.plaster, -40.4, floorY + wh / 2, cz, 4);
   addBox(g, 1.6, wh, 53.4, mats.plaster, 24.4, floorY + wh / 2, cz, 4);
-  addDoorway(g, {
-    x: -32, y: floorY, z: 191.58, width: 4.2, height: 3.4, rotY: 0,
-    mats, door: 'open', depth: 0.6, cornice: false,
-  });
-  // Entrance steps up the platform's south edge
-  addFlight(g, {
-    length: ENTRY_RUN, width: ENTRY_W, height: floorY - baseY, steps: ENTRY_STEPS, mat: mats.stone,
-    origin: [-32, baseY, cz + platD / 2 + ENTRY_RUN], rotY: Math.PI / 2,
-  });
   addCrenellations(g, [
     { x1: -41, z1: 137, x2: 25, z2: 137, y: floorY + wh },
     { x1: 25, z1: 137, x2: 25, z2: 191.5, y: floorY + wh },
