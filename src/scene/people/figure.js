@@ -51,9 +51,21 @@ const PARTS = [
 const STRIDE = { [PERSIAN]: 0.25, [MEDE]: 0.45 };
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
+/** Poses: walking (legs and arms swing), seated, or at work (legs still, both arms beating forward). */
+export const POSE = { walk: 0, sit: 1, work: 2 };
 /** A seated figure's thighs lie forward along the floor; lower the figure by SIT_DROP so they rest on it. */
 const SIT_ANGLE = -Math.PI / 2;
 export const SIT_DROP = HIP - 0.07;
+/** A worker's arms rise `lift` forward and beat a further `beat` with each stroke (radians). */
+const WORK = { lift: 0.7, beat: 0.6 };
+
+/** Joint angle of part `p` for a pose at swing phase `s`. */
+function angleOf(p, kind, pose, s) {
+  const leg = p.foot || p.key.startsWith('leg');
+  if (pose === POSE.sit) return leg ? SIT_ANGLE : 0;
+  if (pose === POSE.work) return leg || !p.swing ? 0 : -(WORK.lift + WORK.beat * Math.abs(s));
+  return p.swing ? p.swing * s * STRIDE[kind] : 0;
+}
 
 /** A crowd of `count` figures; place each with set(), then commit() once per frame. */
 export function createCrowd(group, count) {
@@ -72,8 +84,8 @@ export function createCrowd(group, count) {
   const rot = new THREE.Matrix4();
   const out = new THREE.Matrix4();
 
-  /** Place figure i: world matrix, dress kind, walk cycle angle (0 when standing), robe colour, seated. */
-  function set(i, matrix, kind, cycle = 0, color = null, sitting = false) {
+  /** Place figure i: world matrix, dress kind, cycle angle (0 when still), robe colour, pose. */
+  function set(i, matrix, kind, cycle = 0, color = null, pose = POSE.walk) {
     const s = Math.sin(cycle);
     for (const p of parts) {
       if (!p.kinds.includes(kind)) {
@@ -82,8 +94,7 @@ export function createCrowd(group, count) {
       }
       local.identity();
       if (p.pivot) local.makeTranslation(p.pivot[0], p.pivot[1], 0);
-      const legOrFoot = p.foot || p.key.startsWith('leg');
-      const angle = sitting && legOrFoot ? SIT_ANGLE : p.swing && !sitting ? p.swing * s * STRIDE[kind] : 0;
+      const angle = angleOf(p, kind, pose, s);
       // A leg's lower end moves to (y, z) = HIP * (1 - cos, -sin)(angle); its foot goes with it, sole flat
       if (p.foot) local.multiply(rot.makeTranslation(0, HIP * (1 - Math.cos(angle)), -HIP * Math.sin(angle)));
       else if (angle) local.multiply(rot.makeRotationX(angle));
