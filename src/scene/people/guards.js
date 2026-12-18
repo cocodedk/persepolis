@@ -31,7 +31,7 @@ const POSTS = [
  * built, the sun's core sphere still sits at the origin and the floor probe can strike
  * it, so a fixed post whose floor reads higher than the paving takes the paving.
  */
-const PAVING_Y = TERRACE.topY + 0.16;
+export const PAVING_Y = TERRACE.topY + 0.16;
 const POST_FLOOR_SLACK = 1;
 export const postFloor = (y) => (y > PAVING_Y + POST_FLOOR_SLACK ? PAVING_Y : y);
 /**
