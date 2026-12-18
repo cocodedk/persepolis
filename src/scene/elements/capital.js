@@ -8,7 +8,7 @@ export const CAP_PROTO_H = 2.2;
 /** Radius of the round seat on the shaft top, in capital space. */
 export const SEAT_R = 0.7;
 /** Facets round the body and seat: near view, far view (the halls' bull capitals). */
-const SEG = { near: 12, far: 5, seat: 16, seatFar: 10 };
+const SEG = { near: 16, far: 5, seatFar: 10 };
 const RINGS = { near: 8, far: 4 };
 
 /**
@@ -32,7 +32,7 @@ export function buildCapital(head, low = false) {
   const seg = low ? SEG.far : SEG.near;
   const rings = low ? RINGS.far : RINGS.near;
   // round seat on the shaft, rounded core joining the two bodies, waist and bearing blocks
-  add(cyl(SEAT_R, SEAT_R, 0.55, low ? SEG.seatFar : SEG.seat), 0, 0.3, 0);
+  add(cyl(SEAT_R, SEAT_R, 0.55, low ? SEG.seatFar : SEG.near), 0, 0.3, 0);
   add(cyl(0.5, 0.5, 1.4, seg), 0, 1.0, 0, 0, 0, Math.PI / 2);
   add(new THREE.BoxGeometry(1.8, 0.46, 1.3), 0, 1.55, 0);
   add(new THREE.BoxGeometry(2.5, 0.3, 1.55), 0, 1.9, 0);

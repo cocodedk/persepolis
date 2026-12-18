@@ -104,7 +104,6 @@ export function addBullHead(add) {
     const h = BULL_HORN.map(([x, y, z]) => [s * x, y, z]);
     for (let i = 0; i < h.length - 1; i++) {
       P(bone(h[i], h[i + 1], BULL_HORN[i][3], BULL_HORN[i + 1][3], SEG), 0, 0, 0);
-      if (i > 0) P(ball(BULL_HORN[i][3], 1, 1, 1, SEG), ...h[i]);
     }
   }
 }

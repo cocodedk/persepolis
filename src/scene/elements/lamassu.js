@@ -62,7 +62,6 @@ function buildStatue({ head, wings, hind, neck: [ny, nz] }) {
     const tail = [[0, 2.9, -2.05], [0, 2.25, -2.48], [0, 1.42, -2.4], [0, 0.86, -2.12]];
     for (let i = 0; i < 3; i++) {
       P(bone(tail[i], tail[i + 1], 0.16 - i * 0.025, 0.13 - i * 0.025, SEG), 0, 0, 0);
-      if (i > 0) P(ball(0.13 - i * 0.02, 1, 1, 1, SEG), ...tail[i]);
     }
     P(ball(0.215, 0.85, 1.35, 0.95, SEG), 0, 0.67, -2.02);
     // rounded rump
