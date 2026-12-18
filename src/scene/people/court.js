@@ -5,12 +5,13 @@ import { cornerCurve, follower } from './paths.js';
 import { TREASURY_WEST_HALL } from '../interior/furnish.js';
 import { PAVING_Y } from './guards.js';
 import { workMembers } from './work.js';
+import { danceMembers, AULOS_GEO } from './dance.js';
 
 /**
  * The court at its daily round: courtiers talking in small knots in the porticoes and
  * courts, servants carrying jars on their heads between the palaces, and scribes seated
  * at the Treasury's heap of clay tablets. Imagined, as the site leaves no record of it.
- * Everyone, the workers of work.js included, takes `count` slots in a crowd the caller owns.
+ * Everyone, the workers of work.js and the dancers of dance.js included, takes `count` slots in a crowd the caller owns.
  */
 /** Courtier knots: centre [x, z] and how many stand in the ring, facing its middle. */
 const KNOTS = [
@@ -27,9 +28,10 @@ const LOOPS = [
 const WALK = { mps: 0.8, cadence: 4 };
 /** Scribes seated round the tablet heap, `r` metres out. */
 const SCRIBES = { n: 3, r: 2.2 };
-/** Carried loads: a clay jar on the head, a stone block borne between two carriers (centred on the path). */
+/** Carried loads: a clay jar on the head, the piper's aulos, a stone block borne between two carriers (centred on the path). */
 const LOADS = {
   jar: { geo: new THREE.CylinderGeometry(0.08, 0.13, 0.34, 10).translate(0, 0.17, 0), color: 0xa0522d, y: 1.85 },
+  aulos: { geo: AULOS_GEO, color: 0x8a6a3a, y: 0 },
   block: { geo: new THREE.BoxGeometry(0.8, 0.45, 0.5).translate(0, 0.22, 0), color: 0xd2c3a3, y: 1.15, centred: true },
 };
 
@@ -51,7 +53,7 @@ function members(floorAt) {
   const servants = LOOPS.flatMap(({ pts, n }) => Array.from({ length: n }, (_, j) => ({
     loop: pts, u0: j / n, lateral: 0, kind: MEDE, pose: POSE.walk, phase: j * 1.7, load: 'jar',
   })));
-  return [...court, ...scribes, ...servants, ...workMembers(floorAt)];
+  return [...court, ...scribes, ...servants, ...workMembers(floorAt), ...danceMembers(floorAt)];
 }
 
 export function buildCourt(group, floorAt) {
