@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { COLORS } from '../../config/constants.js';
-import { createCrowd, PERSIAN, MEDE, SIT_DROP } from './figure.js';
+import { createCrowd, PERSIAN, MEDE, POSE, SIT_DROP } from './figure.js';
 import { cornerCurve, follower } from './paths.js';
 import { TREASURY_WEST_HALL } from '../interior/furnish.js';
 import { PAVING_Y } from './guards.js';
+import { workMembers } from './work.js';
 
 /**
  * The court at its daily round: courtiers talking in small knots in the porticoes and
  * courts, servants carrying jars on their heads between the palaces, and scribes seated
  * at the Treasury's heap of clay tablets. Imagined, as the site leaves no record of it.
+ * Everyone, the workers of work.js included, is drawn in one crowd.
  */
 /** Courtier knots: centre [x, z] and how many stand in the ring, facing its middle. */
 const KNOTS = [
@@ -23,63 +25,78 @@ const LOOPS = [
   { pts: [[50, 28], [92, 28], [92, 108], [50, 108]], n: 3 },
 ];
 const WALK = { mps: 0.8, cadence: 4 };
-/** A clay jar carried on the head. */
-const JAR = { r: 0.13, h: 0.34, y: 1.85, color: 0xa0522d };
 /** Scribes seated round the tablet heap, `r` metres out. */
 const SCRIBES = { n: 3, r: 2.2 };
+/** Carried loads: a clay jar on the head, a stone block borne between two carriers (centred on the path). */
+const LOADS = {
+  jar: { geo: new THREE.CylinderGeometry(0.08, 0.13, 0.34, 10).translate(0, 0.17, 0), color: 0xa0522d, y: 1.85 },
+  block: { geo: new THREE.BoxGeometry(0.8, 0.45, 0.5).translate(0, 0.22, 0), color: 0xd2c3a3, y: 1.15, centred: true },
+};
+
+/** A ring of `n` people round (x, z), `r` out, each facing the middle. */
+function ring(floorAt, x, z, n, r, start, extra) {
+  return Array.from({ length: n }, (_, j) => {
+    const a = (j / n) * Math.PI * 2 + start;
+    const px = x + Math.sin(a) * r;
+    const pz = z + Math.cos(a) * r;
+    return { at: { x: px, y: floorAt(px, pz), z: pz, yaw: a + Math.PI }, phase: start * 2 + j, ...extra(j) };
+  });
+}
+
+function members(floorAt) {
+  const court = KNOTS.flatMap(([x, z, n], k) =>
+    ring(floorAt, x, z, n, KNOT.r, k, (j) => ({ kind: j % 2 ? MEDE : PERSIAN, pose: POSE.walk, turn: true })));
+  const { x, z } = TREASURY_WEST_HALL;
+  const scribes = ring(floorAt, x, z, SCRIBES.n, SCRIBES.r, 0, () => ({ kind: MEDE, pose: POSE.sit, drop: SIT_DROP }));
+  const servants = LOOPS.flatMap(({ pts, n }) => Array.from({ length: n }, (_, j) => ({
+    loop: pts, u0: j / n, lateral: 0, kind: MEDE, pose: POSE.walk, phase: j * 1.7, load: 'jar',
+  })));
+  return [...court, ...scribes, ...servants, ...workMembers(floorAt)];
+}
 
 export function buildCourt(group, floorAt) {
-  const people = [];
   const palette = COLORS.robePalette;
-  KNOTS.forEach(([x, z, n], k) => {
-    for (let j = 0; j < n; j++) {
-      const a = (j / n) * Math.PI * 2 + k;
-      const px = x + Math.sin(a) * KNOT.r;
-      const pz = z + Math.cos(a) * KNOT.r;
-      people.push({ x: px, y: floorAt(px, pz), z: pz, yaw: a + Math.PI, kind: j % 2 ? MEDE : PERSIAN, phase: k * 2 + j });
-    }
+  const paths = new Map();
+  const all = members(floorAt).map((f, i) => {
+    if (f.loop && !paths.has(f.loop)) paths.set(f.loop, follower(cornerCurve(f.loop.map(([x, z]) => [x, PAVING_Y, z]), { closed: true })));
+    return { ...f, path: f.loop && paths.get(f.loop), color: new THREE.Color(palette[(i * 3) % palette.length]) };
   });
-  const walks = LOOPS.map(({ pts, n }) => {
-    const path = follower(cornerCurve(pts.map(([x, z]) => [x, PAVING_Y, z]), { closed: true }));
-    return Array.from({ length: n }, (_, j) => ({ path, u0: j / n, kind: MEDE, phase: j * 1.7, jar: true }));
-  }).flat();
-  for (let j = 0; j < SCRIBES.n; j++) {
-    const a = (j / SCRIBES.n) * Math.PI * 2;
-    const { x, z } = TREASURY_WEST_HALL;
-    const px = x + Math.sin(a) * SCRIBES.r;
-    const pz = z + Math.cos(a) * SCRIBES.r;
-    people.push({ x: px, y: floorAt(px, pz) - SIT_DROP, z: pz, yaw: a + Math.PI, kind: MEDE, phase: j, sitting: true });
-  }
-  const all = [...people, ...walks];
-  all.forEach((f, i) => (f.color = new THREE.Color(palette[(i * 3) % palette.length])));
-
   const crowd = createCrowd(group, all.length);
-  const jars = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(JAR.r * 0.6, JAR.r, JAR.h, 10).translate(0, JAR.h / 2, 0),
-    new THREE.MeshStandardMaterial({ color: JAR.color, roughness: 0.9 }),
-    walks.length,
-  );
-  jars.castShadow = true;
-  jars.frustumCulled = false;
-  group.add(jars);
+  const loads = Object.fromEntries(Object.entries(LOADS).map(([key, l]) => {
+    const carriers = all.filter((f) => f.load === key);
+    const mesh = new THREE.InstancedMesh(l.geo, new THREE.MeshStandardMaterial({ color: l.color, roughness: 0.9 }), carriers.length);
+    mesh.castShadow = true;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    carriers.forEach((f, j) => (f.slot = j));
+    return [key, mesh];
+  }));
   const d = new THREE.Object3D();
-  const jarAt = new THREE.Matrix4().makeTranslation(0, JAR.y, 0);
-  const out = new THREE.Matrix4();
+  const lift = new THREE.Matrix4();
 
   return function update(elapsed) {
-    people.forEach((f, i) => {
-      d.position.set(f.x, f.y, f.z);
-      d.rotation.set(0, f.yaw + (f.sitting ? 0 : Math.sin(elapsed * KNOT.rate + f.phase) * KNOT.turn), 0);
+    all.forEach((f, i) => {
+      let cycle = 0;
+      if (f.path) {
+        const u = (f.u0 + (elapsed * WALK.mps) / f.path.length) % 1;
+        cycle = elapsed * WALK.cadence + f.phase;
+        const l = f.load && LOADS[f.load];
+        if (l) {
+          f.path.follow(u, l.centred ? 0 : f.lateral, d);
+          d.updateMatrix();
+          loads[f.load].setMatrixAt(f.slot, lift.makeTranslation(0, l.y, 0).premultiply(d.matrix));
+        }
+        f.path.follow(u, f.lateral, d);
+      } else {
+        const { x, y, z, yaw } = f.at;
+        d.position.set(x, y - (f.drop ?? 0), z);
+        d.rotation.set(0, yaw + (f.turn ? Math.sin(elapsed * KNOT.rate + f.phase) * KNOT.turn : 0), 0);
+        if (f.rate) cycle = elapsed * f.rate + f.phase;
+      }
       d.updateMatrix();
-      crowd.set(i, d.matrix, f.kind, 0, f.color, f.sitting);
-    });
-    walks.forEach((f, j) => {
-      f.path.follow((f.u0 + (elapsed * WALK.mps) / f.path.length) % 1, 0, d);
-      d.updateMatrix();
-      crowd.set(people.length + j, d.matrix, f.kind, elapsed * WALK.cadence + f.phase, f.color);
-      jars.setMatrixAt(j, out.multiplyMatrices(d.matrix, jarAt));
+      crowd.set(i, d.matrix, f.kind, cycle, f.color, f.pose);
     });
     crowd.commit();
-    jars.instanceMatrix.needsUpdate = true;
+    for (const m of Object.values(loads)) m.instanceMatrix.needsUpdate = true;
   };
 }
