@@ -72,7 +72,10 @@ export function buildLife(scene) {
   const led = [];
   for (let g = 0; g < GROUPS; g += LED.every) led.push({ g, kind: led.length % ANIMAL_KINDS.length, phase: g * STRIDE_OFFSET.group });
   const herd = createHerd(group, led.length);
-  const crowd = createCrowd(group, walkers.length);
+  const floorAt = floorFinder(scene);
+  const court = buildCourt(group, floorAt);
+  // The delegates take the first slots of one crowd, the court the rest
+  const crowd = createCrowd(group, walkers.length + court.count);
   const gifts = new THREE.InstancedMesh(
     new THREE.BoxGeometry(GIFT.w, GIFT.h, GIFT.w),
     new THREE.MeshStandardMaterial({ color: GIFT.color, roughness: 0.5, metalness: 0.4 }),
@@ -112,12 +115,11 @@ export function buildLife(scene) {
       if (f.gift) gifts.setMatrixAt(i, giftAt.makeTranslation(0, GIFT.y, GIFT.reach).premultiply(d.matrix));
       else gifts.setMatrixAt(i, hidden);
     });
+    court.update(elapsed, crowd, walkers.length);
     crowd.commit();
     gifts.instanceMatrix.needsUpdate = true;
   }
-  const floorAt = floorFinder(scene);
   const guards = buildGuards(scene, floorAt);
-  const court = buildCourt(group, floorAt);
   update(0, 0);
-  return { group, update: (dt, elapsed) => (update(dt, elapsed), guards.update(elapsed), court(elapsed)) };
+  return { group, update: (dt, elapsed) => (update(dt, elapsed), guards.update(elapsed)) };
 }
