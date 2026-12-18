@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COLORS } from '../../config/constants.js';
-import { createCrowd, PERSIAN, MEDE, POSE, SIT_DROP } from './figure.js';
+import { PERSIAN, MEDE, POSE, SIT_DROP } from './figure.js';
 import { cornerCurve, follower } from './paths.js';
 import { TREASURY_WEST_HALL } from '../interior/furnish.js';
 import { PAVING_Y } from './guards.js';
@@ -10,7 +10,7 @@ import { workMembers } from './work.js';
  * The court at its daily round: courtiers talking in small knots in the porticoes and
  * courts, servants carrying jars on their heads between the palaces, and scribes seated
  * at the Treasury's heap of clay tablets. Imagined, as the site leaves no record of it.
- * Everyone, the workers of work.js included, is drawn in one crowd.
+ * Everyone, the workers of work.js included, takes `count` slots in a crowd the caller owns.
  */
 /** Courtier knots: centre [x, z] and how many stand in the ring, facing its middle. */
 const KNOTS = [
@@ -61,7 +61,6 @@ export function buildCourt(group, floorAt) {
     if (f.loop && !paths.has(f.loop)) paths.set(f.loop, follower(cornerCurve(f.loop.map(([x, z]) => [x, PAVING_Y, z]), { closed: true })));
     return { ...f, path: f.loop && paths.get(f.loop), color: new THREE.Color(palette[(i * 3) % palette.length]) };
   });
-  const crowd = createCrowd(group, all.length);
   const loads = Object.fromEntries(Object.entries(LOADS).map(([key, l]) => {
     const carriers = all.filter((f) => f.load === key);
     const mesh = new THREE.InstancedMesh(l.geo, new THREE.MeshStandardMaterial({ color: l.color, roughness: 0.9 }), carriers.length);
@@ -75,7 +74,8 @@ export function buildCourt(group, floorAt) {
   const c = new THREE.Object3D();
   const lift = new THREE.Matrix4();
 
-  return function update(elapsed) {
+  /** Place everyone in `crowd` from slot `base`; the caller commits the crowd. */
+  function update(elapsed, crowd, base) {
     all.forEach((f, i) => {
       let cycle = 0;
       let u = 0;
@@ -91,14 +91,14 @@ export function buildCourt(group, floorAt) {
       }
       d.scale.setScalar(f.scale ?? 1);
       d.updateMatrix();
-      crowd.set(i, d.matrix, f.kind, cycle, f.color, f.pose);
+      crowd.set(base + i, d.matrix, f.kind, cycle, f.color, f.pose);
       const l = f.load && LOADS[f.load];
       if (l) {
         if (l.centred) f.path.follow(u, 0, c).updateMatrix();
         loads[f.load].setMatrixAt(f.slot, lift.makeTranslation(0, l.y, 0).premultiply(l.centred ? c.matrix : d.matrix));
       }
     });
-    crowd.commit();
     for (const m of Object.values(loads)) m.instanceMatrix.needsUpdate = true;
-  };
+  }
+  return { count: all.length, update };
 }
