@@ -21,6 +21,10 @@ const FIRE_STAND = { foot: 0.28, footH: 0.12, shaft: 0.05, shaftFoot: 1.3, h: 0.
 /** A cedar chest with two gold bands, each standing `proud` of the wood. */
 const CHEST = { l: 1.1, w: 0.6, h: 0.6, band: 0.06, proud: 0.01 };
 
+/** Round-part segments: bowls and broad feet, and slim legs and shafts. */
+const ROUND_SEG = 16;
+const SLIM_SEG = 12;
+
 function piece(group, x, y, z, rotY) {
   const p = new THREE.Group();
   p.position.set(x, y, z);
@@ -43,7 +47,7 @@ export function addCouch(group, mats, x, y, z, rotY = 0) {
   const c = COUCH;
   const legH = c.h - c.frame;
   for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) addCyl(p, c.leg, c.leg * c.taper, legH, mats.gold, sx * (c.l / 2 - c.leg), legH / 2, sz * (c.w / 2 - c.leg), 8);
+    for (const sz of [-1, 1]) addCyl(p, c.leg, c.leg * c.taper, legH, mats.gold, sx * (c.l / 2 - c.leg), legH / 2, sz * (c.w / 2 - c.leg), SLIM_SEG);
   }
   addBox(p, c.l, c.frame, c.w, mats.cedar, 0, legH + c.frame / 2, 0, 1);
   addBox(p, c.l - c.inset, c.mattress, c.w - c.inset, mats.linen, 0, c.h + c.mattress / 2, 0, 1);
@@ -61,7 +65,7 @@ export function addTable(group, mats, x, y, z, rotY = 0) {
     for (const sz of [-1, 1]) addBox(p, t.leg, legH, t.leg, mats.gold, sx * (t.l / 2 - t.leg), legH / 2, sz * (t.w / 2 - t.leg), 1);
   }
   addBox(p, t.l, t.top, t.w, mats.cedar, 0, legH + t.top / 2, 0, 1);
-  addCyl(p, t.bowl, t.bowl * t.bowlFoot, t.bowlH, mats.goldBright, 0, t.h + t.bowlH / 2, 0, 12);
+  addCyl(p, t.bowl, t.bowl * t.bowlFoot, t.bowlH, mats.goldBright, 0, t.h + t.bowlH / 2, 0, ROUND_SEG);
 }
 
 /** A couch with a table on its open side: turned by `rotY`, the table stands towards local +z. */
@@ -74,11 +78,11 @@ export function addSeatingSet(group, mats, x, y, z, rotY) {
 export function addFireStand(group, mats, x, y, z) {
   const p = piece(group, x, y, z, 0);
   const f = FIRE_STAND;
-  addCyl(p, f.foot / 2, f.foot, f.footH, mats.gold, 0, f.footH / 2, 0, 10);
-  addCyl(p, f.shaft, f.shaft * f.shaftFoot, f.h, mats.gold, 0, f.footH + f.h / 2, 0, 8);
+  addCyl(p, f.foot / 2, f.foot, f.footH, mats.gold, 0, f.footH / 2, 0, ROUND_SEG);
+  addCyl(p, f.shaft, f.shaft * f.shaftFoot, f.h, mats.gold, 0, f.footH + f.h / 2, 0, SLIM_SEG);
   const top = f.footH + f.h;
-  addCyl(p, f.bowl, f.bowl * f.bowlFoot, f.bowlH, mats.gold, 0, top + f.bowlH / 2, 0, 12);
-  addCyl(p, f.bowl * f.ashR, f.bowl * f.ashR, f.ash, mats.dark, 0, top + f.bowlH - f.ash / 2, 0, 12);
+  addCyl(p, f.bowl, f.bowl * f.bowlFoot, f.bowlH, mats.gold, 0, top + f.bowlH / 2, 0, ROUND_SEG);
+  addCyl(p, f.bowl * f.ashR, f.bowl * f.ashR, f.ash, mats.dark, 0, top + f.bowlH - f.ash / 2, 0, ROUND_SEG);
 }
 
 export function addChest(group, mats, x, y, z, rotY = 0) {

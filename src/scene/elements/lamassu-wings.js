@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { ball } from './capital-helpers.js';
 
+/** Shoulder ball segments: enough to read smooth. */
+const SHOULDER_SEG = 12;
 /** Wing outlines are drawn with their root at this height... */
 const WING_DATA_ROOT_Y = 3.15;
 /** ...and set this low, so the root sinks into the torso. */
@@ -73,6 +75,6 @@ export function addWings(P) {
     lay(wingGeo(COVERT, LAYER.covert, s));
     for (const f of FEATHERS) lay(featherGeo(f, s));
     // shoulder mass the wing grows out of, along the whole root
-    P(ball(0.35, 0.9, 0.9, 2.6, 9), s * 0.45, 3.05, 0.05);
+    P(ball(0.35, 0.9, 0.9, 2.6, SHOULDER_SEG), s * 0.45, 3.05, 0.05);
   }
 }

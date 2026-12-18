@@ -48,8 +48,6 @@ function buildSquareBase() {
 
 /** Bull fields switch to the low capital this far (m) beyond the field's own radius. */
 const LOW_DETAIL_DISTANCE = 30;
-/** Bull fields with more columns than this (the halls) always use the low capital. */
-const LOW_ONLY_FIELD = 20;
 /** Fraction of SEAT_R the shaft top may fill, so the seat always overhangs it. */
 const SEAT_FIT = 0.94;
 
@@ -80,8 +78,8 @@ function turnsCapital(points, i, len, depth) {
  * Instance a field of Persian columns.
  * points: [[x, y, z], ...] where y is the floor/base bottom. `rotY` turns every
  * capital; left unset, each capital turns only to clear a close neighbour.
- * Small bull fields carry a low-detail capital that a THREE.LOD shows from afar;
- * hall-sized bull fields use only the low-detail capital.
+ * Bull fields carry a low-detail capital that a THREE.LOD shows from afar, so a hall's
+ * capitals are full-detail only while the camera is in or near it.
  */
 export function createColumnField(parent, {
   points, height, mats, shaftMat, capitalMat, baseMat, capScale = 1, base = 'bell', capital = 'bull', rotY,
@@ -89,8 +87,7 @@ export function createColumnField(parent, {
   if (!points || points.length === 0) return null;
   baseGeos[base] ??= BASES[base].build();
   const baseGeo = baseGeos[base];
-  const lowOnly = capital === 'bull' && points.length > LOW_ONLY_FIELD;
-  const proto = capitalProto(capital, lowOnly);
+  const proto = capitalProto(capital);
   const shaftR = height / SLENDERNESS / 2;
   const baseK = shaftR / BASE_SHAFT_R;
   const baseH = BASES[base].h * baseK;
@@ -105,7 +102,7 @@ export function createColumnField(parent, {
   const shaftMesh = new THREE.InstancedMesh(shaftGeo, shaftMat || mats.columnStone, points.length);
   const capMat = capitalMat || mats.capital;
   const capMesh = new THREE.InstancedMesh(proto, capMat, points.length);
-  const capLow = capital === 'bull' && !lowOnly
+  const capLow = capital === 'bull'
     ? new THREE.InstancedMesh(capitalProto(capital, true), capMat, points.length) : null;
   // a LOD measures distance from its own position: centre it on the field
   const centre = new THREE.Vector3();
@@ -138,8 +135,9 @@ export function createColumnField(parent, {
     dummy.scale.setScalar(k);
     dummy.updateMatrix();
     capMesh.setMatrixAt(i, dummy.matrix);
-    capLow?.setMatrixAt(i, dummy.matrix);
   });
+  // the far-view capitals stand exactly where the near ones do: one shared matrix buffer
+  if (capLow) capLow.instanceMatrix = capMesh.instanceMatrix;
   const meshes = [baseMesh, shaftMesh, capMesh, capLow].filter(Boolean);
   for (const m of meshes) {
     m.instanceMatrix.needsUpdate = true;

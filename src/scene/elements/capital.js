@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/BufferGeometryUtils.js';
 import { cyl } from './capital-helpers.js';
 import { HEADS } from './capital-heads.js';
 
@@ -7,15 +7,20 @@ import { HEADS } from './capital-heads.js';
 export const CAP_PROTO_H = 2.2;
 /** Radius of the round seat on the shaft top, in capital space. */
 export const SEAT_R = 0.7;
+/** Facets round the body and seat: near view, far view (the halls' bull capitals). */
+const SEG = { near: 12, far: 5, seat: 16, seatFar: 10 };
+const RINGS = { near: 8, far: 4 };
 
 /**
  * Addorsed-animal Persian capital in local space: height CAP_PROTO_H, width ~5.7,
- * heads along ±x. `low` builds the far-view version with fewer facets.
+ * heads along ±x. `low` builds the far-view version with fewer facets. Each part keeps
+ * its own smooth normals and index through the merge, so the stone reads rounded, not
+ * faceted, and shares its vertices.
  */
 export function buildCapital(head, low = false) {
   const parts = [];
   const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
+    const g = geo.index ? geo : mergeVertices(geo);
     const m = new THREE.Matrix4().compose(
       new THREE.Vector3(x, y, z),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
@@ -24,10 +29,10 @@ export function buildCapital(head, low = false) {
     g.applyMatrix4(m);
     parts.push(g);
   };
-  const seg = low ? 5 : 9;
-  const rings = low ? 4 : 6;
+  const seg = low ? SEG.far : SEG.near;
+  const rings = low ? RINGS.far : RINGS.near;
   // round seat on the shaft, rounded core joining the two bodies, waist and bearing blocks
-  add(cyl(SEAT_R, SEAT_R, 0.55, 10), 0, 0.3, 0);
+  add(cyl(SEAT_R, SEAT_R, 0.55, low ? SEG.seatFar : SEG.seat), 0, 0.3, 0);
   add(cyl(0.5, 0.5, 1.4, seg), 0, 1.0, 0, 0, 0, Math.PI / 2);
   add(new THREE.BoxGeometry(1.8, 0.46, 1.3), 0, 1.55, 0);
   add(new THREE.BoxGeometry(2.5, 0.3, 1.55), 0, 1.9, 0);
@@ -39,7 +44,6 @@ export function buildCapital(head, low = false) {
     HEADS[head](add, s, low);
   }
   const geo = mergeGeometries(parts, false);
-  geo.computeVertexNormals();
   geo.computeBoundingBox();
   return geo;
 }

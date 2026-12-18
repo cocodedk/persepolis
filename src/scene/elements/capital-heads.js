@@ -30,7 +30,7 @@ export const HEADS = {
     add(plate(mx(BEAK), 0.22, 0), 0, 0, 0);
     add(plate(mx(BEAK), 0.12, 0), 0, 0.03, 0);
     for (const z of [-1, 1]) {
-      add(ball(0.073, 1, 0.85, 0.7, 6), s * 2.64, 1.87, z * 0.31);
+      add(ball(0.073, 1, 0.85, 0.7), s * 2.64, 1.87, z * 0.31);
       add(ball(0.15, 1.1, 0.4, 0.62), s * 2.56, 1.96, z * 0.32);
       add(ball(0.2, 1.0, 0.8, 0.4), s * 2.33, 1.58, z * 0.24);
       // neck ruff: overlapping scales lying down and back
@@ -39,7 +39,7 @@ export const HEADS = {
           z * (0.2 + i * 0.04), 0, 0, s * 0.6);
       }
       // one upright pointed ear
-      add(bone([s * 2.32, 1.98, z * 0.17], [s * 2.18, 2.17, z * 0.21], 0.08, 0.015, 6), 0, 0, 0);
+      add(bone([s * 2.32, 1.98, z * 0.17], [s * 2.18, 2.17, z * 0.21], 0.08, 0.015), 0, 0, 0);
       // folded wing feathers on the lion flank
       for (let i = 0; i < 2; i++) {
         add(ball(0.21, 1.9, 0.5, 0.38), s * (1.58 - i * 0.24), 1.44 + i * 0.12,
@@ -59,15 +59,15 @@ export const HEADS = {
     // flame-tufted mane collar: each tuft points outward and back
     for (let i = 0; i < MANE.tufts; i++) {
       const a = (i / MANE.tufts) * Math.PI * 2;
-      add(cone(0.09, 0.28, 4), s * MANE.x, MANE.y + MANE.r * Math.cos(a), MANE.r * Math.sin(a), a, 0, s * 0.6);
+      add(cone(0.09, 0.28), s * MANE.x, MANE.y + MANE.r * Math.cos(a), MANE.r * Math.sin(a), a, 0, s * 0.6);
     }
     add(ball(0.34, 0.95, 0.82, 0.88), s * 2.46, 1.78, 0);
     // open snarling jaw: upper jaw, dropped lower jaw and fangs between them
     add(bone([s * 2.62, 1.66, 0], [s * 2.92, 1.6, 0], 0.15, 0.11), 0, 0, 0);
     add(bone([s * 2.6, 1.5, 0], [s * 2.86, 1.4, 0], 0.11, 0.07), 0, 0, 0);
     for (const z of [-1, 1]) {
-      add(cone(0.04, 0.12, 6), s * 2.86, 1.5, z * 0.07, Math.PI, 0, 0);
-      add(ball(0.075, 1, 0.8, 0.65, 6), s * 2.58, 1.86, z * 0.28);
+      add(cone(0.04, 0.12), s * 2.86, 1.5, z * 0.07, Math.PI, 0, 0);
+      add(ball(0.075, 1, 0.8, 0.65), s * 2.58, 1.86, z * 0.28);
       add(ball(0.13, 1.1, 0.4, 0.65), s * 2.52, 1.94, z * 0.3);
       add(ball(0.19, 0.5, 0.5, 1.1), s * 2.16, 1.93, z * 0.4);
     }
