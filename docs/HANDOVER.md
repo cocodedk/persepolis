@@ -26,6 +26,33 @@ Tests: `npm test` → 26 pass, 0 fail. `npm run validate:stairs` passes.
    check whether it is a real secret before anything else touches history.
 5. `src/main.js` is 218 lines (was 223 before walk mode), still over the 200-line rule.
 
+## Life on the terrace, sculpture and fixes (2026-12-18, PRs #23–#49)
+
+Branch `master`; tests: `npm test` → 35 pass.
+
+- **Sculpture (#23, #27):** capitals, the lamassu and the ornaments shade smooth. Each part keeps
+  its own normals through the merge. Bones are tapered capsules with rounded ends; facets go by size
+  (6, 10, 16). The halls' bull capitals switch to the 696-triangle far version beyond the field's
+  radius plus 30 m, and at every tour stop they show that version. Caps: far Ox under 800, lamassu
+  under 10,000 (`tests/huma-ox.test.mjs`).
+- **Fixes:** the throne runner rug probes the floor at its middle (#29). The Harem enclosure has a
+  north gate with steps on the hall's axis (#31; 55 doorways, 21 flights).
+- **Life (#33–#49), all imagined, all walk-through:**
+  - `people/paths.js`: corner-pinned curves and `follower`.
+  - `people/animals.js`: a horse, camel, bull and ram, one for every second delegation.
+  - `people/court.js` holds courtier knots, servant loops with jars, and Treasury scribes.
+  - `people/work.js` holds the Unfinished Gate masons, the block carriers, the well, a gardener
+    and children.
+  - The court and the delegates share one crowd. `createCrowd` has poses: walk, sit, work, tend.
+  - `smoke.js` draws incense and hearth smoke as soft points, marked by `markSmoke` on burners and
+    fire stands.
+  - `decor.js` hangs instanced valances in the Tachara and Hadish porticoes.
+- **Loops:** each servant or worker loop was checked flat by probing the floor along it with the
+  buildings only. The terrace trees are listed in `vegetation.js`, and in the browser a probe can
+  also hit trees and banners.
+- **Cost (overview):** about 1.37M triangles and 406 draw calls, against 1.20M and 395 before
+  this work. Inside the Hundred Columns hall it is about 1.43M.
+
 ## Review of every object against Iranica (`0b3b2f5`…`88cf002`)
 
 Babak: "we have to faithfully stick to one narrative" — Encyclopaedia Iranica (Shahbazi),
