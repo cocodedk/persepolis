@@ -51,8 +51,8 @@ const PARTS = [
 const STRIDE = { [PERSIAN]: 0.25, [MEDE]: 0.45 };
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
-/** Poses: walking (legs and arms swing), seated, or at work (legs still, both arms beating forward). */
-export const POSE = { walk: 0, sit: 1, work: 2 };
+/** Poses: walking (legs and arms swing), seated, at work (legs still, both arms beating forward), or tending (seated, arms at work). */
+export const POSE = { walk: 0, sit: 1, work: 2, tend: 3 };
 /** A seated figure's thighs lie forward along the floor; lower the figure by SIT_DROP so they rest on it. */
 const SIT_ANGLE = -Math.PI / 2;
 export const SIT_DROP = HIP - 0.07;
@@ -62,8 +62,8 @@ const WORK = { lift: 0.7, beat: 0.6 };
 /** Joint angle of part `p` for a pose at swing phase `s`. */
 function angleOf(p, kind, pose, s) {
   const leg = p.foot || p.key.startsWith('leg');
-  if (pose === POSE.sit) return leg ? SIT_ANGLE : 0;
-  if (pose === POSE.work) return leg || !p.swing ? 0 : -(WORK.lift + WORK.beat * Math.abs(s));
+  if (pose === POSE.sit || (pose === POSE.tend && leg)) return leg ? SIT_ANGLE : 0;
+  if (pose === POSE.work || pose === POSE.tend) return leg || !p.swing ? 0 : -(WORK.lift + WORK.beat * Math.abs(s));
   return p.swing ? p.swing * s * STRIDE[kind] : 0;
 }
 
